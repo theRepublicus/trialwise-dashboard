@@ -1,0 +1,47 @@
+# Trialwise Brain
+
+Free, independent **brain tumour** clinical trial finder for Australian patients and families, adults and children, in plain English. Forked from [Trialwise](https://github.com/theRepublicus/trialwise) at commit `b86fba7` (16 Dec 2026).
+
+## What changed from Trialwise
+- **Brain tumours only:** glioblastoma; astrocytoma/oligodendroglioma (IDH-mutant); DIPG/diffuse midline glioma; other high-grade glioma; low-grade glioma; medulloblastoma and embryonal tumours; ependymoma; meningioma; primary CNS lymphoma; craniopharyngioma; brain germ cell tumours; or "not sure". Brain-metastasis-only studies and unrelated studies returned by loose registry search are filtered out.
+- **Treatment stage is the main question** (8 steps from "My MRI found a brain tumour" to "My current treatment has stopped working"). It sorts results and flags studies whose wording suggests a different stage. Grades are explained, not asked.
+- **Four timestamps and a verification status on every listing:** first listed, last registry update, last checked by Trialwise, last hospital confirmation; Confirmed open / Listed as recruiting / Needs verification / Opening soon / Closed or paused. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+- **Plain language for brain tumours:** titles name the tumour in everyday words, brain-tumour medicines are described by what they do (e.g. "an IDH-blocking tablet"), and 35+ brain terms (IDH, MGMT, H3 K27M, grade, temozolomide, craniospinal...) are explained inline.
+- **Guides:** each tumour type has its grade, common types, usual treatment and common medicines; plus a "grades, not stages" page. Sources: [docs/BRAIN_TUMOUR_GUIDE.md](docs/BRAIN_TUMOUR_GUIDE.md).
+- **Registry search report (16 Dec 2026):** [docs/BRAIN_TRIALS_AU.md](docs/BRAIN_TRIALS_AU.md) and the CSV beside it.
+- ANZCTR import (`scripts/anzctr_import.py`) keeps brain/CNS trials only and records the registration date.
+
+## Not changed yet
+- `site/dashboard/` is still the original breast cancer demo.
+- The upstream end-to-end tests (tests/e2e) were not copied; they assert the old cancer types. Python import tests are updated and pass.
+- No GitHub Pages workflow is included, so nothing deploys from this branch.
+
+Run locally: `python3 -m http.server -d site`, then open http://localhost:8000.
+Tests: `python3 -m unittest discover -s tests/python`.
+
+---
+
+## Upstream README
+
+# Trialwise
+
+Free, independent cancer clinical trial finder for Australian patients, in plain English.
+
+- **Find my trials (`#start`):** a full-screen flow with one question per screen: cancer type, what the patient has been told (optional), treatment so far, and location. Every question has "I'm not sure". No account is needed; results come straight after. "Edit answers" pre-fills the previous answers.
+- **For someone I support (`#start?who=carer`):** the same real search, worded for carers ("What type of cancer does the person you're helping have?"). Switch between "For me" and "For someone I support" at the top of the quiz.
+- **Site-level status:** each Australian site's status is shown exactly as ClinicalTrials.gov reports it. It is never inferred from the study's overall status. Results show studies with a recruiting site in the chosen state first, then a separate, clearly marked "Recruitment status not confirmed" section (unknown or conflicting status, or no state given). Opening-soon, other-state and no-confirmed-site groups are opt-in, with counts. Sort within sections and filter by study type, phase, keyword or freshness.
+- **Why each study appeared:** based on structured registry conditions and site status. Stage, recurrence and previous treatment are never claimed as a match; the exact inclusion or exclusion wording is quoted to ask about. No match scores.
+- **ANZCTR:** studies from an official ANZCTR XML export (see `data/raw/README.md`) are merged and de-duplicated, keeping both registry records. The export has no site-level status, so these show in the "not confirmed" section with the copy's date. The import prints a coverage report. **No export is committed yet, so the live site has no ANZCTR copy.**
+- **Live data:** every search calls the [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api) from the browser, sending only cancer-type terms and "Australia". Results are cached for 15 minutes and labelled as a saved copy. Registry outages are shown as errors, never as "no trials".
+- **Plain English:** each card leads with a plain-English title built only from the study's own registry fields, with the registry title (and the official scientific title in details) kept. A glossary of 70+ terms is underlined in every listing, and the original wording is always kept.
+- **Shortlist:** saved in this browser (not an account), with a clear control. *Re-check registry status* shows per-site changes and keeps the last successful check if a re-check fails.
+- **Print for my doctor:** choose 1–5 studies; prints registry IDs, local site status, honest dates, what to ask about and questions. Search answers are only included if ticked.
+- **Previews (fictional, in memory only):** My Trialwise (`#dashboard`, `#profile`, `#updates`, `#preferences`, `#account`), People I support (`#support`) and For researchers (`#research`). Nothing is saved, sent or shared. Production gates are in [docs/PRODUCTION_GATES.md](docs/PRODUCTION_GATES.md).
+
+**Single-file demo:** the whole app (HTML, styles, glossary and script) is `site/index.html`. Images are in `site/img/`; the ANZCTR snapshot is built into `site/data/` at deploy time. No build step. `.github/workflows/pages.yml` deploys `site/` to **GitHub Pages** on every push to `main`, after the tests pass.
+
+Run locally: `python3 -m http.server -d site` and then open http://localhost:8000.
+
+Tests: `python3 -m unittest discover -s tests/python` (ANZCTR import) and `cd tests/e2e && npm ci && npm test` (acceptance tests T01–T34 and regression tests T35–T45, including an axe accessibility scan) in Google Chrome against fictional fixtures, with no live registry calls. GitHub Actions runs them on every pull request (`.github/workflows/test.yml`), and the Pages deploy only runs if they pass. See [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) and [docs/AUDIT_ROUND_2.md](docs/AUDIT_ROUND_2.md).
+
+Research, competitor audit and design decisions are in [RESEARCH.md](RESEARCH.md).
