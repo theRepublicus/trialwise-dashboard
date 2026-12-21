@@ -109,7 +109,7 @@ body .trial .copy .sources{position:relative;z-index:2}
  body header nav{gap:10px;white-space:nowrap;font-size:14px}
  body header nav #saved{font-size:14px;padding:10px 12px;white-space:nowrap}
  body header .logo{font-size:35px}
- body .results .listingFilters .filters{width:100%;display:grid;grid-template-columns:0.8fr 1fr 1fr;max-width:100%;gap:0}
+ body .results .listingFilters .filters{width:100%;display:grid;grid-template-columns:1fr 1fr;max-width:100%;gap:0}
  body .results .listingFilters .filters button{padding:6px 2px;font-size:13px;white-space:normal;min-height:40px;line-height:1.15}
  body .results .listingFilters{max-width:100%;width:100%;flex-wrap:wrap}
  body .toolbar{grid-template-columns:1fr 1fr}

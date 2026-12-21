@@ -193,9 +193,9 @@ function emptyState(){
  <button class="primary" onclick="answers[5]=4;persist();chosen.clear();draw()">Show nearest sites farther away · ${trialTotal(wide.length)}</button>
  ${unknown?'<p>Distance unavailable for '+unknown+' studies. These appear last.</p>':''}</div>`
  }
- return '<div class="sheet"><h2>No studies found with these filters</h2><p>Try all study types and locations. Your health answers will stay in place.</p><button class="primary" onclick="expandSearch()">Search across Australia</button> <button class="help" onclick="review()">Review answers</button></div>'
+ return '<div class="sheet"><h2>No studies found with these filters</h2><p>Try a wider search or switch study type. Your health answers will stay in place.</p><button class="primary" onclick="expandSearch()">Search across Australia</button> <button class="help" onclick="review()">Review answers</button></div>'
 }
-function expandSearch(){term=locationFilter='';category=0;limOnly=false;chosen.clear();if(originCode())answers[5]=4;persist();browse()}
+function expandSearch(){term=locationFilter='';limOnly=false;chosen.clear();if(originCode())answers[5]=4;persist();browse()}
 function dashboard(){
  const regs=demoRows(),recommend=section==='recommended'
  const rows=recommend?all.filter(s=>!bad(s)&&s.sites.some(l=>siteKm(l)<=radius())).sort((a,b)=>flags(b).length-flags(a).length||siteKm(selected(a))-siteKm(selected(b))):all.filter(s=>saved.has(s.id))

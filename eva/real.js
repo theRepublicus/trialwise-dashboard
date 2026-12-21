@@ -13,7 +13,7 @@ Object.assign(paths,{search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',pin:
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const url=id=>'https://clinicaltrials.gov/study/'+id
 const official=(id,label='View registry record',anchor='')=>`<a href="${url(id)+anchor}" rel="noopener noreferrer" target="_blank">${label}</a>`
-const choices=['All studies','New treatments','General research'],savedKey='eva.registry.bookmarks.1',saved=new Set(),checked=new Set()
+const choices=['New treatments','General research'],savedKey='eva.registry.bookmarks.1',saved=new Set(),checked=new Set()
 try{for(const k of JSON.parse(localStorage.getItem(savedKey)||'[]'))if(/^NCT\d{8}$/.test(k))saved.add(k)}catch{}
 const quiz=[
  ['How old are you?',[], 'Studies often set age limits. Enter your age in whole years, or choose “I’m not sure”.'],
@@ -165,11 +165,11 @@ function updateDistances(){
   btn.querySelector('.gain').textContent=extra>0?'+'+extra:''
   btn.style.setProperty('--amount',ready?100*n/max+'%':'0%')
  })
- $('#rangeNote').textContent=!ready?(checking?'Loading trial counts…':'Counts unavailable. You can still choose a distance.'):(live?'':'Saved data · ')+(category||term||locationFilter||[0,1,2,3].some(i=>answers[i]>=0)?'Your other filters apply. ':'')+'+ shows extra trials compared with the row above.'
+ $('#rangeNote').textContent=!ready?(checking?'Loading trial counts…':'Counts unavailable. You can still choose a distance.'):(live?'':'Saved data · ')+choices[category]+' · '+(limOnly||term||locationFilter||[0,1,2,3].some(i=>answers[i]>=0)?'Your other filters apply. ':'')+'+ shows extra trials compared with the row above.'
 }
 function travelPrompt(continueQuiz=false){
  if(!originCode())return locationPrompt(!continueQuiz)
- popup(`<div class="kicker">${continueQuiz?'Refine your results · 2 of 6':'Travel distance'}</div>
+ popup(`<div class="kicker">${continueQuiz?choices[category]+' · 2 of 6':'Travel distance'}</div>
  <h2>${quiz[5][0]}</h2>
  <p class="introNote">From <b>${originCode()}</b> · <button class="help" id="changeOrigin">Change postcode</button></p>
  <div id="rangeList">
@@ -194,7 +194,7 @@ function cardSites(s,maxKm=radius(),code=originCode()){
  return code?sites.sort((a,b)=>siteKm(a,code)-siteKm(b,code)):sites
 }
 function locationPrompt(standalone=false){
- popup(`<div class="kicker">${standalone?'Search by location':'Refine your results · 1 of 6'}</div>
+ popup(`<div class="kicker">${standalone?'Search by location':choices[category]+' · 1 of 6'}</div>
  <h2>Where are you based?</h2>
  <p class="introNote">Enter your Australian postcode to see the closest trial sites first.</p>
  <form id="postcodeForm"><label for="postcode">Postcode</label>
@@ -221,7 +221,7 @@ function locationPrompt(standalone=false){
  }
 }
 
-function matching(maxKm,a=answers,code=originCode(),only=limOnly){return pool(maxKm,a,code,only).filter(s=>book||!category||s.type===choices[category])}
+function matching(maxKm,a=answers,code=originCode(),only=limOnly){return pool(maxKm,a,code,only).filter(s=>book||s.type===choices[category])}
 function filtered(){
  const rows=matching(radius())
  if(!originCode())return rows
@@ -229,7 +229,7 @@ function filtered(){
  return rows.sort((a,b)=>closest.get(a)-closest.get(b))
 }
 function switchCat(i){category=i;limit=9;draw()}
-function clearAll(){chosen.clear();limOnly=false;term='';category=0;locationFilter='';answers={};persist();limit=9;browse()}
+function clearAll(){chosen.clear();limOnly=false;term='';locationFilter='';answers={};persist();limit=9;browse()}
 function browse(){history.replaceState(null,'',location.pathname);book=false;showList()}
 function shortlist(){section='saved';limit=9;history.replaceState(null,'','#saved');book=true;showList()}
 function showList(){
@@ -269,8 +269,8 @@ function draw(){
  updateHint()
  $('#limOnly').setAttribute('aria-pressed',String(limOnly))
  $('#limOnly').innerHTML=seal(true)+' Kinghorn '+(ready?matching(radius(),answers,originCode(),true).length:'')
- $('#reset').hidden=!(limOnly||term||locationFilter||category||Object.keys(answers).length)
- $('#tabs').innerHTML=choices.map((name,i)=>`<button aria-pressed="${category===i}" onclick="switchCat(${i})">${name} <span>${i?p.filter(s=>s.type===name).length:p.length}</span></button>`).join('')
+ $('#reset').hidden=!(limOnly||term||locationFilter||Object.keys(answers).length)
+ $('#tabs').innerHTML=choices.map((name,i)=>`<button aria-pressed="${category===i}" onclick="switchCat(${i})">${name} <span>${p.filter(s=>s.type===name).length}</span></button>`).join('')
  }
 
  $('#hits').innerHTML=`<div class="sr" role="status">${countText()}</div>
@@ -394,7 +394,7 @@ function refine(id='',i=null){
  if(i===4)return locationPrompt()
  if(i===5)return travelPrompt(true)
  const [q,opts,why]=quiz[i]
- popup(`<div class="kicker">${t?'Study check':'Refine your results'} · ${steps.indexOf(i)+1} of ${steps.length}</div><h2>${q}</h2>
+ popup(`<div class="kicker">${t?'Study check':choices[category]} · ${steps.indexOf(i)+1} of ${steps.length}</div><h2>${q}</h2>
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
  <details><summary>Why we ask</summary><p>${why}</p></details>
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
