@@ -1,0 +1,224 @@
+{
+ "NCT05417516": {
+  "date": "2026-12-02",
+  "title": "Radiotherapy after breast-conserving surgery",
+  "desc": "RAPID2 compares radiation to part of the breast with radiation to the whole breast over one week.",
+  "rule": "EL"
+ },
+ "NCT06445738": {
+  "date": "2026-01-15",
+  "title": "MRI and radiotherapy after breast surgery",
+  "desc": "PROSPECTIVE studies whether MRI can help identify people with early breast cancer who could safely omit radiotherapy.",
+  "rule": "E"
+ },
+ "NCT04947189": {
+  "date": "2026-11-18",
+  "title": "Seviteronel and chemotherapy",
+  "desc": "Researchers are studying a drug combination, including a group with androgen receptor-positive triple-negative breast cancer.",
+  "rule": ""
+ },
+ "NCT06827236": {
+  "date": "2026-11-10",
+  "title": "BNT323 combination therapy",
+  "desc": "An early-phase study of combinations for locally advanced or metastatic breast cancer.",
+  "rule": "LM"
+ },
+ "NCT07085767": {
+  "date": "2026-12-08",
+  "title": "Palazestrant and ribociclib",
+  "desc": "A first-line treatment study for ER-positive, HER2-negative advanced breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT07358377": {
+  "date": "2026-08-11",
+  "title": "HRS-6209 combination therapy",
+  "desc": "Researchers are studying the safety and effects of HRS-6209 in combination with other treatments.",
+  "rule": ""
+ },
+ "NCT06435429": {
+  "date": "2026-02-10",
+  "title": "Zanidatamab or trastuzumab with chemotherapy",
+  "desc": "This study compares two HER2-directed treatments with chemotherapy after prior treatment.",
+  "rule": "LM+"
+ },
+ "NCT07527819": {
+  "date": "2026-12-08",
+  "title": "Ovarian health after immunotherapy",
+  "desc": "The FERTILE study follows ovarian function during and after treatment for early triple-negative breast cancer.",
+  "rule": "E-n"
+ },
+ "NCT06926920": {
+  "date": "2026-01-30",
+  "title": "Sacituzumab govitecan dosing",
+  "desc": "Researchers are testing a different dose and schedule for advanced triple-negative breast cancer.",
+  "rule": "LM-n"
+ },
+ "NCT06393374": {
+  "date": "2026-12-14",
+  "title": "Treatment after surgery for triple-negative breast cancer",
+  "desc": "Researchers are comparing treatment options when cancer remains after preoperative therapy.",
+  "rule": "-n"
+ },
+ "NCT06841354": {
+  "date": "2026-12-03",
+  "title": "Sacituzumab tirumotecan with or without pembrolizumab",
+  "desc": "Treatment for recurrent, unresectable or metastatic triple-negative breast cancer.",
+  "rule": "LM-n"
+ },
+ "NCT06966700": {
+  "date": "2026-12-14",
+  "title": "New treatment for high-risk early breast cancer",
+  "desc": "A study of sacituzumab tirumotecan in high-risk non-metastatic breast cancer.",
+  "rule": "EL-"
+ },
+ "NCT06401304": {
+  "date": "2024-05-06",
+  "title": "Outcomes after breast surgery",
+  "desc": "This study follows surgical outcomes, appearance and patients’ experiences.",
+  "rule": ""
+ },
+ "NCT07413939": {
+  "date": "2026-12-04",
+  "title": "RO7771950 or tucatinib for HER2-positive cancer",
+  "desc": "Both treatments are studied with trastuzumab and capecitabine in advanced disease.",
+  "rule": "LM+"
+ },
+ "NCT04889924": {
+  "date": "2026-12-04",
+  "title": "Lymph node surgery or radiotherapy",
+  "desc": "A comparison of two approaches after preoperative treatment and a positive sentinel lymph node.",
+  "rule": ""
+ },
+ "NCT07492641": {
+  "date": "2026-12-08",
+  "title": "BGB-43395 with letrozole",
+  "desc": "A comparison of first-line treatment combinations for advanced HR-positive, HER2-negative breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT06790693": {
+  "date": "2026-12-02",
+  "title": "Adding inavolisib to hormone treatment",
+  "desc": "A study for hormone receptor-positive, HER2-negative advanced breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT07173751": {
+  "date": "2026-10-30",
+  "title": "Pumitamig for advanced breast cancer",
+  "desc": "ROSETTA Breast-01 studies treatment for locally recurrent or metastatic disease, including triple-negative breast cancer.",
+  "rule": "LM-"
+ },
+ "NCT07060807": {
+  "date": "2026-11-03",
+  "title": "Patritumab deruxtecan for advanced breast cancer",
+  "desc": "Researchers are evaluating treatment for advanced HR-positive, HER2-negative breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT06757634": {
+  "date": "2026-10-09",
+  "title": "Gedatolisib for advanced breast cancer",
+  "desc": "VIKTORIA-2 studies first-line treatment for HR-positive, HER2-negative disease.",
+  "rule": "LM-h"
+ },
+ "NCT05696626": {
+  "date": "2026-11-13",
+  "title": "Lasofoxifene or fulvestrant with abemaciclib",
+  "desc": "Researchers are comparing treatments for advanced ER-positive, HER2-negative breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT07524855": {
+  "date": "2026-12-18",
+  "title": "JNJ-101684362 in advanced breast cancer",
+  "desc": "An early study of a medicine for locally advanced or metastatic breast cancer.",
+  "rule": "LM"
+ },
+ "NCT07174336": {
+  "date": "2026-12-04",
+  "title": "Tersolisib for breast cancer with a PIK3CA change",
+  "desc": "Researchers are studying combinations of medicines for advanced breast cancer.",
+  "rule": ""
+ },
+ "NCT05072314": {
+  "date": "2026-11-12",
+  "title": "Lidocaine and post-operative pain",
+  "desc": "LOLIPOP studies pain after surgery, including breast surgery.",
+  "rule": ""
+ },
+ "NCT07368998": {
+  "date": "2026-12-02",
+  "title": "Inavolisib with fulvestrant",
+  "desc": "A treatment study for ER-positive, HER2-negative breast cancer following previous therapy.",
+  "rule": "-h"
+ },
+ "NCT06380751": {
+  "date": "2026-11-30",
+  "title": "Saruparib and hormone therapy",
+  "desc": "Researchers are comparing drug combinations for HR-positive, HER2-negative advanced breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT05592938": {
+  "date": "2026-07-17",
+  "title": "Repeat radiotherapy after breast cancer",
+  "desc": "PRESERVE studies partial breast re-irradiation for a recurrence or a new breast cancer.",
+  "rule": ""
+ },
+ "NCT03424005": {
+  "date": "2026-12-07",
+  "title": "Treatment combinations for advanced breast cancer",
+  "desc": "This study evaluates different combinations for metastatic or locally advanced breast cancer.",
+  "rule": "LM"
+ },
+ "NCT06982521": {
+  "date": "2026-11-05",
+  "title": "Drug combinations for PIK3CA-mutant breast cancer",
+  "desc": "This study compares treatments for advanced HR-positive, HER2-negative breast cancer.",
+  "rule": ""
+ },
+ "NCT05563220": {
+  "date": "2026-12-11",
+  "title": "Elacestrant combinations for metastatic breast cancer",
+  "desc": "A study of elacestrant with other treatments for ER-positive, HER2-negative breast cancer.",
+  "rule": "-h"
+ },
+ "NCT07100106": {
+  "date": "2026-12-17",
+  "title": "GDC-4198 alone or with giredestrant",
+  "desc": "Researchers are studying treatments for advanced ER-positive, HER2-negative disease.",
+  "rule": "LM-h"
+ },
+ "NCT05866458": {
+  "date": "2026-11-25",
+  "title": "Radiotherapy after a lumpectomy",
+  "desc": "Researchers are following outcomes when radiation is omitted in selected patients treated with surgery.",
+  "rule": ""
+ },
+ "NCT04802759": {
+  "date": "2026-12-01",
+  "title": "Treatment combinations for breast cancer",
+  "desc": "Researchers are evaluating several combinations in groups with different treatment histories.",
+  "rule": ""
+ },
+ "NCT05633654": {
+  "date": "2026-12-15",
+  "title": "Treatment for residual triple-negative breast cancer",
+  "desc": "A study of sacituzumab govitecan and pembrolizumab after chemotherapy and surgery.",
+  "rule": "-"
+ },
+ "NCT06103864": {
+  "date": "2026-11-20",
+  "title": "Dato-DXd with or without durvalumab",
+  "desc": "A treatment comparison for recurrent inoperable or metastatic triple-negative breast cancer.",
+  "rule": "LM-n"
+ },
+ "NCT07062965": {
+  "date": "2026-11-20",
+  "title": "PF-07248144 with fulvestrant",
+  "desc": "A study of combination treatment for HR-positive, HER2-negative advanced breast cancer.",
+  "rule": "LM-h"
+ },
+ "NCT06756932": {
+  "date": "2026-09-14",
+  "title": "BGB-21447 combination therapy",
+  "desc": "Researchers are studying combinations for hormone receptor-positive, HER2-negative metastatic breast cancer.",
+  "rule": "M-h"
+ }
+}

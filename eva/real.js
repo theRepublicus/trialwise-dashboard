@@ -1,0 +1,195 @@
+const paths={heart:'M12 21 3 12C-3 5 6 -1 12 6C18 -1 27 5 21 12Z',next:'m9 6 6 6-6 6',arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',why:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',close:'m5 5 14 14M19 5 5 19',layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',sprout:'M12 21v-5C12 8 3 9 2 9c0 6 4 8 10 7ZM12 15C11 6 15 3 22 3q0 10-10 10',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',bloom:'M12 8C6 -1 0 8 7 12C-1 17 7 23 12 16C17 23 25 16 17 12C24 7 17 0 12 8ZM14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'m4 12 5 5L20 6'};
+function icon(k,n=20,f='none'){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="'+f+'"><path d="'+paths[k]+'"/></svg>'}
+function land(id){
+ const k=id===4?0:id===7?1:id===8?2:(id+1)%3,[sky,far,near,dark,bloom,sun]=[['#ffdbce','#fba78e','#d95f70','#812e52','#fff1c6','#ffad39'],['#e6dcf5','#b59adc','#866597','#4a305e','#ffb9b9','#fff3c7'],['#ffe5ad','#fac67d','#ef8764','#942f56','#ffdee2','#fff9e3']][k]
+ const flower=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q6 50 0 115" fill="none" stroke="${dark}" stroke-width="3"/><path fill="${dark}" d="M3 65Q-40 61-38 27Q-6 33 3 65M3 44Q8 15 40 17Q27 46 3 44"/>${Array.from({length:9},(_,i)=>'<ellipse rx="8" ry="20" cy="-19" fill="'+bloom+'" transform="rotate('+40*i+')"/>').join('')}<circle r="10" fill="#f9983b"/></g>`
+ return `<svg class="land" preserveAspectRatio="xMidYMid slice" viewBox="0 0 380 152" aria-hidden="true"><path fill="${sky}" d="M0 0H380V152H0Z"/><circle cx="201" cy="72" r="44" fill="${sun}"/>${k===1?'<circle cx="219" cy="54" r="39" fill="'+sky+'"/>':''}
+ <path fill="${far}" d="M0 77Q49 37 149 87T380 54V152H0Z"/><path fill="${near}" d="M0 136C115 153 226 38 380 94V152H0Z"/>
+ <path fill="${dark}" d="M0 96Q95 85 201 134T380 105V152H0Z"/>
+ ${flower(80,79,1.02,-19)}${flower(28,110,.66,9)}${flower(315,111,.8,19)}${flower(364,91,.56,10)}
+ <g fill="#fff">${[[126,42],[273,60],[106,17],[250,26]].map(([x,y],j)=>'<path transform="translate('+x+' '+y+') scale('+(j<2?1:.55)+')" d="M0-13Q1 0 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13"/>').join('')}</g></svg>`
+}
+Object.assign(paths,{search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',pin:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',filter:'M4 7h7m4 0h5M4 17h3m4 0h9M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0'})
+const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const url=id=>'https://clinicaltrials.gov/study/'+id
+const official=(id,label='View registry record',anchor='')=>`<a href="${url(id)+anchor}" rel="noopener noreferrer" target="_blank">${label}</a>`
+const choices=['All studies','New treatments','General research'],savedKey='eva.registry.bookmarks.1',saved=new Set(),checked=new Set()
+try{for(const k of JSON.parse(localStorage.getItem(savedKey)||'[]'))if(/^NCT\d{8}$/.test(k))saved.add(k)}catch{}
+const quiz=[
+ ['How old are you?',[], 'Studies often set age limits. Enter your age in whole years, or choose “I’m not sure”.'],
+ ['How has your care team described your breast cancer?',['DCIS (stage 0)','Early invasive','Locally advanced','Metastatic (stage 4)'],'Some studies require cancer that has spread, while others are for early disease. Use your current diagnosis. If these words don’t fit, choose “I’m not sure”.'],
+ ['What is your HER2 status?',['HER2-positive','HER2-negative'],'HER2 is a protein that can affect which treatments a study tests. Check your latest pathology report or ask your care team.'],
+ ['What is your hormone receptor status?',['Positive (ER+ or PR+)','Negative (ER− and PR−)'],'Some studies test medicines that target oestrogen or progesterone receptors. Your report may list these as ER or PR.']
+]
+let all=[],reviews={},locationFilter='',term='',category=0,limit=9,answers={},book=false,mode='list',stamp='',ready=false,statusText='',live=false,scrollAt=0,seen=0,token=0,focused='',timer
+const date=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Not stated'
+function updateSaved(){ $('#saved').innerHTML=icon('heart',17,saved.size?'#fda6ba':'none')+' Saved'+(saved.size?' ('+saved.size+')':'')}
+function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3500)}
+function popup(html){modal.innerHTML='<button aria-label="Close" class="close" onclick="modal.close()">'+icon('close')+'</button>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function about(){popup(`<h2>About this finder</h2><p>Eva checks <a href="${apiURL}" target="_blank" rel="noreferrer">ClinicalTrials.gov</a> when you open this page. The same Australia-wide search runs for everyone. The registry is maintained by the US National Library of Medicine. Study sponsors provide the records.</p><p>We include studies that list a breast-related condition, overall recruiting status and a recruiting Australian location. Studies covering several cancers may have different openings at each hospital. Confirm the breast cancer group directly with the team.</p>
+ <p>Eva shortens some titles, groups studies by purpose and checks published age ranges. Selected records also have limited stage and receptor filters. Changes to those records disable these extra filters pending review. Clinical staff have not validated this tool. It cannot determine eligibility.</p>
+ <p>New treatments includes trials testing treatment approaches. General research includes observation, diagnosis, prevention and other purposes. Ordering reflects breast cancer relevance and site coverage, not treatment quality.</p>
+ <p>Answers stay in memory until you refresh or clear them. Saved study IDs stay in this browser. Contact lookup requests the selected record from ClinicalTrials.gov. No quiz answers go with that request. Don’t save on shared devices.</p><p>${esc(statusText)}</p><a href="https://clinicaltrials.gov/about-site/terms-conditions" target="_blank" rel="noopener">Registry terms of use</a>`)}
+function treatments(){
+ const root='https://connect.cancer.org.au/cancer-information/types-of-cancer/breast-cancer/treatment/'
+ popup(`<h2>Other treatment options</h2><p>Explore care outside trials with these Cancer Council Australia guides. Your care team can explain which choices apply to you.</p>${Object.entries({'Surgery':'surgery','Radiation therapy':'radiation-therapy','Chemotherapy':'chemotherapy','Hormone therapy':'hormone-therapy','Targeted therapy':'targeted-therapy','Immunotherapy':'immunotherapy','Advanced breast cancer':'advanced'}).map(([label,path])=>`<a class="treatmentLink" href="${root+path}/" target="_blank" rel="noreferrer">${label}</a>`).join('')}
+ <button class="action primary wideBtn" onclick="modal.close();showTreatments()">See treatment trials →</button>`)
+}
+function showTreatments(){category=1;book=false;limit=9;browse()}
+function prepare(rows){
+ const ranked=['NCT05417516','NCT07085767','NCT07527819']
+ for(const s of rows){
+ const review=reviews[s.id]?.date===s.updated?reviews[s.id]:null
+ s.name=review?.title||s.title;s.blurb=review?.desc||'';s.rule=review?.rule||''
+ s.focused=!!review||s.conditions.every(c=>/breast|tnbc|dcis/i.test(c))
+ s.rank=ranked.includes(s.id)?1000-ranked.indexOf(s.id):(s.focused?100:0)+s.sites.length
+ s.search=[s.id,s.name,s.title,s.sponsor,...s.conditions,...s.sites.flatMap(l=>[l.city,l.name,l.zip,l.state])].join(' ').toLowerCase()
+ }
+ return rows.sort((a,b)=>b.rank-a.rank||b.updated.localeCompare(a.updated))
+}
+function tests(s){
+ const [min,max]=s.age,r=s.rule,stages='DELM'.split('').map((l,i)=>r.includes(l)?i:-1).filter(i=>i!==-1),out=[]
+ if(min!==null||max!==null)out.push([0,'Age',min!==null&&max!==null?min+'–'+max+' years':min!==null?min+' years or older':'Up to '+max+' years',v=>(min===null||v>=min)&&(max===null||v<=max)])
+ if(stages.length)out.push([1,'Disease extent',stages.map(i=>quiz[1][1][i]).join(' or '),v=>stages.includes(v)])
+ if(/[+-]/.test(r))out.push([2,'HER2',r.includes('+')?'Positive':'Negative',v=>v===(r.includes('+')?0:1)])
+ if(/[hn]/.test(r))out.push([3,'Hormone receptors',r.includes('h')?'Positive':'Negative',v=>v===(r.includes('h')?0:1)])
+ return out
+}
+function bad(s){return tests(s).some(([i,,,ok])=>i in answers&&answers[i]!==-1&&!ok(answers[i]))}
+function pool(){return all.filter(s=>book?saved.has(s.id):!bad(s)&&(!locationFilter||s.sites.some(l=>l.state===locationFilter))&&s.search.includes(term.trim().toLowerCase()))}
+function filtered(){return pool().filter(s=>book||!category||s.type===choices[category])}
+function switchCat(i){category=i;limit=9;draw()}
+function clearAll(){term='';category=0;locationFilter='';answers={};limit=9;browse()}
+function browse(){history.replaceState(null,'',location.pathname);book=false;showList()}
+function shortlist(){history.replaceState(null,'','#saved');book=true;showList()}
+function showList(){
+ mode='list';token++;focused='';updateSaved()
+ main.innerHTML=`<section class="wide results"><div class="row titleline"><div class="kicker">Australia · ClinicalTrials.gov</div><button class="smallBtn" onclick="treatments()">Other treatment options +</button></div>
+ <h1>${book?'Saved studies':'Breast cancer trials'}</h1>
+ <div class="source"><span id="source"></span> <button onclick="about()">How this works</button></div>
+ ${book?'<div class="short"><button onclick="browse()">← Back to trials</button></div>':`<div class="toolbar"><label>${icon('search',20)}<input id="query" type="search" aria-label="Search studies" placeholder="Treatment, hospital, suburb or ID" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
+ <select id="region" aria-label="State or territory" onchange="locationFilter=this.value;limit=9;draw()"><option value="">All Australia</option>${Object.entries(regions).map(([n,c])=>`<option value="${c}" ${c===locationFilter?'selected':''}>${n}</option>`).join('')}</select>
+ <button class="primary" id="refine" onclick="refine()">${icon('filter',18)} ${Object.keys(answers).length?'Edit answers':'Refine results'}</button></div><div class="row"><div class="filters" id="tabs"></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
+ <div id="hits"></div></section>`
+ draw();scrollTo(0,0)
+}
+function draw(){
+ if(mode!=='list')return
+ const p=pool(),rows=filtered()
+ $('#source').textContent=statusText
+ if(!book){
+ $('#reset').hidden=!(term||locationFilter||category||Object.keys(answers).length)
+ $('#tabs').innerHTML=choices.map((name,i)=>`<button aria-pressed="${category===i}" onclick="switchCat(${i})">${name} <span>${i?p.filter(s=>s.type===name).length:p.length}</span></button>`).join('')
+ }
+ const missing=book?[...saved].filter(id=>!all.some(t=>t.id===id)):[]
+ $('#hits').innerHTML=`<p aria-live="polite" class="source short">${ready?rows.length+' '+(rows.length===1?'study':'studies')+(book?' in the current list':live?' with recruiting Australian sites':' in the saved registry snapshot')+' · Confirm availability and eligibility with the study team.':'Getting study records…'}</p>
+ ${!checking&&!live&&ready?'<div class="notice">Live status unavailable. Results are from a dated snapshot and may have changed. Check the official record before making plans. <button class="help" onclick="load()">Retry</button></div>':''}
+ ${rows.length?`<div class="cards">${rows.slice(0,limit).map((s,i)=>card(s)+(i===0?'<button class="smallBtn mobileCare" onclick="treatments()">Explore other treatment options +</button>':'')).join('')}</div>`:ready?`<div class="notice">${book?'No saved studies in the current list. Heart a trial to save it.':'No studies meet these filters. You can change your answers or broaden your search.'} <button class="help" onclick="clearAll()">Browse all studies</button></div>`:''}
+ ${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies ↓</button>':''}
+ ${missing.map(id=>`<div class="notice row">${official(id,id)} Outside the current list <button class="help" onclick="toggle('${id}')">Remove</button></div>`).join('')}
+ <p class="source quiet">Looking beyond trials? <button onclick="treatments()">Explore other breast cancer treatments</button></p>`
+}
+function heart(id){return icon('heart',20,saved.has(id)?'#f48ca4':'none')}
+function toggle(id){
+ if(saved.has(id))saved.delete(id);else saved.add(id)
+ try{localStorage.setItem(savedKey,JSON.stringify([...saved]))}catch{toast('Storage unavailable. Saved for this page only.')}
+ updateSaved()
+ if(mode==='list')draw();else if($('#heart'))$('#heart').innerHTML=heart(id)+(saved.has(id)?' Saved':' Save')
+}
+function card(s){
+ let states=[...new Set(s.sites.map(l=>l.state).filter(Boolean))].join(' · ')||'Australia'
+ return `<article class="trial">${land(s.rank+1)}<button class="save" aria-label="Save ${esc(s.name)}" aria-pressed="${saved.has(s.id)}" onclick="toggle('${s.id}')">${heart(s.id)}</button>
+ <div class="copy"><div class="row"><span class="${live?'open':'subtle'}">${live?'Recruiting':'Snapshot'}</span><span class="tag">${esc(s.phase)}</span></div><div class="kicker">${s.type}</div>
+ <h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>${s.blurb?'<p>'+esc(s.blurb)+'</p>':''}
+ ${!s.focused?'<p class="subtle">Breast cancer is one of the listed conditions. Ask whether this group is open locally.</p>':''}
+ ${book&&bad(s)?'<div class="no">Outside your current answers</div>':''}
+ <div class="bottom"><div class="meta"><span>${icon('pin',16)} ${esc(states)}</span><span>${s.sites.length} Australian site${s.sites.length===1?'':'s'}</span></div></div>
+ <div class="subtle">${s.id} · Updated ${date(s.updated)}</div>
+ <button class="primary" onclick="openTrial('${s.id}')">View study ${icon('arrow')}</button></div></article>`
+}
+const answerName=i=>answers[i]===-1?'I’m not sure':i===0?answers[i]+' years':quiz[i][1][answers[i]]
+function refine(id='',i=null){
+ const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):[0,1,2,3]
+ if(i===null)i=steps.find(k=>!(k in answers))
+ if(i===undefined){review(id);return}
+ const [q,opts,why]=quiz[i]
+ popup(`<div class="kicker">${t?'Study check':'Refine your results'} · ${steps.indexOf(i)+1} of ${steps.length}</div><h2>${q}</h2>
+ <details><summary>Why we ask</summary><p>${why}</p></details>
+ ${i===0?`<form class="short row"><input type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue →</button></form>`:opts.map((o,j)=>`<button class="option" onclick="pick(${j})">${o} ${icon(answers[i]===j?'check':'next')}</button>`).join('')}
+ <button class="option" onclick="pick(-1)">I’m not sure ${icon('next')}</button>
+ <p class="feedback">${t?'Only unanswered filters need a response.':filtered().length+' studies to explore so far.'}</p>
+ <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':'Show results'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
+ window.pick=v=>{answers[i]=v;limit=9;if(t)updateCheck(t);else{draw();$('#refine').textContent='Edit answers'}
+ if((t&&bad(t))||steps.every(k=>k in answers)){modal.close();if(!t)toast(filtered().length+' studies with your filters');return}
+ refine(id)}
+ if(i===0)modal.querySelector('form').onsubmit=e=>{e.preventDefault();window.pick(+e.target.querySelector('input').value)}
+}
+function review(id){
+ popup('<h2>Your answers</h2><p>These optional filters stay in this page only. “I’m not sure” keeps all options for that question.</p>'+quiz.map(([q],i)=>id&&!tests(all.find(s=>s.id===id)).some(([k])=>i===k)?"":`<button class="edit" onclick="refine('${id}',${i})">${q}<span>${i in answers?esc(answerName(i)):'Unanswered'} · Edit</span></button>`).join('')+'<button class="pill" id="forget">Clear answers</button>')
+ $('#forget').onclick=()=>{answers={};modal.close();if(id)updateCheck(all.find(s=>s.id===id));else showList()}
+}
+function back(){showList();scrollTo(0,scrollAt)}
+function openTrial(id){
+ const s=all.find(t=>t.id===id)
+ if(!s)return back()
+ if(mode==='list'){scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
+ mode='detail';focused=id
+ const sites=s.sites.slice().sort((a,b)=>Number(b.state===locationFilter)-Number(a.state===locationFilter))
+ main.innerHTML=`<section class="wide"><div class="row"><button class="help" onclick="history.back()">← Back to ${book?'saved studies':'results'}</button><div class="flex"><button id="heart" class="pill" onclick="toggle('${id}')">${heart(id)}${saved.has(id)?' Saved':' Save'}</button><button class="pill" onclick="pdf('${id}')">Download PDF ↓</button></div></div>
+ <div class="detail"><div>${land(s.rank+1)}<div class="kicker">${s.type} · ${esc(s.phase)}</div><h1>${esc(s.name)}</h1>
+ <div class="source">${official(id,id)} · Updated ${date(s.updated)}</div>
+ <p>${esc(s.blurb||s.sponsor)}</p><div class="source">${esc(statusText)} · ${live?'Recruiting in Australia':'Snapshot only. Check current status.'}</div>
+ <p><a href="#sites">See Australian sites and contacts ↓</a></p>
+ <details><summary>Study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><p>${esc(s.conditions.join(' · '))}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
+ <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria||'See the official record.')}</div>${official(id)}</details></div>
+ <div><aside class="panel" id="check"></aside></div></div>
+ <section class="panel" id="sites"><h2>Australian sites (${sites.length})</h2><p>Confirm that the breast cancer group is open at your preferred hospital. You can contact the team directly without sharing your answers with Eva.</p>
+ <div class="flex"><button class="primary" id="contact" onclick="contacts('${id}')">Look up study contacts</button>${official(id,'Official contacts and locations','#contacts-and-locations')}</div><div aria-live="polite" id="info"></div>
+ ${sites.map(l=>`<div class="site"><b>${esc(l.name)}</b><div>${esc([l.city,l.state,l.zip].join(' '))}</div></div>`).join('')}</section></section>`
+ updateCheck(s);scrollTo(0,0)
+}
+function updateCheck(s){
+ const rows=tests(s),more=rows.some(([i])=>!(i in answers)),conflict=bad(s)
+ $('#check').innerHTML=`<div class="kicker">Optional eligibility check</div><h2>${conflict?'A criterion conflicts':more?'Could this fit?':rows.some(([i])=>answers[i]>=0)?'Possible match':'Needs team review'}</h2>
+ <p>${conflict?'We’ve removed this study from your filtered results. Review your answers or ask the team.':'This checks only the criteria below. The study team must review all other requirements.'}</p>
+ ${rows.map(([i,label,req,ok])=>`<div class="resultLine"><strong>${label}</strong> · ${req}<div class="${answers[i]>=0&&!ok(answers[i])?'no':'subtle'}">${i in answers?'Your answer · '+answerName(i)+(answers[i]===-1?' · Check with team':ok(answers[i])?' ✓':' · Outside criterion'):'Unanswered'}</div></div>`).join('')}
+ ${more?'<button class="primary" onclick="refine(\''+s.id+'\')">Check eligibility →</button>':''}
+ <button class="help" onclick="review('${s.id}')">Review answers</button>`
+}
+async function contacts(id){
+ const info=$('#info');info.textContent='Checking the official record…'
+ try{
+ const p=(await retrieve('https://clinicaltrials.gov/api/v2/studies/'+id)).protocolSection
+ if(!study(p)){all=all.filter(s=>s.id!==id);if(focused===id){back();popup('<h2>Availability changed</h2><p>This study no longer lists a recruiting Australian site in this search.</p>'+official(id))}return}
+ const c=p.contactsLocationsModule,group=(label,people)=>(people||[]).filter(x=>x.role==='CONTACT'&&(x.email||x.phone)).map(x=>{
+ const mail=/^[\w.+-]+@[\w.-]+$/.test(x.email||'')?`<a href="mailto:${esc(x.email)}?subject=Australian%20sites%20for%20${id}">${esc(x.email)}</a>`:''
+ const tel=x.phone?`<a href="tel:${x.phone.replace(/[^+0-9]/g,'')}">${esc(x.phone)}</a> ${x.phoneExt?' ext. '+esc(x.phoneExt):''}`:''
+ return `<div class="site"><b>${esc(label)}</b> · ${esc(x.name)}<div class="flex">${mail} ${tel}</div></div>`
+ }).join('')
+ info.innerHTML=group('Central team',c.centralContacts)+c.locations.filter(l=>l.country==='Australia'&&l.status==='RECRUITING').map(l=>group([l.facility,l.city].join(' '),l.contacts)).join('')||'Please use the official contacts link above for enquiry options.'
+ }catch{info.textContent='Contact lookup unavailable. Use the official contacts link above.'}
+}
+async function pdf(id){
+ try{
+ if(!window.downloadReal)await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='./pdf-tools.js';el.onload=resolve;el.onerror=reject;document.body.append(el)})
+ await downloadReal(all.find(t=>t.id===id))
+ }catch(e){console.error(e);window.print()}
+}
+let checking=false
+async function load(){
+ if(checking)return
+ checking=true;statusText='Checking ClinicalTrials.gov…'
+ const refresh=refreshRegistry().catch(()=>null)
+ try{reviews=await retrieve('./review.json')}catch{}
+ if(!ready)try{const snap=await retrieve('./au.json');stamp=snap.asOf;all=prepare(snap.studies);ready=true}catch{}
+ draw()
+ const rows=await refresh
+ checking=false;live=!!rows
+ if(live){all=prepare(rows);ready=true}
+ statusText=live?'ClinicalTrials.gov · Checked '+new Date().toLocaleDateString('en-AU'):'ClinicalTrials.gov · Snapshot from '+date(stamp)
+ if(mode==='detail'&&!all.some(s=>s.id===focused)){back();popup('<h2>Study no longer in this search</h2>')}
+ else if(mode==='list')draw();else if(focused&&!modal.open){const y=scrollY;openTrial(focused);scrollTo(0,y)}
+ if(!ready)$('#hits').innerHTML='<p>Couldn’t load studies. <button class="help" onclick="load()">Retry</button> or <a href="https://clinicaltrials.gov/search?cond=Breast%20Cancer&country=AU">search the registry</a>.</p>'
+}
+window.onpopstate=()=>{const id=history.state?.study;if(all.some(t=>t.id===id)){mode='detail';openTrial(id)}else back()}
+book=location.hash==='#saved';showList();load().then(()=>{const id=location.hash.slice(1);if(all.some(s=>s.id===id)){history.replaceState(null,'',location.pathname);openTrial(id)}})
