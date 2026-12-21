@@ -1,0 +1,55 @@
+.registrations main .eyebrow,.registrations main .metrics,.registrations:not(.detail) #record,.registrations.detail main .roster,.registrations.detail main .heading{display:none}
+.registrations .grid{display:block}
+.registrations .roster{overflow:hidden}
+.registrations .roster .scroll{max-height:none;overflow:visible}
+.registrations .roster .filters{padding:20px 22px 10px}
+.registrations .listHead{background:white;border:0;padding:6px 24px 14px;color:#63636d}
+.registrations .unreadOnly{display:inline-flex;gap:6px;align-items:center;border-radius:14px;padding:5px 9px;color:#62626c}
+.registrations .unreadOnly[aria-pressed=true]{background:#ffeaf1;color:#961845}
+.registrationTable{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:15px}
+.registrationTable th{background:#f7f7fa;color:#61616c;font-size:13px;font-weight:600}
+.registrationTable td,.registrationTable th{padding:12px 14px;border-top:1px solid #e9e9ed;overflow-wrap:anywhere}
+.registrationTable :is(th,td):first-child{width:24%;padding-left:24px}
+.registrationTable th:nth-child(3){width:145px}
+.registrationTable th:nth-child(4){width:185px}
+.registrationTable th:last-child{width:114px}
+.registrationTable tbody tr{cursor:pointer}
+.registrationTable tbody tr:hover{background:#fafafd}
+.registrationTable .patientLink,.registrationTable .viewPatient{display:flex;align-items:center;gap:12px;text-align:left;min-height:38px}
+.registrationTable .patientLink>span:last-child{min-width:0;overflow-wrap:anywhere}
+.registrationTable .avatar{width:36px;height:36px;font-size:13px}
+.registrationTable .viewPatient{color:#a02650;font-size:14px;gap:4px}
+.registrationTable .dateColumn,.registrationTable small{color:#686870;font-size:14px}
+.registrationTable small{display:block;font-weight:400;margin-top:3px;font-size:12px}
+.registrationTable .patientLink small{display:none}
+.registrationTable .dot{display:inline-block;vertical-align:middle}
+.registrationTable select.rowStatus{appearance:auto;max-width:100%;border:1px solid transparent;border-radius:11px;padding:7px 9px;font:600 14px var(--system);width:100%;min-height:38px;cursor:pointer}
+.registrationTable .rowStatus:hover{border-color:currentColor}
+.registrationTable .rowStatus option{color:#222;background:white}
+.registrations.detail #record{display:block;width:min(100%,760px);margin:24px auto}
+.registrations.detail .back{display:flex;gap:7px;align-items:center;margin-bottom:18px;color:var(--accent)}
+@media(min-width:781px){
+ .registrations .roster #study{width:29%}
+ .registrations .roster #stage{width:175px}
+}
+@media(max-width:950px){
+ .registrationTable th:nth-child(3){width:120px}
+ .registrationTable th:nth-child(4){width:162px}
+ .registrationTable th:last-child{width:50px}
+ .registrationTable .viewPatient span,.registrationTable .avatar{display:none}
+ .registrationTable .viewPatient{width:100%;justify-content:center}
+}
+@media(max-width:780px){
+ .registrations .roster .filters{padding:14px 12px 6px;flex-wrap:wrap}
+ .registrations .roster .search{flex:0 0 100%}
+ .registrations .roster .filters select{min-width:0;flex:1}
+ .registrations .listHead{padding:4px 12px 10px}
+ .registrationTable .trialColumn,.registrationTable .dateColumn{display:none}
+ .registrationTable .patientLink small{display:block;line-height:1.4}
+ .registrationTable td,.registrationTable th{padding:10px 4px}
+ .registrationTable :is(th,td):first-child{width:auto;padding-left:13px}
+ .registrationTable th:nth-child(4){width:131px}
+ .registrationTable th:last-child{width:30px}
+ .registrationTable select.rowStatus{font-size:13px;padding:6px 3px}
+ .registrationTable .patientLink{font-size:14px;width:100%}
+}
