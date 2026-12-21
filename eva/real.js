@@ -236,12 +236,12 @@ function showList(){
  mode='list';token++;focused='';updateSaved()
  main.innerHTML=`<section class="wide results">
  ${book?'':'<div class="kicker mobileTitle">Breast cancer trials</div>'}
- <h1>${book?'My trials':'Breast cancer trials'}</h1>
+ ${book?'<h1>My trials</h1>':'<div class="categoryHeading"><h1></h1><button id="switchCategory" onclick="switchCat(1-category)"></button></div>'}
  ${book?'<div class="short"><button onclick="browse()">← Find trials</button></div>':`<div class="toolbar ${term||locationFilter?'expanded':''}"><button id="searchToggle" aria-expanded="${!!(term||locationFilter)}" onclick="this.setAttribute('aria-expanded',this.parentElement.classList.toggle('expanded'))">Search &amp; state</button><label>${icon('search',20)}<input id="query" type="search" aria-label="Search studies" placeholder="Treatment, hospital, suburb or ID" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <select id="region" aria-label="State or territory" onchange="locationFilter=this.value;chosen.clear();limit=9;draw()"><option value="">All Australia</option>${Object.entries(regions).map(([n,c])=>`<option value="${c}" ${c===locationFilter?'selected':''}>${n}</option>`).join('')}</select>
  <button class="primary" id="refine" onclick="refine()">${icon('filter',18)} <span>Add filters</span></button></div>
 
- <div class="row"><div class="flex listingFilters"><div class="filters" id="tabs"></div><button id="limOnly" onclick="limOnly=!limOnly;history.replaceState(null,'',limOnly?'#verified':location.pathname);limit=9;draw()"></button></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
+ <div class="row"><div class="flex listingFilters"><span id="resultTotal" role="status"></span><button id="limOnly" onclick="limOnly=!limOnly;history.replaceState(null,'',limOnly?'#verified':location.pathname);limit=9;draw()"></button></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
  <div class="contextLine"><button class="nearButton" id="near" onclick="originCode()&&!book?travelPrompt():locationPrompt(true)"></button> <div class="registryStatus"><span id="source" role="status"></span> <button onclick="about()">How this works</button></div></div><div id="extras"></div><div id="myInterests"></div><div id="hits"></div></section>`
  draw();scrollTo(0,0)
 }
@@ -255,7 +255,10 @@ function draw(){
  $('#myInterests').innerHTML=demoRows().some(r=>r.patientUnread||r.changed)?'<button class="myInterest" onclick="shortlist();section=&quot;messages&quot;;draw()">My trials · New update →</button>':''
 
  const p=pool(),rows=filtered()
- $('.results h1').textContent=ready?rows.length+(rows.length===1?' study':' studies')+(isFinite(radius())?' near you':' to explore'):'Breast cancer trials'
+ $('.categoryHeading h1').textContent=choices[category]
+ const other=choices[1-category]
+ $('#switchCategory').textContent='View '+other.toLowerCase()+(ready?' ('+p.filter(s=>s.type===other).length+')':'')
+ $('#resultTotal').textContent=ready?rows.length+(rows.length===1?' study':' studies')+(isFinite(radius())?' near you':' to explore'):'Loading…'
  const more=useful().some(i=>!(i in answers))
  $('#extras').innerHTML=more&&[0,1,2,3].every(i=>i in answers||!rows.some(s=>tests(s).some(t=>t[0]===i)))?'<button class="help" onclick="extra()">Highlight studies by treatment history →</button>':''
 
@@ -270,7 +273,6 @@ function draw(){
  $('#limOnly').setAttribute('aria-pressed',String(limOnly))
  $('#limOnly').innerHTML=seal(true)+' Kinghorn '+(ready?matching(radius(),answers,originCode(),true).length:'')
  $('#reset').hidden=!(limOnly||term||locationFilter||Object.keys(answers).length)
- $('#tabs').innerHTML=choices.map((name,i)=>`<button aria-pressed="${category===i}" onclick="switchCat(${i})">${name} <span>${p.filter(s=>s.type===name).length}</span></button>`).join('')
  }
 
  $('#hits').innerHTML=`<div class="sr" role="status">${countText()}</div>
