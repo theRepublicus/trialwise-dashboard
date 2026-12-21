@@ -66,7 +66,7 @@ function showList(){
  mode='list';token++;focused='';updateSaved()
  main.innerHTML=`<section class="wide results"><div class="row titleline"><div class="kicker">Australia · ClinicalTrials.gov</div><button class="smallBtn" onclick="treatments()">Other treatment options +</button></div>
  <h1>${book?'Saved studies':'Breast cancer trials'}</h1>
- <div class="source"><span id="source"></span> <button onclick="about()">How this works</button></div>
+ <div class="registryStatus"><span id="source" role="status"></span> <button onclick="about()">How this works</button></div>
  ${book?'<div class="short"><button onclick="browse()">← Back to trials</button></div>':`<div class="toolbar"><label>${icon('search',20)}<input id="query" type="search" aria-label="Search studies" placeholder="Treatment, hospital, suburb or ID" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <select id="region" aria-label="State or territory" onchange="locationFilter=this.value;limit=9;draw()"><option value="">All Australia</option>${Object.entries(regions).map(([n,c])=>`<option value="${c}" ${c===locationFilter?'selected':''}>${n}</option>`).join('')}</select>
  <button class="primary" id="refine" onclick="refine()">${icon('filter',18)} ${Object.keys(answers).length?'Edit answers':'Refine results'}</button></div><div class="row"><div class="filters" id="tabs"></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
@@ -76,7 +76,9 @@ function showList(){
 function draw(){
  if(mode!=='list')return
  const p=pool(),rows=filtered()
- $('#source').textContent=statusText
+ const source=$('#source')
+ source.parentElement.dataset.state=checking||!statusText?'loading':live?'live':'offline'
+ source.textContent=live?statusText.split(' · ').pop():statusText||'Checking ClinicalTrials.gov…'
  if(!book){
  $('#reset').hidden=!(term||locationFilter||category||Object.keys(answers).length)
  $('#tabs').innerHTML=choices.map((name,i)=>`<button aria-pressed="${category===i}" onclick="switchCat(${i})">${name} <span>${i?p.filter(s=>s.type===name).length:p.length}</span></button>`).join('')
@@ -178,7 +180,7 @@ async function pdf(id){
 let checking=false
 async function load(){
  if(checking)return
- checking=true;statusText='Checking ClinicalTrials.gov…'
+ checking=true;statusText='Checking ClinicalTrials.gov…';draw()
  const refresh=refreshRegistry().catch(()=>null)
  try{reviews=await retrieve('./review.json')}catch{}
  if(!ready)try{const snap=await retrieve('./au.json');stamp=snap.asOf;all=prepare(snap.studies);ready=true}catch{}
@@ -186,7 +188,7 @@ async function load(){
  const rows=await refresh
  checking=false;live=!!rows
  if(live){all=prepare(rows);ready=true}
- statusText=live?'ClinicalTrials.gov · Checked '+new Date().toLocaleDateString('en-AU'):'ClinicalTrials.gov · Snapshot from '+date(stamp)
+ statusText=live?'ClinicalTrials.gov · Last updated '+new Date().toLocaleDateString('en-AU'):ready?'Saved data from '+date(stamp):'Registry unavailable'
  if(mode==='detail'&&!all.some(s=>s.id===focused)){back();popup('<h2>Study no longer in this search</h2>')}
  else if(mode==='list')draw();else if(focused&&!modal.open){const y=scrollY;openTrial(focused);scrollTo(0,y)}
  if(!ready)$('#hits').innerHTML='<p>Couldn’t load studies. <button class="help" onclick="load()">Retry</button> or <a href="https://clinicaltrials.gov/search?cond=Breast%20Cancer&country=AU">search the registry</a>.</p>'
