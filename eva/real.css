@@ -45,3 +45,10 @@ main{display:block;min-height:calc(100vh - 190px);padding:34px 0 42px}main,foote
 }
 dialog form.short input{flex:1;min-width:115px;width:0}
 dialog .introNote{font-size:15px;line-height:1.5;margin:12px 0}
+#postcodeForm label{display:block;font-size:14px;font-weight:650}
+#postcodeForm input{width:100%;margin:6px 0;font-size:19px;letter-spacing:2px}
+#postcodeForm .primary{margin-top:13px;width:100%;justify-content:center;min-height:50px}
+.nearButton{display:flex;align-items:center;gap:6px;margin-top:14px;color:#892b50;font-weight:600;text-align:left;font-size:14px}
+.nearButton svg{flex:none}
+.nearest{color:#175d40;font-weight:650;margin:6px 0}
+.distance{display:inline-block;font-size:13px;color:#175d40;font-weight:600;background:#e5f5eb;border-radius:12px;padding:2px 8px}

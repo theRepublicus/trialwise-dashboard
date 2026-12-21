@@ -19,7 +19,8 @@ const quiz=[
  ['How old are you?',[], 'Studies often set age limits. Enter your age in whole years, or choose “I’m not sure”.'],
  ['How has your care team described your breast cancer?',['DCIS (stage 0)','Early invasive','Locally advanced','Metastatic (stage 4)'],'Some studies require cancer that has spread, while others are for early disease. Use your current diagnosis. If these words don’t fit, choose “I’m not sure”.'],
  ['What is your HER2 status?',['HER2-positive','HER2-negative'],'HER2 is a protein that can affect which treatments a study tests. Check your latest pathology report or ask your care team.'],
- ['What is your hormone receptor status?',['Positive (ER+ or PR+)','Negative (ER− and PR−)'],'Some studies test medicines that target oestrogen or progesterone receptors. Your report may list these as ER or PR.']
+ ['What is your hormone receptor status?',['Positive (ER+ or PR+)','Negative (ER− and PR−)'],'Some studies test medicines that target oestrogen or progesterone receptors. Your report may list these as ER or PR.'],
+ ['Where are you based?',[], 'Sort trials by distance.']
 ]
 let all=[],reviews={},locationFilter='',term='',category=0,limit=9,answers={},book=false,mode='list',stamp='',ready=false,statusText='',live=false,scrollAt=0,seen=0,token=0,focused='',timer
 const date=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Not stated'
@@ -28,7 +29,7 @@ function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout
 function popup(html){modal.innerHTML='<button aria-label="Close" class="close" onclick="modal.close()">'+icon('close')+'</button>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function about(){popup(`<h2>About this finder</h2><p>Eva checks <a href="${apiURL}" target="_blank" rel="noreferrer">ClinicalTrials.gov</a> when you open this page. The same Australia-wide search runs for everyone. The registry is maintained by the US National Library of Medicine. Study sponsors provide the records.</p><p>We include studies that list a breast-related condition, overall recruiting status and a recruiting Australian location. Studies covering several cancers may have different openings at each hospital. Confirm the breast cancer group directly with the team.</p>
  <p>Eva shortens some titles, groups studies by purpose and checks published age ranges. Selected records also have limited stage and receptor filters. Changes to those records disable these extra filters pending review. Clinical staff have not validated this tool. It cannot determine eligibility.</p>
- <p>New treatments includes trials testing treatment approaches. General research includes observation, diagnosis, prevention and other purposes. Ordering reflects breast cancer relevance and site coverage, not treatment quality.</p>
+ <p>New treatments includes trials testing treatment approaches. General research includes observation, diagnosis, prevention and other purposes. When you enter a postcode, we sort by the closest listed site. Distances are straight-line estimates using postcode and suburb coordinates derived from <a href="https://download.geonames.org/export/zip/" target="_blank" rel="noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and ClinicalTrials.gov. Otherwise we order by breast cancer relevance and site coverage.</p>
  <p>Answers stay in memory until you refresh or clear them. Saved study IDs stay in this browser. Contact lookup requests the selected record from ClinicalTrials.gov. No quiz answers go with that request. Don’t save on shared devices.</p><p>${esc(statusText)}</p><a href="https://clinicaltrials.gov/about-site/terms-conditions" target="_blank" rel="noopener">Registry terms of use</a>`)}
 function treatments(){
  const root='https://connect.cancer.org.au/cancer-information/types-of-cancer/breast-cancer/treatment/'
@@ -57,7 +58,71 @@ function tests(s){
 }
 function bad(s){return tests(s).some(([i,,,ok])=>i in answers&&answers[i]!==-1&&!ok(answers[i]))}
 function pool(){return all.filter(s=>book?saved.has(s.id):!bad(s)&&(!locationFilter||s.sites.some(l=>l.state===locationFilter))&&s.search.includes(term.trim().toLowerCase()))}
-function filtered(){return pool().filter(s=>book||!category||s.type===choices[category])}
+const originCode=()=>typeof answers[4]==='string'?answers[4]:''
+function siteKm(l){
+ const code=originCode()
+ if(!code)return Infinity
+ const zip=l.zip.match(/^(?:[A-Z]{2,3}\s*|0)?(\d{4})$/i)?.[1]
+ // Prefer the specific campus area for known generic or conflicting registry addresses.
+ const area=({
+  'Sydney|Westmead Breast Cancer Institute':'2145',
+  'Sydney|Royal North Shore Hospital':'2065',
+  'Sydney|GenesisCare St Leonards':'2065',
+  'Sydney|St Vincents Hospital':'2010',
+  'Adelaide|SOCRU':'5042',
+  'Melbourne|The Royal Melbourne Hospital':'3052',
+  'Melbourne|Peter MacCallum Cancer Centre-East Melbourne':'3002'
+ })[l.city+'|'+l.name] || (l.city==='Melbourne'&&/^Peter MacCallum Cancer Cent/i.test(l.name)?'3052':zip)
+ const point=postalPoints[area]||localityPoints[l.city]||(l.city==='Newcastle'&&/Calvary Mater/i.test(l.name)?postalPoints['2298']:null)
+ if(!point)return Infinity
+ const [a,b]=postalPoints[code], [c,d]=point, rad=Math.PI/180
+ const h=Math.sin((a-c)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((b-d)*rad/2)**2
+ return 12742*Math.asin(Math.sqrt(Math.min(1,h)))
+}
+function kmLabel(k){
+ if(!isFinite(k))return 'Distance unavailable'
+ if(k===0)return 'Same postcode area'
+ return k<1?'Under 1 km':'≈ '+Math.round(k).toLocaleString('en-AU')+' km'
+}
+function distanceBadge(l){
+ return originCode()?'<span class="distance">'+kmLabel(siteKm(l))+'</span>':''
+}
+function cardSites(s){
+ const sites=s.sites.filter(l=>book||!locationFilter||l.state===locationFilter)
+ return originCode()?sites.sort((a,b)=>siteKm(a)-siteKm(b)):sites
+}
+function locationPrompt(standalone=false){
+ popup(`<div class="kicker">${standalone?'Search by location':'Refine your results · 1 of 5'}</div>
+ <h2>Where are you based?</h2>
+ <p class="introNote">Enter your Australian postcode to see the closest trial sites first. Your postcode stays in this page.</p>
+ <form id="postcodeForm"><label for="postcode">Postcode</label>
+ <input type="text" id="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" placeholder="e.g. 2000" required value="${originCode()}">
+ <div id="postalError" class="no" role="alert"></div>
+ <button class="primary">Show closest trials ${icon('arrow')}</button>
+ ${standalone?'':'<button class="option" value="continue">Continue to next question '+icon('next')+'</button>'}</form>
+ <button class="help short" id="skipPost">${standalone?'Clear postcode':'Skip this question'}</button>
+ ${standalone?'':'<button class="help short" style="float:right" onclick="modal.close()">Skip to trials</button>'}
+ <details class="short"><summary>How distances work</summary><p>We estimate straight-line distances between postcode areas or suburbs. Hospital names can help resolve ambiguous registry addresses. Travel distances can be longer, especially in rural areas. Your postcode never excludes a trial.</p></details>`)
+ const finish=(v,more)=>{
+  answers[4]=v;limit=9;draw()
+  if($('#refine'))$('#refine').textContent='Refine results'
+  if(more)refine();else modal.close()
+ }
+ $('#skipPost').onclick=()=>finish(-1,!standalone)
+ $('#postcodeForm').onsubmit=e=>{
+  e.preventDefault()
+  const code=$('#postcode').value
+  if(!postalPoints[code]){$('#postalError').textContent='We couldn’t locate that postcode. Try a nearby suburb’s postcode or skip this step.';return}
+  finish(code,e.submitter?.value==='continue')
+ }
+}
+
+function filtered(){
+ const rows=pool().filter(s=>book||!category||s.type===choices[category])
+ if(!originCode())return rows
+ const closest=new Map(rows.map(s=>[s,siteKm(cardSites(s)[0])]))
+ return rows.sort((a,b)=>closest.get(a)-closest.get(b))
+}
 function switchCat(i){category=i;limit=9;draw()}
 function clearAll(){term='';category=0;locationFilter='';answers={};limit=9;browse()}
 function browse(){history.replaceState(null,'',location.pathname);book=false;showList()}
@@ -72,12 +137,13 @@ function showList(){
  <button class="primary" id="refine" onclick="refine()">${icon('filter',18)} ${Object.keys(answers).length?'Edit answers':'Refine results'}</button></div>
  <button id="filterHint" hidden onclick="refine()">Add filters to find trials that fit you →</button>
  <div class="row"><div class="filters" id="tabs"></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
- <div id="hits"></div></section>`
+ <button class="nearButton" id="near" onclick="locationPrompt(true)"></button><div id="hits"></div></section>`
  draw();scrollTo(0,0)
 }
 function draw(){
  if(mode!=='list')return
  const p=pool(),rows=filtered()
+ $('#near').innerHTML=icon('pin',17)+(originCode()?'Nearest to '+originCode()+' · Straight-line km · Edit':'Enter postcode to sort by distance')
  const source=$('#source')
  source.parentElement.dataset.state=checking||!statusText?'loading':live?'live':'offline'
  source.textContent=live?statusText.split(' · ').pop():statusText||'Checking ClinicalTrials.gov…'
@@ -106,13 +172,14 @@ function toggle(id){
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const pausedSites=new Set()
 function siteCarousel(s){
- const sites=s.sites.filter(l=>book||!locationFilter||l.state===locationFilter)
+ const sites=cardSites(s)
  const paused=pausedSites.has(s.id)||reducedMotion.matches
  return `<div class="siteCycle" data-study="${s.id}">
  <div class="placeHeader">${icon('pin',16)}<span>${sites.length} ${book||!locationFilter?'Australian':locationFilter} site${sites.length===1?'':'s'}</span>
  ${sites.length>1?`<button class="cycleToggle" aria-label="${paused?'Play':'Pause'} locations" onclick="toggleSites(this)">${cycleIcon(paused)}</button>
  <button class="cycleNext" aria-label="Next location" onclick="nextSite(this.parentElement.parentElement)"><span>1</span> / ${sites.length} ${icon('next',15)}</button>`:''}</div>
- <div class="places" aria-live="off">${sites.map((l,i)=>`<div class="place" aria-hidden="${i!==0}"><strong>${esc([l.city,l.state].filter(Boolean).join(', ')||'Australia')}</strong>${esc(l.name)}</div>`).join('')}</div></div>`
+ ${originCode()&&sites.length>1?'<div class="nearest">Closest site · '+kmLabel(siteKm(sites[0]))+'</div>':''}
+ <div class="places" aria-live="off">${sites.map((l,i)=>`<div class="place" aria-hidden="${i!==0}"><strong>${esc([l.city,l.state].filter(Boolean).join(', ')||'Australia')} ${distanceBadge(l)}</strong>${esc(l.name)}</div>`).join('')}</div></div>`
 }
 function cycleIcon(paused){
  return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'+(paused?'M4 2L14 8L4 14Z':'M3 2h3v12H3zM10 2h3v12h-3z')+'"/></svg>'
@@ -148,7 +215,7 @@ function card(s){
  <div class="subtle">${s.id} · Updated ${date(s.updated)}</div>
  <button class="primary" onclick="openTrial('${s.id}')">View study ${icon('arrow')}</button></div></article>`
 }
-const answerName=i=>answers[i]===-1?'I’m not sure':i===0?answers[i]+' years':quiz[i][1][answers[i]]
+const answerName=i=>i===4&&answers[i]===-1?'Skipped':answers[i]===-1?'I’m not sure':i===4?answers[i]:i===0?answers[i]+' years':quiz[i][1][answers[i]]
 function countText(){
  if(!ready)return 'Loading studies…'
  const n=filtered().length
@@ -160,12 +227,13 @@ function updateHint(){
 }
 modal.addEventListener('close',updateHint)
 function refine(id='',i=null){
- const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):[0,1,2,3]
+ const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):[4,0,1,2,3]
  if(i===null)i=steps.find(k=>!(k in answers))
  if(i===undefined){review(id);return}
+ if(i===4)return locationPrompt()
  const [q,opts,why]=quiz[i]
  popup(`<div class="kicker">${t?'Study check':'Refine your results'} · ${steps.indexOf(i)+1} of ${steps.length}</div><h2>${q}</h2>
- ${!t&&i===0?'<p class="introNote">Four optional questions help narrow your trial list. You can see results at any time. Your answers stay on this page.</p>':''}
+ ${!t&&i===0?'<p class="introNote">Four optional health questions help narrow your trial list. You can see results at any time. Your answers stay on this page.</p>':''}
  <details><summary>Why we ask</summary><p>${why}</p></details>
  ${i===0?`<form class="short row"><input type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue →</button></form>`:opts.map((o,j)=>`<button class="option" onclick="pick(${j})">${o} ${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option" onclick="pick(-1)">I’m not sure ${icon('next')}</button>
@@ -186,7 +254,7 @@ function openTrial(id){
  if(!s)return back()
  if(mode==='list'){scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  mode='detail';focused=id
- const sites=s.sites.slice().sort((a,b)=>Number(b.state===locationFilter)-Number(a.state===locationFilter))
+ const sites=s.sites.slice().sort((a,b)=>originCode()?siteKm(a)-siteKm(b):Number(b.state===locationFilter)-Number(a.state===locationFilter))
  main.innerHTML=`<section class="wide"><div class="row"><button class="help" onclick="history.back()">← Back to ${book?'saved studies':'results'}</button><div class="flex"><button id="heart" class="pill" onclick="toggle('${id}')">${heart(id)}${saved.has(id)?' Saved':' Save'}</button><button class="pill" onclick="pdf('${id}')">Download PDF ↓</button></div></div>
  <div class="detail"><div>${land(s.rank+1)}<div class="kicker">${s.type} · ${esc(s.phase)}</div><h1>${esc(s.name)}</h1>
  <div class="source">${official(id,id)} · Updated ${date(s.updated)}</div>
@@ -195,9 +263,9 @@ function openTrial(id){
  <details><summary>Study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><p>${esc(s.conditions.join(' · '))}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
  <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria||'See the official record.')}</div>${official(id)}</details></div>
  <div><aside class="panel" id="check"></aside></div></div>
- <section class="panel" id="sites"><h2>Australian sites (${sites.length})</h2><p>Confirm that the breast cancer group is open at your preferred hospital. You can contact the team directly without sharing your answers with Eva.</p>
+ <section class="panel" id="sites"><h2>Australian sites (${sites.length})</h2>${originCode()?'<div class="source">Estimated straight-line distances from '+originCode()+' · Closest first</div>':''}<p>Confirm that the breast cancer group is open at your preferred hospital. You can contact the team directly without sharing your answers with Eva.</p>
  <div class="flex"><button class="primary" id="contact" onclick="contacts('${id}')">Look up study contacts</button>${official(id,'Official contacts and locations','#contacts-and-locations')}</div><div aria-live="polite" id="info"></div>
- ${sites.map(l=>`<div class="site"><b>${esc(l.name)}</b><div>${esc([l.city,l.state,l.zip].join(' '))}</div></div>`).join('')}</section></section>`
+ ${sites.map(l=>`<div class="site"><b>${esc(l.name)}</b> ${distanceBadge(l)}<div>${esc([l.city,l.state,l.zip].join(' '))}</div></div>`).join('')}</section></section>`
  updateCheck(s);scrollTo(0,0)
 }
 function updateCheck(s){
@@ -247,7 +315,7 @@ window.onpopstate=()=>{const id=history.state?.study;if(all.some(t=>t.id===id)){
 book=location.hash==='#saved';showList();load().then(()=>{const id=location.hash.slice(1);if(all.some(s=>s.id===id)){history.replaceState(null,'',location.pathname);openTrial(id)}})
 
 if(!location.hash){
- const key='eva.registry.intro.1'
+ const key='eva.registry.intro.2'
  let first=true
  try{first=!localStorage.getItem(key);if(first)localStorage.setItem(key,'seen')}catch{}
  if(first){refine();updateHint()}
