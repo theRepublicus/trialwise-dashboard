@@ -463,7 +463,6 @@ function openTrial(id){
  <div class="detail"><div>${land(s.rank+1)}<div class="kicker">${s.type} · ${esc(s.phase)}</div><h1>${esc(s.name)}</h1>
  <div class="source detailStatus">${listingBadge(id)} ${official(id,id)} · Updated ${date(s.updated)}</div>
  <p>${esc(s.blurb||s.sponsor)}</p><div class="source">${esc(statusText)} · ${live?'Recruiting in Australia':'Snapshot only. Check current status.'}</div>
- <p><button class="help" onclick="const el=document.getElementById('sites');el.open=true;el.scrollIntoView({block:'nearest'});el.querySelector('summary').focus()">See Australian sites and contacts ↓</button></p>
  <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><p>${esc(s.conditions.join(' · '))}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
  <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria||'See the official record.')}</div>${official(id)}</details></div>
  <aside class="panel sitePanel"><div id="interestAction"></div><div id="check"></div>
