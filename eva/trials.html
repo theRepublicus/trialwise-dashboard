@@ -13,11 +13,11 @@
 @media(max-width:660px){.library{padding-top:20px}.library h1{font-size:32px}.library .metric{padding:10px}.library .metric b{font-size:23px}.steps{margin:20px 0;align-items:start}.steps button{flex-direction:column;text-align:center;flex:1;font-size:12px;line-height:1.25}.steps i{flex:0}.steps strong{width:28px;height:28px}.editor .two{display:block}.editor .action{font-size:13px;padding:11px}.editor .heading{margin-top:20px}.library .heading .action{padding:10px 14px}.rule{padding:12px}.rule summary{gap:8px}.library .toolTitle{font-size:26px}.setup .pad{padding:16px}.setup h2{font-size:24px}.trrow{padding:16px}nav{gap:18px;font-size:13px}.trName .land{width:62px}.setup .bar{gap:9px}.steps .here{font-weight:750}.creator .two{grid-template-columns:1fr}.setup .reviewRow{flex-wrap:wrap}.formbox :is(input,textarea,select){font-size:16px}.tools .groups button{flex:auto}.editor .rule .order{width:26px;height:26px}}
 </style>
 <style>.demoNav{font:500 13px/1.5 DM,Arial,sans-serif;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 19px;background:#421d3b;color:#fff2e9;padding:9px 3%}.demoNav a{color:#fff2e9;text-decoration:none}.demoNav a:hover,.demoNav a[aria-current]{color:white;text-decoration:underline;text-underline-offset:4px}.demoNav strong{color:#ffb8c3}@media(max-width:720px){.demoNav{font-size:12px;gap:5px 13px}.demoNav strong{width:100%;text-align:center}}.demoNav a:first-of-type{font-weight:700;text-decoration:underline;text-underline-offset:3px}.who,.titleCard,.event,.welcome h1{overflow-wrap:anywhere}.trialMsg{white-space:pre-wrap;overflow-wrap:anywhere}.mBody{min-width:0}.threadLog .mine{background:#ffe5eb}.threadLog .mineLabel{text-align:right}.who b{word-break:break-word}</style><link rel="stylesheet" href="./interface.css"><div class="demoNav"><strong>Training demo · Fictional data only</strong><a href="./index.html">Switch role</a><a href="./finder.html">Real Australian studies</a><a href="./team.html">Registrations</a><a href="./trials.html">Trials</a><a href="./demo-patient.html">Patient dashboard</a></div><script src="./demo.js"></script><header><div><div class="brand"><button class="logo" onclick="route(0)" aria-label="Eva dashboard"><svg width="36" height="36" viewBox="-24 -24 48 48" fill="#f15b72"><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(0)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(45)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(90)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(135)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(180)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(225)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(270)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(315)"/><circle r="5" fill="#ffbf64"/></svg>eva</button><span>Trial team</span></div><nav></nav><div class="person"><span class="avatar av">SL</span><div><b>Sophie Lee</b><small>Study coordinator</small></div></div></div></header>
-<link rel="stylesheet" href="./registrations.css"><main><section class="heading row"><div><div class="eyebrow">Breast cancer · Demo workspace</div><h1>Patient registrations</h1></div><div class="groups"></div></section>
+<link rel="stylesheet" href="./registrations.css"><main><section id="activeStudies"></section><section class="heading row"><div><div class="eyebrow">Breast cancer · Demo workspace</div><h1>Patient registrations</h1></div><div class="groups"></div></section>
 <section class="metrics"></section><div class="grid">
 <section class="panel roster"><div class="filters"><label class="search"><span id="glass"></span><input type="search" id="query" aria-label="Search patients" placeholder="Search patients" oninput="refresh()"></label><select id="study" aria-label="Trial" onchange="refresh()"></select><select id="stage" aria-label="Status" onchange="refresh()"></select></div>
 <div class="listHead row"></div><div class="scroll"></div></section>
-<section id="record"></section></div>
+<aside id="record" aria-label="Patient information"></aside></div>
 </main><section class="library" id="manage" style="width:min(92%,1350px);margin:auto" hidden></section><footer class="row fine"><span>Fictional patients · Local demo only · No messages leave this browser</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>
 <dialog></dialog><div class="notice" role="status"></div>
 <script>
@@ -101,8 +101,48 @@ function header(){
  const all=records.filter(r=>r&&matched(r)&&(mode||r.stage>=0)),counts=[all.length,all.filter(r=>!r.stage).length,all.filter(r=>r.stage===1).length,all.filter(r=>r.unread).length]
  $('.metrics').innerHTML=['Registered interest','New registrations','Under review','Unread messages'].map((s,i)=>`<button class="metric ${filter===i||i===0&&filter===-1&&$('#stage').value===''?'on':''}" onclick="quick(${i})"><span class="avatar a${[0,2,1,3][i]}">${icon(['people','person','sheet','mail'][i],23)}</span><span><b>${counts[i]}</b><small>${s}</small></span></button>`).join('')
 }
-let rosterY=0
+const targetKey='eva.kinghorn.targets.1'
+function goals(){
+ try{return JSON.parse(localStorage.getItem(targetKey))||{}}catch{return {}}
+}
+function renderStudies(){
+ const list=Object.values(EvaDemo.directory),targets=goals()
+ $('#activeStudies').innerHTML=`<div class="row capacityHead"><div><h2>Active studies</h2><span>Kinghorn Cancer Centre · Demo registrations and targets</span></div>
+ <button class="targetEdit" onclick="editTargets()">Edit targets</button></div>
+ <div class="panel"><table aria-label="Active studies" class="capacity"><thead><tr><th>Study</th><th>Active registrations</th><th>Target</th><th>Remaining</th></tr></thead>
+ <tbody>${list.map(t=>{
+ const count=records.filter(r=>r?.trial===t.id&&r.stage>=0&&r.stage<=4).length,goal=Number(targets[t.nct])||t.goal
+ const selected=$('#study').value===String(t.id)
+ return `<tr class="${selected?'chosen':''}"><td><button aria-pressed="${selected}" onclick="focusStudy(${t.id})">${esc(t.short)} ${icon('next',14)}</button><a target="_blank" rel="noreferrer" href="https://clinicaltrials.gov/study/${t.nct}">${t.nct}</a></td>
+ <td><div class="progressValue"><b>${count}</b><progress max="${goal}" value="${count}" aria-label="${esc(t.short)} registration progress"></progress></div></td><td>${goal}</td><td><span class="remaining">${Math.max(0,goal-count)}</span></td></tr>`
+ }).join('')}</tbody></table></div>
+ <div class="studyFoot">Select a study to filter patients. Active counts exclude withdrawn and ineligible registrations.</div>`
+}
+function focusStudy(id){
+ const selected=$('#study').value===String(id)
+ if(document.body.classList.contains('detail'))back()
+ setGroup(0)
+ $('#study').value=selected?'':String(id)
+ refresh()
+ $('.heading').scrollIntoView({block:'start'})
+}
+function editTargets(){
+ const values=goals()
+ pop(`<h2>Edit registration targets</h2><p>These example goals are saved in this browser. They do not represent hospital vacancies.</p>
+ <form id="goalsForm">${Object.values(EvaDemo.directory).map(t=>`<label class="goalRow">${esc(t.short)}<input name="${t.nct}" type="number" required min="1" max="9999" step="1" value="${Number(values[t.nct])||t.goal}"></label>`).join('')}
+ <div class="actions"><button type="button" class="action" onclick="dlg.close()">Cancel</button><button class="action primary">Save targets</button></div></form>`)
+ $('#goalsForm').onsubmit=e=>{
+  e.preventDefault()
+  const data=Object.fromEntries(new FormData(e.target))
+  try{localStorage.setItem(targetKey,JSON.stringify(data))}catch{return toast('Unable to save targets')}
+  dlg.close();renderStudies()
+ }
+}
+addEventListener('storage',e=>{if(!mode&&e.key===targetKey)renderStudies()})
+
+
 function registrationTable(rows){
+ renderStudies()
  const unread=rows.filter(r=>r.unread).length
  $('.listHead').innerHTML=`<span>${rows.length} registration${rows.length===1?'':'s'}</span><button class="unreadOnly" aria-pressed="${filter===3}" onclick="filter=filter===3?-1:3;refresh()">${icon('mail',16)} Unread (${unread})</button>`
  $('.scroll').innerHTML=rows.length?`<table aria-label="Patient registrations" class="registrationTable">
@@ -111,7 +151,7 @@ function registrationTable(rows){
  <th scope="col">Status</th><th scope="col" aria-label="Patient information"></th></tr></thead>
  <tbody>${rows.map(r=>{
   const t=trials[r.trial], name=esc(r.name),title=esc(t.name)
-  return `<tr onclick="if(!event.target.closest('select,button,label')) selectPerson(${r.id})">
+  return `<tr class="${current===r.id?'selectedPatient':''}" onclick="if(!event.target.closest('select,button,label')) selectPerson(${r.id})">
    <td><button id="person-${r.id}" class="patientLink" onclick="selectPerson(${r.id})" aria-label="Open patient information for ${name}">
     ${avatar(r)}<span>${name} ${r.unread?'<span class="dot" aria-label="Unread message"></span>':''}<small>${title} · ${date(r.time)}</small></span>
    </button></td>
@@ -149,13 +189,26 @@ function refresh(){const rows=listRows();
  }
  if(!rows.some(r=>r.id===current)){current=rows[0]?.id;tab=mode;listRows()}header();detail()}
 $('#stage').onchange=()=>{filter=-1;refresh()}
-function selectPerson(id){if(mode===0)rosterY=scrollY;current=id;document.body.classList.add('detail');switchTab(mode);if(!mode){scrollTo(0,0);$('#record .back').focus({preventScroll:true})}else if(matchMedia('(max-width:950px)').matches)scrollTo(0,0)}
+function selectPerson(id){
+ const before=$('#person-'+id)?.getBoundingClientRect().top
+ current=id;document.body.classList.add('detail');switchTab(mode)
+ if(!mode){
+  const row=$('#person-'+id)
+  if(row&&before!==undefined)scrollBy(0,row.getBoundingClientRect().top-before)
+  if(row&&(before<0||before>innerHeight))row.scrollIntoView({block:'center'})
+  $('#record').scrollTop=0
+  $('#record .back').focus({preventScroll:true})
+ }else if(matchMedia('(max-width:950px)').matches)scrollTo(0,0)
+}
 function switchTab(j){tab=j;const r=records[current];if(j===1&&r?.unread){r.unread=false;EvaDemo.change(r.id,row=>row.unread=false)}header();listRows();detail()}
 function back(){
+ const before=$('#person-'+current)?.getBoundingClientRect().top
  document.body.classList.remove('detail');refresh()
  if(!mode){
   if(location.hash.startsWith('#registration-'))history.replaceState(null,'',location.pathname)
-  scrollTo(0,rosterY);($('#person-'+current)||$('#query')).focus({preventScroll:true})
+  const row=$('#person-'+current)
+  if(row&&before!==undefined)scrollBy(0,row.getBoundingClientRect().top-before)
+  ;(row||$('#query')).focus({preventScroll:true})
  }
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open&&!mode&&document.body.classList.contains('detail'))back()})
@@ -164,12 +217,12 @@ function detail(){
  const r=records[current]
  if(!r){$('#record').innerHTML='<div class="panel empty">Select a registration to review answers.</div>';return}
  const t=trials[r.trial]
- $('#record').innerHTML=`<button class="back" onclick="back()">${icon('back',17)} Back to ${mode?'messages':'registrations'}</button><div class="panel">
+ $('#record').innerHTML=`<button class="back" aria-label="${mode?'Back to messages':'Close patient information'}" onclick="back()">${mode?icon('back',17)+' Back to messages':'Patient information '+icon('close',20)}</button><div class="panel">
  <div class="titleCard"><div class="row"><div class="person">${avatar(r)}<div><h2>${esc(r.name)}</h2><small>${r.stage<0?"Enquiry":"Registered"} ${date(r.time,true)}</small></div></div>${status(r.stage)}</div>
- ${r.email?'<small style="overflow-wrap:anywhere">'+esc(r.email)+'</small>':''}<div class="studyName">${t.name}</div><div class="mini">${icon(cat(t.id)===1?'pill':'sheet',16)}${t.nct?'Verified · '+t.nct+' · ':''}${groups[cat(t.id)]} · ${t.city}</div></div>
+ ${r.email?'<small style="overflow-wrap:anywhere">'+esc(r.email)+'</small>':''}<div class="studyName">${t.name}</div><div class="mini">${icon(cat(t.id)===1?'pill':'sheet',16)}${t.nct?(t.verified?'Verified · ':'')+t.nct+' · ':''}${groups[cat(t.id)]} · ${t.city}</div></div>
  <div class="tabs">${['Eligibility','Messages','Activity'].map((s,i)=>`<button class="${tab===i?'on':''}" onclick="switchTab(${i})">${s} ${i===1&&r.unread?badge(1):''}</button>`).join('')}</div>
  <div class="pad">${tab===0?eligibility(r,t):tab===1?messages(r):activity(r)}
- <div class="actions">${tab!==1?'<button class="action" onclick="switchTab(1)">'+icon('mail',17)+' Message patient</button>':''}${r.stage>=0?'<button class="action primary" onclick="updateStatus()">Update status '+icon('next',16)+'</button>':''}</div><a class="miniBtn wideBtn" href="${r.nct?'./finder.html#interest-'+t.nct:'./demo-patient.html'+(r.id<EvaDemo.size?'?sample='+r.id:'')}">View this patient’s dashboard →</a>
+ <div class="actions">${tab!==1?'<button class="action" onclick="switchTab(1)">'+icon('mail',17)+' Message patient</button>':''}${r.stage>=0?'<button class="action primary" onclick="updateStatus()">Update status '+icon('next',16)+'</button>':''}</div><a class="miniBtn wideBtn" href="${r.example?'./finder.html#example-'+r.id:r.nct?'./finder.html#interest-'+t.nct:'./demo-patient.html'+(r.id<EvaDemo.size?'?sample='+r.id:'')}">View this patient’s dashboard →</a>
  </div></div>`
  if(tab===1){$('.log').scrollTop=$('.log').scrollHeight;$('#message').value=drafts[current]||''}
 }
@@ -217,7 +270,8 @@ function previewStatus(){
 }
 function applyStatus(e){e.preventDefault();const r=records[current],s=+$('#change').value;if(s===r.stage||r.stage<0)return
  local=EvaDemo.update(r.id,s);records=EvaDemo.getAll();dlg.close();filter=-1;$('#stage').value='';refresh();if(local)toast(r.name+' · '+statuses[s])}
-function resetDemo(){pop('<h2>Reset demo?</h2><p>Restore sample registrations and trials. This deletes new trials, saved patient data, registrations and messages for both roles.</p><div class="actions"><button class="action" onclick="dlg.close()">Cancel</button><button class="action primary" onclick="EvaDemo.reset();try{localStorage.removeItem("eva.patient.v2");localStorage.removeItem(localKey)}catch{}location.reload()">Reset demo</button></div>')}
+function confirmReset(){EvaDemo.reset();try{localStorage.removeItem("eva.patient.v2");localStorage.removeItem(targetKey);localStorage.removeItem(localKey)}catch{}location.reload()}
+function resetDemo(){pop('<h2>Reset demo?</h2><p>Restore sample registrations and trials. This deletes new trials, saved patient data, registrations and messages for both roles.</p><div class="actions"><button class="action" onclick="dlg.close()">Cancel</button><button class="action primary" onclick="confirmReset()">Reset demo</button></div>')}
 function land(id){
  const k=id===8?2:(id+1)%3,[sky,far,near,dark,bloom,sun]=[['#ffdbce','#fba78e','#d95f70','#812e52','#fff1c6','#ffad39'],['#e6dcf5','#b59adc','#866597','#4a305e','#ffb9b9','#fff3c7'],['#ffe5ad','#fac67d','#ef8764','#942f56','#ffdee2','#fff9e3']][k]
  const flower=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q6 50 0 115" fill="none" stroke="${dark}" stroke-width="3"/><path fill="${dark}" d="M3 65Q-40 61-38 27Q-6 33 3 65M3 44Q8 15 40 17Q27 46 3 44"/>${Array.from({length:9},(_,i)=>'<ellipse rx="8" ry="20" cy="-19" fill="'+bloom+'" transform="rotate('+40*i+')"/>').join('')}<circle r="10" fill="#f9983b"/></g>`

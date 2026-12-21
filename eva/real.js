@@ -315,9 +315,9 @@ setInterval(()=>{
 reducedMotion.addEventListener('change',()=>{if(mode==='list')draw()})
 const demoStatuses=['New','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn']
 const sharedFields=['Age','Breast cancer stage','HER2 status','Hormone receptors','Postcode','Travel distance']
-const registrationFor=id=>EvaDemo.getAll().find(r=>r?.nct===id)
+const registrationFor=id=>EvaDemo.getAll().find(r=>r?.nct===id&&!r.example)
 function demoRows(){
- return EvaDemo.getAll().filter(r=>r?.nct&&limIds.has(r.nct)).sort((a,b)=>b.time-a.time)
+ return EvaDemo.getAll().filter(r=>r?.nct&&!r.example&&limIds.has(r.nct)).sort((a,b)=>b.time-a.time)
 }
 function canRegister(s){
  return !!s&&limIds.has(s.id)&&s.sites.some(l=>/Kinghorn/i.test(l.name))&&!bad(s)
@@ -379,13 +379,14 @@ function showInterest(r,created=false){
  <a class="teamJump" target="_blank" rel="noopener" href="./team.html#registration-${r.id}">View in co-ordinator dashboard →</a>
  <details class="short"><summary>Shared answers</summary>${r.fields.map(([k,v])=>`<div class="shareLine"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</details>
  <h3>Messages</h3><div id="interestChat">${r.chat.map(m=>`<div class="demoInfo"><b>${m.out?'Demo co-ordinator':'You'}</b><br>${esc(m.body)}</div>`).join('')}</div>
- <form id="sendReply" data-nct="${r.nct}"><textarea aria-label="Demo reply" maxlength="1000" rows="2" required placeholder="Write a demo reply"></textarea>
+ <form id="sendReply" data-row="${r.id}"><textarea aria-label="Demo reply" maxlength="1000" rows="2" required placeholder="Write a demo reply"></textarea>
  <button class="primary">Send reply</button></form>
  <button class="help short" id="deleteInterest">Delete demo registration</button>`)
  $('#sendReply').onsubmit=e=>{
   e.preventDefault();const message=e.target.querySelector('textarea').value.trim()
-  if(message&&EvaDemo.send(r.id,message,false))showInterest(registrationFor(r.nct))
+  if(message&&EvaDemo.send(r.id,message,false))showInterest(EvaDemo.getAll()[r.id])
  }
+ if(r.example)$('#deleteInterest').hidden=true
  $('#deleteInterest').onclick=()=>{
   if(confirm('Delete this demo registration, answers and conversation from both dashboards?')){
    EvaDemo.removeRegistration(r.id);modal.close();refreshInterest()
@@ -397,7 +398,7 @@ EvaDemo.listen(()=>{
  const form=$('#sendReply')
  if(modal.open&&form){
   const message=form.querySelector('textarea').value
-  showInterest(registrationFor(form.dataset.nct))
+  showInterest(EvaDemo.getAll()[form.dataset.row])
   if(modal.open)$('#sendReply textarea').value=message
  }
 })
@@ -518,6 +519,10 @@ async function load(){
 }
 window.onpopstate=()=>{const id=history.state?.study;if(all.some(t=>t.id===id)){mode='detail';openTrial(id)}else back()}
 book=location.hash==='#saved';showList();
+if(/^#example-\d+$/.test(location.hash)){
+ const sample=EvaDemo.getAll()[Number(location.hash.slice(9))]
+ if(sample?.example)showInterest(sample)
+}
 if(location.hash.startsWith('#interest-')&&registrationFor(location.hash.slice(10)))openInterest(location.hash.slice(10))
 load().then(()=>{const id=location.hash.slice(1);if(all.some(s=>s.id===id)){history.replaceState(null,'',location.pathname);openTrial(id)}})
 

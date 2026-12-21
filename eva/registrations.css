@@ -53,3 +53,76 @@
  .registrationTable select.rowStatus{font-size:13px;padding:6px 3px}
  .registrationTable .patientLink{font-size:14px;width:100%}
 }
+#activeStudies{display:none}
+.registrations #activeStudies{display:block;margin:26px 0}
+.capacityHead{margin:0 0 13px;gap:8px}
+.capacityHead h2,.registrations main .heading h1{font-size:28px;margin:0;letter-spacing:-.04em}
+.capacityHead span,.studyFoot{color:#64646d;font-size:13px}
+.studyFoot{margin:9px 0 0}
+.targetEdit{padding:9px 14px;border:1px solid #dedee4;background:white;border-radius:12px;color:#981c47;font-size:14px}
+#activeStudies .panel{overflow:hidden}
+.capacity{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:center}
+.capacity :is(td,th){padding:9px 14px}
+.capacity th{background:#f9f9fb;font-size:13px;font-weight:600;color:#666670}
+.capacity :is(th,td):first-child{width:46%;text-align:left;padding-left:24px}
+.capacity td{border-top:1px solid #eeeef1;font-size:14px}
+.capacity td button{display:inline-flex;gap:6px;align-items:center;text-align:left}
+.capacity td button svg{color:#ae2053}
+.capacity a{display:inline-block;color:#666676;margin-left:14px;font-size:12px;text-underline-offset:3px}
+.capacity tr.chosen{background:#fff1f6}
+.progressValue{display:flex;justify-content:center;align-items:center;gap:10px}
+.progressValue progress{width:110px;height:7px;appearance:none;border:0;background:#e9e9ef;border-radius:6px;overflow:hidden}
+.progressValue progress::-webkit-progress-bar{background:#e9e9ef}
+.progressValue progress::-webkit-progress-value{background:#25946f;border-radius:6px}
+.progressValue progress::-moz-progress-bar{background:#25946f;border-radius:6px}
+.remaining{font-weight:650;color:#941945}
+.goalRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
+.goalRow input{width:90px}
+.registrations.detail main .roster{display:block}
+.registrations.detail main .heading{display:flex}
+.registrations.detail .selectedPatient{background:#fff0f5;box-shadow:inset 3px 0 #b01d55}
+.registrations.detail #record{display:block;position:fixed;top:0;right:0;margin:0;width:min(450px,96vw);height:100dvh;overflow:auto;overscroll-behavior:contain;z-index:15;background:white;box-shadow:-10px 0 40px #13152b17}
+.registrations.detail #record .back{position:sticky;top:0;z-index:2;width:100%;background:white;justify-content:space-between;padding:17px 20px;margin:0;color:#1c1c21;border-bottom:1px solid var(--line)}
+.registrations.detail #record .back svg{background:#eeeef2;border-radius:50%;padding:5px;width:30px;height:30px}
+.registrations.detail #record .panel{margin:0;box-shadow:none;border:0;border-radius:0}
+.registrations.detail #record .actions{flex-wrap:wrap;gap:8px}
+.registrations.detail #record .actions button{flex:1;justify-content:center;white-space:nowrap;padding:11px;font-size:14px}
+.registrations.detail #record .row.answer{flex-wrap:wrap;gap:8px}
+.registrations.detail #record .mini{flex-wrap:wrap}
+.registrations.detail #record .pad,.registrations.detail #record .titleCard{padding:18px}
+@media(min-width:960px){
+ .registrations.detail{padding-right:min(450px,38vw)}
+ .registrations.detail #record{width:min(450px,38vw)}
+ .registrations.detail header>div{width:96%}
+ .registrations.detail .brand>span,.registrations.detail header .person>div{display:none}
+ .registrations.detail .registrationTable .trialColumn,.registrations.detail .registrationTable .dateColumn,.registrations.detail .viewPatient span{display:none}
+ .registrations.detail .registrationTable th:first-child{width:auto}
+ .registrations.detail .registrationTable th:last-child{width:55px}
+ .registrations.detail .patientLink small{display:block}
+ .registrations.detail .capacity a{display:block;margin:3px 0 0}
+ .registrations.detail .heading{gap:12px;flex-wrap:wrap}
+ .registrations.detail .progressValue progress{width:70px}
+ .registrations.detail .capacity :is(td,th){padding:8px}
+}
+@media(max-width:959px){
+ .registrations.detail{overflow:hidden}
+ .registrations.detail #record{box-shadow:0 0 0 100vmax #15122140}
+ .registrations .capacity a{display:block;margin:3px 0 0}
+}
+@media(max-width:740px){
+ .capacityHead{flex-wrap:wrap}
+ .capacityHead h2,.registrations main .heading h1{font-size:24px}
+ .capacityHead span,.studyFoot{font-size:12px}
+ .capacity :is(th,td),.capacity :is(th,td):first-child{padding:9px 4px;width:auto}
+ .capacity :is(th,td):first-child{padding-left:10px;max-width:42vw}
+ .capacity th{font-size:11px}
+ .capacity td,.capacity td button{font-size:12px}
+ .capacity td button svg{display:none}
+ .capacity a{font-size:11px}
+ .progressValue{flex-direction:column;gap:4px}
+ .progressValue progress{width:46px}
+ .capacity th:nth-child(2){max-width:74px;overflow-wrap:anywhere}
+ .targetEdit{font-size:12px;padding:6px 10px}
+ .registrations.detail #record .tabs{gap:8px}
+ .registrations.detail #record .actions button{white-space:normal}
+}
