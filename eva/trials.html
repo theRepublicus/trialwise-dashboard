@@ -51,7 +51,8 @@ const trials=[
 const rules=[['Before starting treatment','Currently in treatment','Treatment completed'],['Stage 0','Stage 1, 2 or 3','Stage 4'],['HER2-positive','HER2-negative'],['Hormone receptor positive','Hormone receptor negative'],['Previous chemotherapy','No previous chemotherapy'],['Previous breast cancer surgery','No previous breast cancer surgery'],['Aged 18 or over']]
 Object.assign(paths,{people:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7m1 4q5 0 5 6',person:'M12 21H2v-2a6 5 0 0 1 11-3M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M18 12v8m-4-4h8',mail:'M3 4h18v13H9l-6 4zM8 9h8m-8 4h5',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',sheet:'M9 4H5v17h14V4h-4M9 2h6v5H9zM9 11h6m-6 5h4',pill:'M4 12l8-8a5.65 5.65 0 0 1 8 8l-8 8a5.65 5.65 0 0 1-8-8ZM8 8l8 8',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',send:'M2 3l20 9-20 9 4-9zM6 12h16',down:'M12 3v18m-6-6 6 6 6-6'})
 const $=s=>document.querySelector(s),dlg=$('dialog'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const groups=['All trials','New treatments','General research'],studies=trials.filter(t=>t.status==="Recruiting").map(t=>t.id),cat=id=>[4,6].includes(id)?1:2
+for(const t of Object.values(EvaDemo.directory))trials[t.id]=t
+const groups=['All trials','New treatments','General research'],studies=Object.values(EvaDemo.directory).map(t=>t.id).concat(trials.filter(t=>t.status==="Recruiting").map(t=>t.id)),cat=id=>id<0||[4,6].includes(id)?1:2
 const statuses=['New','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn'],colour=[0,1,2,4,3,0,1],fields=['Treatment','Stage','HER2 status','Hormone receptors','Prior chemotherapy','Breast surgery','Aged 18 or over']
 const samples=[
 ['Amelia Chen',4,0,0,[1,2,-1,0,0,1,0],'Hi, I’m interested in this study. I’m not sure about my HER2 result. Where can I find it?'],
@@ -68,10 +69,10 @@ const samples=[
 ['Lily Brooks',6,6,12,[0,1,1,1,1,1,0],'I’ve decided to withdraw my interest. Thank you.']]
 const drafts={}
 let local=true,mode=0,group=0,current=null,tab=0,reverse=false,filter=-1,timer
-let records=EvaDemo.get()
+let records=EvaDemo.getAll()
 function teamSync(){
  const text=$('#message'),focus=document.activeElement===text,at=text?.selectionStart,y=scrollY
- records=EvaDemo.get()
+ records=EvaDemo.getAll()
  if(mode===2){header();if(!working)libraryRows();return}
  if(!records[current]&&dlg.open)dlg.close()
  if(!records[current])document.body.classList.remove('detail')
@@ -90,7 +91,7 @@ function clearFilters(){filter=-1;$('#query').value='';$('#stage').value='';$('#
 function resetView(m=0){document.body.classList.remove('detail');mode=m;tab=m;current=null;reverse=false;setGroup(0)}
 function sortList(){reverse=!reverse;refresh()}
 function quick(j){filter=j===filter?-1:j;$('#stage').value=filter===1?'0':filter===2?'1':'';refresh()}
-function matched(r){return (!group||cat(r.trial)===group)&&(!$('#study').value||r.trial===+$('#study').value)&&(r.name+' '+(r.email||'')).toLowerCase().includes($('#query').value.trim().toLowerCase())}
+function matched(r){return (!group||cat(r.trial)===group)&&(!$('#study').value||r.trial===+$('#study').value)&&(r.name+' '+(r.email||'')+' '+(r.nct||'')+' '+trials[r.trial].name).toLowerCase().includes($('#query').value.trim().toLowerCase())}
 function header(){
  $('nav').innerHTML=['Registrations','Messages'].map((t,j)=>`<button class="${j===mode?'on':''}" onclick="route(${j})">${icon(j?'mail':'people',19)} ${t} ${j?badge(records.filter(r=>r?.unread).length):''}</button>`).join('')
  $('nav').innerHTML+='<button class="'+(mode===2?'on':'')+'" onclick="route(2)">'+icon('folder',19)+' Trials</button>'
@@ -117,14 +118,20 @@ function detail(){
  const t=trials[r.trial]
  $('#record').innerHTML=`<button class="back" onclick="back()">${icon('back',17)} Back to ${mode?'messages':'registrations'}</button><div class="panel">
  <div class="titleCard"><div class="row"><div class="person">${avatar(r)}<div><h2>${esc(r.name)}</h2><small>${r.stage<0?"Enquiry":"Registered"} ${date(r.time,true)}</small></div></div>${status(r.stage)}</div>
- ${r.email?'<small style="overflow-wrap:anywhere">'+esc(r.email)+'</small>':''}<div class="studyName">${t.name}</div><div class="mini">${icon(cat(t.id)===1?'pill':'sheet',16)}${groups[cat(t.id)]} · ${t.city}</div></div>
+ ${r.email?'<small style="overflow-wrap:anywhere">'+esc(r.email)+'</small>':''}<div class="studyName">${t.name}</div><div class="mini">${icon(cat(t.id)===1?'pill':'sheet',16)}${t.nct?'Verified · '+t.nct+' · ':''}${groups[cat(t.id)]} · ${t.city}</div></div>
  <div class="tabs">${['Eligibility','Messages','Activity'].map((s,i)=>`<button class="${tab===i?'on':''}" onclick="switchTab(${i})">${s} ${i===1&&r.unread?badge(1):''}</button>`).join('')}</div>
  <div class="pad">${tab===0?eligibility(r,t):tab===1?messages(r):activity(r)}
- <div class="actions">${tab!==1?'<button class="action" onclick="switchTab(1)">'+icon('mail',17)+' Message patient</button>':''}${r.stage>=0?'<button class="action primary" onclick="updateStatus()">Update status '+icon('next',16)+'</button>':''}</div><a class="miniBtn wideBtn" href="./demo-patient.html${r.id<EvaDemo.size?'?sample='+r.id:''}">View this patient’s dashboard →</a>
+ <div class="actions">${tab!==1?'<button class="action" onclick="switchTab(1)">'+icon('mail',17)+' Message patient</button>':''}${r.stage>=0?'<button class="action primary" onclick="updateStatus()">Update status '+icon('next',16)+'</button>':''}</div><a class="miniBtn wideBtn" href="${r.nct?'./finder.html#interest-'+t.nct:'./demo-patient.html'+(r.id<EvaDemo.size?'?sample='+r.id:'')}">View this patient’s dashboard →</a>
  </div></div>`
  if(tab===1){$('.log').scrollTop=$('.log').scrollHeight;$('#message').value=drafts[current]||''}
 }
 function eligibility(r,t){
+ if(t.nct)return `<div class="row"><h3>Eligibility answers</h3><span class="label">Patient reported</span></div>
+ <p class="dim">Shared at registration · Demo only</p>
+ ${r.fields.map(([label,value])=>`<div class="shareLine"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}
+ <p class="muted">Confirm unknown or unanswered items with the patient. Review all criteria before enrolment.</p>
+ <a href="./finder.html#${t.nct}">View study and full criteria →</a>`
+
  if(!r.a)return '<h3>Enquiry only</h3><p>No eligibility answers were shared.</p>' 
  const keys=Object.keys(t.r),unknown=keys.filter(i=>r.a?.[i]===-1)
  return `<div class="row"><h3>Eligibility answers</h3><span class="label">Patient reported</span></div><p class="dim">Shared with consent for this study · ${keys.length} answers</p>
@@ -141,7 +148,7 @@ function messages(r){
 }
 function suggest(k){const r=records[current],q=Object.keys(trials[r.trial].r).find(i=>r.a?.[i]===-1),b=$('#message');b.value+=(b.value?'\n':'')+'Hi '+r.name.split(' ')[0]+', '+(k?'would you like a short call to discuss the study? What day and time would work for you?':q?'would you like help checking your '+fields[q]+' with your care team?':'are there any details about your answers that you would like to clarify?');drafts[current]=b.value;b.setCustomValidity('');b.focus()}
 function sendDemo(e){e.preventDefault();let b=$('#message');if(!b.value.trim()){b.setCustomValidity('Write a reply first.');b.reportValidity();return}
- if(!EvaDemo.send(current,b.value.trim(),true))return toast("This conversation is unavailable.");records=EvaDemo.get();delete drafts[current];switchTab(1);toast('Message added to the patient dashboard.')}
+ if(!EvaDemo.send(current,b.value.trim(),true))return toast("This conversation is unavailable.");records=EvaDemo.getAll();delete drafts[current];switchTab(1);toast('Message added to the patient dashboard.')}
 function activity(r){
  let log=[...r.history.map((h,i)=>({time:h.time,label:i?'Status changed to '+statuses[h.stage]:'Interest registered',who:i?'Sophie Lee':r.name})),...r.chat.map(m=>({time:m.time,label:m.out?'Demo message sent':'Patient message received',who:m.out?'Sophie Lee':r.name}))]
  return '<h3>Activity history</h3><p class="dim">Latest activity first</p>'+log.sort((a,b)=>b.time-a.time).map(e=>`<div class="event"><b>${e.label}</b><small>${esc(e.who)} · ${date(e.time,true)}</small></div>`).join('')
@@ -161,7 +168,7 @@ function previewStatus(){
  $('#explain').textContent=['Ready for an initial coordinator review.','The team is reviewing the patient’s answers.','Record that the team has contacted the patient.','Formal screening is underway.','Use only after the full protocol, consent and enrolment process are complete.','Use only after the team has confirmed a reason under the protocol. An uncertain answer alone is insufficient.','Use when the patient has withdrawn their interest.'][s]
 }
 function applyStatus(e){e.preventDefault();const r=records[current],s=+$('#change').value;if(s===r.stage||r.stage<0)return
- local=EvaDemo.update(r.id,s);records=EvaDemo.get();dlg.close();filter=-1;$('#stage').value='';refresh();if(local)toast(r.name+' · '+statuses[s])}
+ local=EvaDemo.update(r.id,s);records=EvaDemo.getAll();dlg.close();filter=-1;$('#stage').value='';refresh();if(local)toast(r.name+' · '+statuses[s])}
 function resetDemo(){pop('<h2>Reset demo?</h2><p>Restore sample registrations and trials. This deletes new trials, saved patient data, registrations and messages for both roles.</p><div class="actions"><button class="action" onclick="dlg.close()">Cancel</button><button class="action primary" onclick="EvaDemo.reset();try{localStorage.removeItem("eva.patient.v2");localStorage.removeItem(localKey)}catch{}location.reload()">Reset demo</button></div>')}
 function land(id){
  const k=id===8?2:(id+1)%3,[sky,far,near,dark,bloom,sun]=[['#ffdbce','#fba78e','#d95f70','#812e52','#fff1c6','#ffad39'],['#e6dcf5','#b59adc','#866597','#4a305e','#ffb9b9','#fff3c7'],['#ffe5ad','#fac67d','#ef8764','#942f56','#ffdee2','#fff9e3']][k]
@@ -338,7 +345,7 @@ function finderScreen(){
  if(r)$('#finderContent').querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{profileAnswers[r.key]=i===r.opts.length?-1:i;finderScreen();dlg.scrollTop=0})
 }
 
-resetView();if(location.search.includes('enquiry'))route(1);if(location.hash==="#trials"||true)management()
+resetView();if(/^#registration-\d+$/.test(location.hash)){const id=Number(location.hash.split('-')[1]);if(records[id])selectPerson(id)}if(location.search.includes('enquiry'))route(1);if(location.hash==="#trials"||true)management()
 </script></html>
 <!-- Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 

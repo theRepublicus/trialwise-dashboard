@@ -123,3 +123,19 @@ body dialog .answerChoice{gap:9px;align-items:center}
  #skipPost,#skipRange{font-size:14px}
  .statusTick{font-size:12px}
 }
+.interest,.myInterest,.teamJump{color:#951747;font-weight:650;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffedf4;border-radius:14px;min-height:46px;width:100%;font-size:15px;border:0;padding:10px 12px;text-decoration:none}
+.copy .interest{position:relative;z-index:1}
+.interest small{border-radius:8px;background:#fff;color:#8c1742;font-size:12px;padding:2px 6px}
+.interest:hover,.myInterest:hover,.teamJump:hover{background:#ffe1ed}
+#interestAction:not(:empty){margin-bottom:20px}
+#interestAction .interest:not(.registered){background:#ac2050;color:white}
+.myInterest,.registered{background:#e0f4e9;color:#12603e}
+.myInterest{margin:14px 0 0;width:fit-content}
+.demoInfo{background:#f4f4f7;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:12px 0}
+.shareLine{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 12px;padding:10px 0;border-top:1px solid #e6e6eb;font-size:14px;overflow-wrap:anywhere}
+.shareLine b{font-weight:600}
+#interestForm label{display:block;margin-top:12px;font-size:14px;font-weight:600}
+#interestForm label.agree{display:flex;gap:10px;align-items:flex-start;font-weight:450;cursor:pointer}
+#interestForm input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:#a31d4f}
+#interestForm :is(input:not([type=checkbox]),textarea),#sendReply textarea{display:block;width:100%;padding:12px;font:400 16px var(--system);margin:6px 0 12px}
+#interestForm .primary,#sendReply .primary{width:100%;justify-content:center;padding:14px}

@@ -1,5 +1,6 @@
 // The public prototype stores only browser-local demo data.
 const EvaDemo=(()=>{
+ const directory={"NCT07173751": {"id": -1, "name": "Adding a new drug to chemotherapy for triple-negative cancer", "city": "Kinghorn Cancer Centre · Darlinghurst", "r": {}, "nct": "NCT07173751"}, "NCT04947189": {"id": -2, "name": "Adding medicines to chemotherapy for triple-negative breast cancer", "city": "Kinghorn Cancer Centre · Darlinghurst", "r": {}, "nct": "NCT04947189"}, "NCT06926920": {"id": -3, "name": "Changing the dose and timing of treatment", "city": "Kinghorn Cancer Centre · Darlinghurst", "r": {}, "nct": "NCT06926920"}, "NCT06784193": {"id": -4, "name": "First tests of a new drug in people with advanced cancer", "city": "Kinghorn Cancer Centre · Darlinghurst", "r": {}, "nct": "NCT06784193"}}
  const key='eva.connected.v1'
  const samples=[
 ['Amelia Chen',4,0,0,[1,2,-1,0,0,1,0],'Hi, I’m interested in this study. I’m not sure about my HER2 result. Where can I find it?'],
@@ -39,6 +40,15 @@ const EvaDemo=(()=>{
  r.chat.push({body,out:false,time});r.unread=true;rows[id]=r
  return write(rows)
  }
+ function register(nct,name,email,fields,body){
+  const t=directory[nct]
+  if(!t)return false
+  const rows=get(),id=31-t.id,time=Date.now()
+  if(rows[id])return rows[id].nct===nct
+  rows[id]={id,trial:t.id,nct,name,email,fields,time,history:[{stage:0,time}],chat:[{body,time,out:false}],stage:0,unread:true,patientUnread:false}
+  try{localStorage.setItem(key,JSON.stringify(rows));fallback=rows;return true}catch{return false}
+ }
+ function removeRegistration(id){const rows=get();if(rows[id]?.nct){rows[id]=null;return write(rows)}}
  function send(id,body,out){return change(id,r=>{r.chat.push({body,out,time:Date.now()});r.unread=!out;r.patientUnread=out})}
  function update(id,stage){return change(id,r=>{r.stage=stage;r.history.push({stage,time:Date.now()});r.changed=true})}
  function listen(fn){
@@ -46,6 +56,6 @@ const EvaDemo=(()=>{
  addEventListener('pageshow',e=>{if(e.persisted)fn()})
  }
  function visible(id){try{let t=JSON.parse(localStorage.getItem('eva.management.1')||'[]').find(t=>t.id===id);return !t||t.status===1}catch{return true}}
- if(!write(get()))addEventListener('DOMContentLoaded',()=>{document.querySelector('.demoNav strong').textContent='Enable browser storage to connect demo roles'})
- return {size,get,change,add,send,update,listen,visible,clearPatient:()=>write(get().slice(0,size)),reset:()=>write(seed())}
+ if(!write(get()))addEventListener('DOMContentLoaded',()=>{const n=document.querySelector('.demoNav strong');if(n)n.textContent='Enable browser storage to connect demo roles'})
+ return {size,directory,register,removeRegistration,getAll:get,get:()=>get().map(r=>r?.nct?null:r),change,add,send,update,listen,visible,clearPatient:()=>write(get().slice(0,size)),reset:()=>write(seed())}
 })()
