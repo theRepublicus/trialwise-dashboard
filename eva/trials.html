@@ -109,14 +109,18 @@ function renderStudies(){
  const list=Object.values(EvaDemo.directory),targets=goals()
  $('#activeStudies').innerHTML=`<div class="row capacityHead"><div><h2>Active studies</h2><span>Kinghorn Cancer Centre · Demo registrations and targets</span></div>
  <button class="targetEdit" onclick="editTargets()">Edit targets</button></div>
- <div class="panel"><table aria-label="Active studies" class="capacity"><thead><tr><th>Study</th><th>Active registrations</th><th>Target</th><th>Remaining</th></tr></thead>
+ <div class="panel"><table aria-label="Active studies" class="capacity"><thead><tr><th>Study</th><th>Registered interest</th><th>Screening</th><th>Enrolled</th><th>Target</th><th>Remaining</th></tr></thead>
  <tbody>${list.map(t=>{
- const count=records.filter(r=>r?.trial===t.id&&r.stage>=0&&r.stage<=4).length,goal=Number(targets[t.nct])||t.goal
+ const patients=records.filter(r=>r?.trial===t.id)
+ const interested=patients.filter(r=>[0,1,2].includes(r.stage)).length
+ const screening=patients.filter(r=>r.stage===3).length
+ const enrolled=patients.filter(r=>r.stage===4).length
+ const goal=Number(targets[t.nct])||t.goal
  const selected=$('#study').value===String(t.id)
  return `<tr class="${selected?'chosen':''}"><td><button aria-pressed="${selected}" onclick="focusStudy(${t.id})">${esc(t.short)} ${icon('next',14)}</button><a target="_blank" rel="noreferrer" href="https://clinicaltrials.gov/study/${t.nct}">${t.nct}</a></td>
- <td><div class="progressValue"><b>${count}</b><progress max="${goal}" value="${count}" aria-label="${esc(t.short)} registration progress"></progress></div></td><td>${goal}</td><td><span class="remaining">${Math.max(0,goal-count)}</span></td></tr>`
+ <td>${interested}</td><td>${screening}</td><td><div class="progressValue"><b>${enrolled}</b><progress max="${goal}" value="${enrolled}" aria-label="${esc(t.short)} enrolment progress"></progress></div></td><td>${goal}</td><td><span class="remaining">${Math.max(0,goal-enrolled)}</span></td></tr>`
  }).join('')}</tbody></table></div>
- <div class="studyFoot">Select a study to filter patients. Active counts exclude withdrawn and ineligible registrations.</div>`
+ <div class="studyFoot">Select a study to filter patients. Registered interest includes new, under review and contacted patients. Only enrolled patients count towards the target.</div>`
 }
 function focusStudy(id){
  const selected=$('#study').value===String(id)
@@ -128,7 +132,7 @@ function focusStudy(id){
 }
 function editTargets(){
  const values=goals()
- pop(`<h2>Edit registration targets</h2><p>These example goals are saved in this browser. They do not represent hospital vacancies.</p>
+ pop(`<h2>Edit enrolment targets</h2><p>These example goals are saved in this browser. They do not represent hospital vacancies.</p>
  <form id="goalsForm">${Object.values(EvaDemo.directory).map(t=>`<label class="goalRow">${esc(t.short)}<input name="${t.nct}" type="number" required min="1" max="9999" step="1" value="${Number(values[t.nct])||t.goal}"></label>`).join('')}
  <div class="actions"><button type="button" class="action" onclick="dlg.close()">Cancel</button><button class="action primary">Save targets</button></div></form>`)
  $('#goalsForm').onsubmit=e=>{
