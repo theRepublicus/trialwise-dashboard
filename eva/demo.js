@@ -1,0 +1,51 @@
+// The public prototype stores only browser-local demo data.
+const EvaDemo=(()=>{
+ const key='eva.connected.v1'
+ const samples=[
+['Amelia Chen',4,0,0,[1,2,-1,0,0,1,0],'Hi, I’m interested in this study. I’m not sure about my HER2 result. Where can I find it?'],
+['Grace Patel',2,0,0,[2,1,1,0,1,0,0],'I’d like to know more about the exercises and how often I’d visit the clinic.'],
+['Olivia Martin',6,1,1,[0,1,1,-1,1,1,0],'I’d like to discuss the treatment schedule with my specialist.'],
+['Hannah Wilson',8,0,1,[2,1,1,0,0,0,0],'I’m interested in joining the online survey.'],
+['Alex Nguyen',4,2,2,[1,2,0,0,0,1,0],'I’d like to take part. Could you let me know the next steps?'],
+['Ruby Davies',1,1,3,[1,1,0,1,1,1,0],'Could you tell me how long the walking sessions are?'],
+['Priya Shah',6,3,4,[0,1,1,1,1,1,0],'Thanks for explaining the screening appointment.'],
+['Kate Walker',2,4,6,[2,1,1,0,0,0,0],'Thank you for sending the study information.'],
+['Zoe Wright',1,2,7,[1,2,1,0,1,1,0],'I’m interested in the walking programme.'],
+['Isla Harris',4,1,8,[1,-1,0,1,0,1,0],'I’d like to check the stage with my doctor before proceeding.'],
+['Maya Ellis',8,4,10,[2,1,0,1,0,0,0],'I’m happy to take part in the survey.'],
+['Lily Brooks',6,6,12,[0,1,1,1,1,1,0],'I’ve decided to withdraw my interest. Thank you.']]
+
+ const now=Date.now()
+ function seed(){return samples.map(([name,trial,stage,days,a,body],id)=>{
+ const time=now-(days*1440+id*29+22)*60000,history=[{stage:0,time}],chat=[{body,time,out:false}]
+ if(stage)history.push({stage,time:time+1800000})
+ if([2,3,4].includes(stage))chat.push({time:time+2400000,out:true,body:id===4?'Hi Alex, would you like to arrange a short call to discuss the study visits? Let me know a day and time that suits you.':'Thanks for getting in touch. We can talk through the study and any questions on a call.'})
+ if(id===4)chat.push({time:now-480000,out:false,body:'Tuesday morning works for me. Could we speak at 10 am?'})
+ return {id,name,trial,time,history,chat,a,stage,unread:[0,1,4].includes(id),patientUnread:false}
+ })}
+ const size=samples.length
+ let fallback=seed()
+ function get(){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
+ function write(rows){fallback=rows;try{localStorage.setItem(key,JSON.stringify(rows));return true}catch{return false}}
+ function change(id,fn){
+ const rows=get(),r=rows[id];if(!r)return false
+ fn(r);return write(rows)
+ }
+ function add(trial,name,email,a,body,interest){
+ const rows=get(),id=size+trial,time=Date.now()
+ const r=rows[id]||{id,trial,time,history:[],chat:[],stage:-1,patientUnread:false}
+ if(interest&&r.stage<0){r.stage=0;r.history.push({stage:0,time});r.time=time}
+ r.name=name;r.email=email;if(a)r.a=a
+ r.chat.push({body,out:false,time});r.unread=true;rows[id]=r
+ return write(rows)
+ }
+ function send(id,body,out){return change(id,r=>{r.chat.push({body,out,time:Date.now()});r.unread=!out;r.patientUnread=out})}
+ function update(id,stage){return change(id,r=>{r.stage=stage;r.history.push({stage,time:Date.now()});r.changed=true})}
+ function listen(fn){
+ addEventListener('storage',e=>{if(!e.key||e.key===key)fn()})
+ addEventListener('pageshow',e=>{if(e.persisted)fn()})
+ }
+ function visible(id){try{let t=JSON.parse(localStorage.getItem('eva.management.1')||'[]').find(t=>t.id===id);return !t||t.status===1}catch{return true}}
+ if(!write(get()))addEventListener('DOMContentLoaded',()=>{document.querySelector('.demoNav strong').textContent='Enable browser storage to connect demo roles'})
+ return {size,get,change,add,send,update,listen,visible,clearPatient:()=>write(get().slice(0,size)),reset:()=>write(seed())}
+})()

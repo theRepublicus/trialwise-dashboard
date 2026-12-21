@@ -21,7 +21,7 @@ main:has(.dash){display:block;padding:32px 0 45px}.dash{--ink:#401c38;--wine:#a4
 @media(max-width:780px){.welcome>svg{height:66%;right:-20px;mask-image:linear-gradient(to right,transparent 0%,transparent 38%,black 69%)}.welcome h1{font-size:clamp(24px,7vw,32px)}.welcome p{max-width:65%}header{padding:0 4%}header nav{gap:10px}header #saved{padding:8px 10px;font-size:13px}header .num{font-size:12px;padding:2px 6px}header .logo{font-size:36px}header .logo svg{width:27px}.inrow .mTop{gap:5px}.filters button{font-size:clamp(10px,3.15vw,14px)}}
 @media(max-width:380px){header #saved svg{display:none}header nav{font-size:12px}.filters button{padding:10px 3px}.reg>svg:last-child{display:none}.reg .badge{width:33px;height:33px}.reg b{font-size:15px}.mTop time{font-size:11px}.mTop{font-size:13px}.inrow{gap:7px}.dh h2{font-size:21px}.dash .av{width:32px;height:32px;font-size:13px}}
 </style>
-<style>.demoNav{font:500 13px/1.5 DM,Arial,sans-serif;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 19px;background:#421d3b;color:#fff2e9;padding:9px 3%}.demoNav a{color:#fff2e9;text-decoration:none}.demoNav a:hover,.demoNav a[aria-current]{color:white;text-decoration:underline;text-underline-offset:4px}.demoNav strong{color:#ffb8c3}@media(max-width:720px){.demoNav{font-size:12px;gap:5px 13px}.demoNav strong{width:100%;text-align:center}}</style><div class="demoNav"><strong>Eva demo · Use fictional data only</strong><a href="./index.html">Trials</a><a href="./team.html">Registrations</a><a href="./finder.html">Trial finder</a><a href="./results.html">Results</a><a href="./match.html">Match</a><a href="./patient.html" aria-current="page">Patient dashboard</a></div><header><div class="inline" style="gap:0"><button class="logo" onclick="home()" aria-label="Eva trial finder"><svg width="39" height="39" viewBox="-24 -24 48 48" fill="#f15b72"><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(0)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(45)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(90)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(135)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(180)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(225)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(270)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(315)"/><circle r="5" fill="#ffbf64"/></svg>eva</button><span class="brand">Breast cancer trial finder</span></div><nav><button onclick="info()">How it works</button><button class="pill" id="saved" onclick="profile()"></button></nav></header>
+<style>.demoNav{font:500 13px/1.5 DM,Arial,sans-serif;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 19px;background:#421d3b;color:#fff2e9;padding:9px 3%}.demoNav a{color:#fff2e9;text-decoration:none}.demoNav a:hover,.demoNav a[aria-current]{color:white;text-decoration:underline;text-underline-offset:4px}.demoNav strong{color:#ffb8c3}@media(max-width:720px){.demoNav{font-size:12px;gap:5px 13px}.demoNav strong{width:100%;text-align:center}}.demoNav a:first-of-type{font-weight:700;text-decoration:underline;text-underline-offset:3px}.who,.titleCard,.event,.welcome h1{overflow-wrap:anywhere}.trialMsg{white-space:pre-wrap;overflow-wrap:anywhere}.mBody{min-width:0}.threadLog .mine{background:#ffe5eb}.threadLog .mineLabel{text-align:right}.who b{word-break:break-word}</style><div class="demoNav"><strong>Demo · Fictional details only · Shared in this browser</strong><a href="./index.html">Switch role</a><a href="./finder.html?quiz">Trial finder</a><a href="./patient.html">My dashboard</a><a href="./match.html">Sample match</a><a href="./team.html">Study co-ordinator</a></div><script src="./demo.js"></script><header><div class="inline" style="gap:0"><button class="logo" onclick="home()" aria-label="Eva trial finder"><svg width="39" height="39" viewBox="-24 -24 48 48" fill="#f15b72"><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(0)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(45)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(90)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(135)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(180)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(225)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(270)"/><ellipse cy="-11" rx="6.1" ry="11" transform="rotate(315)"/><circle r="5" fill="#ffbf64"/></svg>eva</button><span class="brand">Breast cancer trial finder</span></div><nav><button onclick="info()">How it works</button><button class="pill" id="saved" onclick="profile()"></button></nav></header>
 <div id="toast" role="status"></div><main></main><footer><span class="inline" id="privacy"></span><span>Demo only · Fictional trials</span><button onclick="resetAsk()">Start over</button></footer><dialog></dialog><div class="sr" role="status"></div><template id="drawing"><svg viewBox="0 0 560 550" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#ffdfd8"/><stop offset="1" stop-color="#fca9b4"/></linearGradient>
@@ -160,7 +160,7 @@ const trials=[
 ['Paused study','Sydney','',{},'Suspended']
 ].map(([name,city,desc,r,status='Recruiting'],id)=>({name,city,desc,r,status,id}));
 let answers={},saved=new Set(),step=0,view='quiz',target=null,returnTo='results',editing=false,msg='';
-const known=i=>answers[i]>=0,conflict=t=>Object.keys(t.r).some(i=>known(i)&&!t.r[i].includes(answers[i])),matches=()=>trials.filter(t=>t.status==='Recruiting'&&!conflict(t)),missing=t=>Object.keys(t.r).filter(i=>!(i in answers)).map(Number);
+const known=i=>answers[i]>=0,conflict=t=>Object.keys(t.r).some(i=>known(i)&&!t.r[i].includes(answers[i])),matches=()=>trials.filter(t=>t.status==='Recruiting'&&EvaDemo.visible(t.id)&&!conflict(t)),missing=t=>Object.keys(t.r).filter(i=>!(i in answers)).map(Number);
 const label=i=>known(i)?Q[i][1][answers[i]]:unknown;
 function render(html){nav();main.innerHTML=html;let h=$('h1');h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0);$('.sr').textContent=msg}
 function home(){target=null;editing=false;msg='';step=Object.prototype.hasOwnProperty.call(answers,step)?[0,1,2,3,4].find(i=>!(i in answers))??0:step;if([0,1,2,3,4].every(i=>i in answers))list();else quiz()}
@@ -233,7 +233,7 @@ function detail(id){
  selected=id;view='detail';target=null;msg=''
  const t=trials[id],keys=Object.keys(t.r),pending=missing(t).length,bad=conflict(t),unsure=keys.some(i=>i in answers&&!known(i)),plan=plans[id],done=bad||!pending;
  render(`<section class="wide results" style="width:100%"><div class="row"><button class="inline" onclick="backList()">${icon('back',18)} Back to ${origin==='inbox'?'messages':origin==='profile'?'dashboard':origin==='saved'?'saved trials':'results'}</button>${done&&!bad?'<span class="tag">Demo study</span>':saveBtn(t)}</div>
- <div class="split"><div>${land(id)}<div class="inline gap"><span class="open">Recruiting</span><span class="tag">${groups[cat(t.id)]}</span><span class="muted">Fictional study</span></div>
+ <div class="split"><div>${land(id)}<div class="inline gap"><span class="open">${EvaDemo.visible(id)?'Recruiting':'Not recruiting'}</span><span class="tag">${groups[cat(t.id)]}</span><span class="muted">Fictional study</span></div>
  <h1>${t.name}</h1>${meta(t)}<p class="subhead">${t.desc}</p>
  <div class="extra"><h2>What’s involved</h2><ul><li>${plan[2]}</li><li>${plan[3]}</li></ul>
  ${done&&!bad?'<h2>Questions for your care team</h2><ul><li>Would this fit with my current care plan?</li><li>What other eligibility criteria should I check?</li><li>Are there any costs or risks I should know about?</li></ul>':''}</div></div>
@@ -249,10 +249,13 @@ function check(id){const t=trials[id];if(conflict(t)||!missing(t).length){detail
 function review(){returnTo=view;popup('<h2>Your answers</h2><p>Changes apply to every trial.</p>'+ (Object.keys(answers).map(i=>'<button class="edit" onclick="edit('+i+')">'+icon('next')+Q[i][3]+'<span>'+label(i)+'</span></button>').join('')||'<p>No answers yet.</p><button class="primary" onclick="modal.close();home()">Start quiz</button>'))}
 function edit(i){modal.close();editing=true;target={q:i};msg='';quiz()}
 function info(){popup('<h2>How it works</h2><p>Answer up to five questions about breast cancer or browse trials straight away. Select “Why we ask” for help.</p><p>Eva uses your answers across all study checks. A conflicting answer removes a trial from results. “I’m not sure” keeps it in consideration. Suspended studies are never recommended.</p><p>This demo uses fictional Australian studies. Hearts shortlist trials in this tab. Save to profile stores a study and its relevant answers in this browser until removed. Contact requests are simulated. The dashboard remembers study activity and read status locally. New treatments covers studies testing medicines or treatment schedules. General research covers monitoring, surveys and supportive care. For real studies, visit <a href="https://www.anzctr.org.au/" target="_blank" rel="noopener">ANZCTR</a> and speak with your care team.</p>')}
-function resetAsk(){popup('<h2>Start over?</h2><p>This clears answers, saved trials and messages, including your local demo profile.</p><button class="primary" onclick="modal.close();resetProfile()">Clear and restart</button> <button class="pill" style="display:inline" onclick="modal.close()">Cancel</button>')}
+function resetAsk(){if(example){location.href='./patient.html';return}popup('<h2>Start over?</h2><p>This clears your saved answers, registrations and conversations for both demo roles in this browser.</p><button class="primary" onclick="modal.close();resetProfile()">Clear and restart</button> <button class="pill" style="display:inline" onclick="modal.close()">Cancel</button>')}
 Object.assign(paths,{person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2',pdf:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',mail:'M2 5h20v14H2ZM2 5l10 8L22 5'})
-const example=true
-const key=example?'eva.alex.dashboard.v1':'eva.demo.profile.v1',held=new Set(),drafts={},receipts={}
+const patientStages=['Interest registered','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn']
+const sampleParam=new URLSearchParams(location.search).get('sample')
+const sampleID=sampleParam!==null&&/^\d+$/.test(sampleParam)&&Number(sampleParam)<EvaDemo.size?Number(sampleParam):null
+const example=sampleID!==null
+const key=example?'eva.preview.'+sampleID:'eva.patient.v2',held=new Set(),drafts={},receipts={}
 let contact={first:'Alex',email:'alex@example.com'},toastTimer
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;toastTimer=setTimeout(()=>$('#toast').textContent='',3500)}
@@ -269,7 +272,7 @@ function persist(){
 }
 function resetProfile(){resetDash();held.clear();saved.clear();answers={};persist();for(const m of [receipts,drafts])for(const k of Object.keys(m))delete m[k];contact={first:'Alex',email:'alex@example.com'};step=0;home()}
 function savePrompt(id){
- popup(`<h2>Save to your profile?</h2><p><b>${trials[id].name}</b></p><p>Save this trial and the answers used for its check in this browser. Edits to these answers will update your saved check.</p><p class="fine">Anyone using this browser may see these health details. Use sample answers only. Contact details and typed messages stay in this tab. Remove the study in Dashboard or clear everything with Start over.</p><div class="nextActions"><button class="primary" onclick="storeStudy(${id})">Save to profile</button><button class="pill" onclick="modal.close()">Cancel</button></div>`)
+ popup(`<h2>Save to your profile?</h2><p><b>${trials[id].name}</b></p><p>Save this trial and the answers used for its check in this browser. Edits to these answers will update your saved check.</p><p class="fine">Anyone using this browser may see these health details. Use sample answers only. Shared requests and messages are saved in this browser. Remove the study in Dashboard or clear everything with Start over.</p><div class="nextActions"><button class="primary" onclick="storeStudy(${id})">Save to profile</button><button class="pill" onclick="modal.close()">Cancel</button></div>`)
 }
 function storeStudy(id){filterId=0;
  modal.close();saved.add(id);held.add(id)
@@ -282,7 +285,7 @@ function removeStudy(id){
 }
 function statusOf(t){return conflict(t)?'Outside your results':missing(t).length?'Check incomplete':Object.keys(t.r).some(i=>!known(i))?'Still a possibility':'A possible match'}
 function extras(id){return `<button class="pill" onclick="${held.has(id)?'profile()':'savePrompt('+id+')'}">${icon(held.has(id)?'check':'heart',19)} ${held.has(id)?'View saved trial in dashboard':'Save to profile'}</button><button class="pill" onclick="exportStudy(${id})">${icon('pdf',19)} Export PDF</button>`}
-function actions(id){return `<div class="nextActions">${feed.some(a=>a.id===id&&a.stage>=0)?'<button class="primary" onclick="filterId=0;track('+id+')">Track my interest →</button>':`<button class="primary" onclick="compose(${id},'interest')">Register my interest ${icon('arrow',19)}</button>`}<button class="pill" onclick="compose(${id},'question')">${icon('mail',19)} Contact trial team</button>${extras(id)}</div><p class="fine">You’ll review what to share before sending. This study is fictional.</p>`}
+function actions(id){if(example)return '<p>Patient preview · Use Messages to reply to the study team.</p><button class="pill" onclick="profile()">Dashboard</button>';if(!EvaDemo.visible(id))return '<p>This study is no longer recruiting.</p>';return `<div class="nextActions">${feed.some(a=>a.id===id&&a.stage>=0)?'<button class="primary" onclick="filterId=0;track('+id+')">Track my interest →</button>':`<button class="primary" onclick="compose(${id},'interest')">Register my interest ${icon('arrow',19)}</button>`}<button class="pill" onclick="compose(${id},'question')">${icon('mail',19)} Contact trial team</button>${extras(id)}</div><p class="fine">You’ll review what to share before sending. This study is fictional.</p>`}
 function studyLabel(i){return ({4:'Prior chemotherapy',5:'Breast cancer surgery',6:'Aged 18 or over'})[i]||Q[i][3]}
 function answerRows(t){return Object.keys(t.r).map(i=>`<div class="criterion"><span class="icon" style="background:#f9eeef;color:#a43156">${icon(known(i)?'check':'why',16)}</span><div><b>${studyLabel(i)}</b><small>${label(i)}</small></div></div>`).join('')}
 function compose(id,mode){
@@ -298,7 +301,7 @@ function compose(id,mode){
  <label class="message">Your message<textarea name="body" required maxlength="1400">${esc(body)}</textarea></label>
  ${ask?'<label class="choice"><input type="checkbox" name="include">Include my study answers with this question</label>':''}
  <label class="choice"><input type="checkbox" required name="consent"><span id="agree"></span></label>
- <div class="notice">Demo only. Nothing is sent. This browser remembers the study and request status. Typed messages and contact details stay in this tab.</div>
+ <div class="notice">Use fictional details only. The contact details, message and any shared answers are stored in this browser and visible to the demo study co-ordinator.</div>
  <button type="submit" class="primary">${ask?'Send question':'Register interest'} · Demo ${icon('arrow',18)}</button>
  </form><aside class="panel">${land(id)}<div class="kicker">Study summary</div><h2>${t.name}</h2>${meta(t)}
  <p id="sharing" class="fine"></p>${answerRows(t)}
@@ -307,15 +310,15 @@ function compose(id,mode){
  function share(){fields.consent.checked=false;$('#agree').textContent='I agree to share my contact details, message'+(include()?' and the listed study answers':'')+' with this trial team.';$('#sharing').textContent=include()?'Only these study answers will be included.':'These answers are private and won’t be included.'}
  share();if(ask)fields.include.onchange=share
  f.oninput=()=>{contact={first:fields.first.value,email:fields.email.value};drafts[token]=fields.body.value;fields.body.setCustomValidity(fields.body.value.trim()?'':'Please include a message.')}
- f.onsubmit=e=>{e.preventDefault();receipts[token]={...contact,body:fields.body.value,include:include()};receipt(id,mode)}
+ f.onsubmit=e=>{e.preventDefault();if(!EvaDemo.visible(id))return toast('This study is no longer recruiting.');contact={first:fields.first.value.trim(),email:fields.email.value};receipts[token]={...contact,body:fields.body.value,include:include()};receipt(id,mode)}
 }
 function receipt(id,mode){record(id,mode);filterId=0;
  const t=trials[id],r=receipts[id+mode];view='receipt'
- render(`<section class="wide results"><article class="panel receipt">${land(id)}<div class="kicker"><span class="successMark">${icon('check')}</span>Demo complete</div><h1>${mode==='question'?'Question prepared':'Interest registered'}</h1>
- <p><b>${t.name}</b> · ${t.city}</p><div class="notice">This was a simulation. No message was sent and no one will contact you.</div>
+ render(`<section class="wide results"><article class="panel receipt">${land(id)}<div class="kicker"><span class="successMark">${icon('check')}</span>Demo complete</div><h1>${mode==='question'?'Question sent':'Interest registered'}</h1>
+ <p><b>${t.name}</b> · ${t.city}</p><div class="notice">Your request is now in the study co-ordinator’s demo inbox. No real trial team has been contacted.</div>
  <p>In a live trial, the team would review your ${r.include?'message and answers':'question'} and reply to <b style="overflow-wrap:anywhere">${esc(r.email)}</b>. Only the team can confirm eligibility.</p>
  <details><summary style="cursor:pointer">Review your request</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.first)} · ${esc(r.body)}</p>${r.include?answerRows(t):'<p>No eligibility answers included.</p>'}</details>
- <div class="nextActions"><button class="primary" onclick="profile()">Go to dashboard →</button>${extras(id)}<button class="help" onclick="detail(${id})">Back to match</button></div></article></section>`)
+ <div class="nextActions"><button class="primary" onclick="profile()">Go to dashboard →</button><button class="pill" onclick="location.href='./team.html${mode==='question'?'?enquiry':''}'">View as study co-ordinator →</button>${extras(id)}<button class="help" onclick="detail(${id})">Back to match</button></div></article></section>`)
 }
 
 async function exportStudy(id){
@@ -356,54 +359,60 @@ async function exportStudy(id){
 
 Object.assign(paths,{pill:'M4 12l8-8a5.65 5.65 0 0 1 8 8l-8 8a5.65 5.65 0 0 1-8-8ZM8 8l8 8',book:'M4 4h16v17H4zM8 2v4m8-4v4M8 11h8m-8 5h5',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'})
 const groups=['All trials','New treatments','General research'],cat=id=>[4,6].includes(id)?1:2,catIcon=id=>cat(id)===1?'pill':'book',tone=id=>cat(id)===1?'drug':'research',kind=id=>`<span class="catName ${cat(id)===2?'re':''}">${icon(catIcon(id),15)}${groups[cat(id)]}</span>`
-const activityKey=key+'.activity',exampleName=['','Mia Chen','','','Sophie Lee'],demoStories={4:'Hi Alex, I’m Sophie, the study coordinator in Adelaide. We’ve reviewed your expression of interest. Would you like to arrange a short call to discuss the study visits? Let me know a day and time that suits you.',1:'Hi Alex, thanks for your interest in our walking programme. We’re reviewing your details and will get back to you here. Feel free to send me any questions in the meantime.'}
 let feed=[],filterId=0,expanded=false,opened=null
 const matching=id=>!filterId||cat(id)===filterId,unread=()=>feed.filter(a=>a.unread).length
-function persistFeed(){try{localStorage.setItem(activityKey,JSON.stringify(feed.map(a=>({...a,replies:[],draft:undefined}))));return true}catch{return false}}
+function getFeed(){
+ feed=EvaDemo.get().filter(r=>r&&(example?r.id===sampleID:r.id>=EvaDemo.size)).map(r=>({...r,uid:r.id,id:r.trial,unread:r.patientUnread,updated:r.chat.at(-1).time})).sort((a,b)=>b.updated-a.updated)
+}
 function startDash(){
- restore()
- let raw
- try{raw=localStorage.getItem(activityKey);if(raw)feed=JSON.parse(raw).filter(a=>Number.isInteger(a.id)&&trials[a.id]?.status==='Recruiting'&&Number.isFinite(a.time)&&Array.isArray(a.replies))}catch{feed=[]}
- if(example)answers={0:1,1:2,2:0,3:0,4:0,6:0,...answers};if(example&&!raw){
- answers={0:1,1:2,2:0,3:0,4:0,6:0}
- for(let id of [4,8,7]){saved.add(id);held.add(id)}
- feed=[{id:4,time:Date.now()-86400000*5,updated:Date.now()-3600000,stage:2,unread:true,replies:[],sample:true},{id:1,time:Date.now()-86400000*2,updated:Date.now()-86400000,stage:1,unread:true,replies:[],sample:true}]
- persistFeed();persist()
+ restore();getFeed()
+ if(feed.length){
+ const r=feed[0];contact={first:r.name,email:r.email||'alex@example.com'}
+ for(let a of feed)for(let i of Object.keys(trials[a.id].r))if(a.a?.[i]!==undefined&&!(i in answers))answers[i]=a.a[i]
  }
 }
 function record(id,mode){
- let row=feed.find(a=>a.id===id)
- if(!row){row={id,time:Date.now(),stage:-1,replies:[]};feed.unshift(row)}
- if(mode==='interest'&&row.stage<0){row.stage=0;row.time=Date.now()}
- row.updated=Date.now();row.draft=receipts[id+mode].body
- if(!persistFeed())toast('Browser storage is unavailable. Activity stays in this tab.')
+ const r=receipts[id+mode]
+ const subset=r.include?Object.fromEntries(Object.keys(trials[id].r).map(i=>[i,answers[i]])):null
+ if(!EvaDemo.add(id,r.first.trim(),r.email,subset,r.body,mode==='interest'))toast('Storage unavailable. This demo cannot sync between tabs.')
+ getFeed()
 }
+function syncPatient(){
+ const txt=$('#respond textarea'),prev=txt?.value,active=txt===document.activeElement,y=scrollY
+ getFeed();nav()
+ if(view==='profile')profile()
+ else if(view==='inbox'){inbox(opened);const field=$('#respond textarea');if(field&&prev)field.value=prev;if(field&&active)field.focus()}
+ else if(view==='detail'&&!modal.open)detail(selected)
+ if(modal.open&&modal.dataset.tracking){let id=+modal.dataset.tracking;if(feed.some(r=>r.id===id))track(id);else modal.close()}
+ scrollTo(0,y)
+}
+EvaDemo.listen(syncPatient)
+modal.addEventListener('close',()=>delete modal.dataset.tracking)
 function nav(){$('#saved').innerHTML=icon('person',18)+'Dashboard'+(unread()?' <span class="num unread">'+unread()+'</span>':'')}
-function resetDash(){feed=[];filterId=0;expanded=false;persistFeed()}
+function resetDash(){feed=[];filterId=0;expanded=false;if(!example)EvaDemo.clearPatient()}
 function when(ms,short=false){
  let d=new Date(ms),now=new Date(),days=Math.round((new Date(now.toDateString())-new Date(d.toDateString()))/86400000)
  return short&&days===0?'Today':short&&days===1?'Yesterday':d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:short?undefined:'numeric'})
 }
-function who(a){return a.sample?exampleName[a.id]:'Study team'}
-function mailText(a){return a.sample?demoStories[a.id]:a.stage>=0?'Thanks for registering your interest. A study coordinator would review your details before discussing next steps.':'Thanks for your question. A study coordinator would reply to you here.'}
 function filters(){return `<div class="filters" role="group" aria-label="Filter by study type">${groups.map((s,j)=>`<button aria-pressed="${filterId===j}" onclick="filterId=${j};expanded=false;profile()">${icon(['grid','pill','book'][j],17)}${s}</button>`).join('')}</div>`}
 function banner(){
  return `<svg viewBox="0 0 424 155" aria-hidden="true"><circle cx="286" cy="102" r="77" fill="#ffc164"/><path fill="#f69986" d="M0 155Q73 91 180 117T424 69V155Z"/><path fill="#b94264" d="M77 155Q189 79 300 123T424 116V155Z"/><path fill="#6d254d" d="M213 155Q321 94 424 124V155Z"/>
  ${[[125,86,-19,.88,'#fff8dd'],[207,110,17,.69,'#ffb3c4'],[345,61,18,1.08,'#fff5db'],[401,102,28,.72,'#ff90a5']].map(([x,y,r,s,c])=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path fill="#5d2146" d="M0 0h3v145H0zM0 84Q-41 78-42 43Q-15 48 0 84M2 64Q12 27 46 31Q34 59 2 64"/>${Array.from({length:9},(_,i)=>'<ellipse transform="rotate('+40*i+')" rx="8" ry="21" cy="-21" fill="'+c+'"/>').join('')}<circle r="10" fill="#f88843"/></g>`).join('')}
  <path fill="#fffdf2" d="M216 17q0 15 13 16-13 1-13 16-1-15-13-16 12-1 13-16M63 75q0 12 10 13-10 0-10 13-1-13-10-13 9-1 10-13M275 49q0 12 10 13-10 0-10 13-1-13-10-13 9-1 10-13"/></svg>`
 }
-function state(a){return `<span class="state ${['ok','','wait'][a.stage]}">${a.stage===2&&a.replied?'Reply sent':['Interest registered','Under review','Awaiting your reply'][a.stage]}</span>`}
+function state(a){return `<span class="state ${a.stage===0?'ok':a.stage===1?'wait':''}">${patientStages[a.stage]}${a.changed?' · Updated':''}</span>`}
 function registration(a){return `<button class="reg" onclick="track(${a.id})"><span class="badge ${tone(a.id)}">${icon(catIcon(a.id),23)}</span><span><span class="catName ${cat(a.id)===2?'re':''}">${groups[cat(a.id)]} · ${trials[a.id].city}</span><b>${trials[a.id].name}</b>${state(a)}</span>${icon('next',19)}</button>`}
+function stamp(ms){return new Date(ms).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
 function track(id){
- const a=feed.find(r=>r.id===id),t=trials[id]
- popup(`<div class="kicker">Interest tracker · Demo</div><h2>${t.name}</h2>${state(a)}<div class="timeline"><div class="event"><small>${when(a.time)}</small><p><b>Interest registered</b></p>Your request was recorded in this demo.</div>
- ${a.stage>=1?'<div class="event"><small>'+when(a.updated)+'</small><p><b>Team review</b></p>'+ (a.stage===2?'The coordinator invited you to arrange a call.':'The team is reviewing your details.')+'</div>':''}
- ${a.replied?'<div class="event"><b>You replied</b><p>Demo reply text is available only in the original tab.</p></div>':''}</div><p class="fine">Registering interest doesn’t confirm eligibility or enrol you in a study.</p>
+ const a=feed.find(r=>r.id===id),t=trials[id];if(!a)return profile()
+ if(a.changed){a.changed=false;EvaDemo.change(a.uid,r=>r.changed=false);if(view==='profile')profile()}
+ modal.dataset.tracking=String(id)
+ popup(`<div class="kicker">Interest tracker · Demo</div><h2>${t.name}</h2>${state(a)}<div class="timeline">${a.history.map((h,i)=>`<div class="event"><small>${stamp(h.time)}</small><p><b>${patientStages[h.stage]}</b></p>${i?'Updated by the study co-ordinator.':'Your request was shared with the demo study team.'}</div>`).join('')}</div><p class="fine">These are simulated updates. Contact the team with questions about your status.</p>
  <div class="nextActions"><button class="primary" onclick="modal.close();inbox(${id})">${icon('mail',18)} Open conversation</button><button class="pill" onclick="modal.close();openStudy(${id})">View trial</button></div>`)
 }
 function inrow(a,active=false){
- const t=trials[a.id],n=who(a)
- return `<button class="inrow ${a.unread?'fresh':''} ${active?'active':''}" onclick="inbox(${a.id})"><span class="av ${tone(a.id)}">${n.split(' ').map(w=>w[0]).join('')}</span><span class="mBody"><span class="mTop"><b>${n}</b>${a.unread?'<span class="blueDot" aria-label="Unread"></span>':''}<time>${when(a.updated||a.time,true)}</time></span><small>${t.name}</small><span class="excerpt">${a.replies.length?'You · '+esc(a.replies.at(-1)):a.replied?'You sent a demo reply':a.sample?(a.id===4?'Could we arrange a short call to discuss visits?':'We’re reviewing your details now.'):esc(mailText(a))}</span></span></button>`
+ const t=trials[a.id],m=a.chat.at(-1)
+ return `<button class="inrow ${a.unread?'fresh':''} ${active?'active':''}" onclick="inbox(${a.id})"><span class="av ${tone(a.id)}">SL</span><span class="mBody"><span class="mTop"><b>Sophie Lee</b>${a.unread?'<span class="blueDot" aria-label="Unread"></span>':''}<time>${when(a.updated,true)}</time></span><small>${t.name}</small><span class="excerpt">${m.out?'':'You · '}${esc(m.body)}</span></span></button>`
 }
 function saveCard(id){
  const t=trials[id],ok=!missing(t).length&&!conflict(t)
@@ -412,29 +421,28 @@ function saveCard(id){
 function profile(){
  view='profile';target=null;editing=false;msg='';opened=null
  const rows=feed.filter(a=>matching(a.id)),regs=rows.filter(a=>a.stage>=0),ids=[...saved].filter(matching),n=rows.filter(a=>a.unread).length
- render(`<section class="dash"><div class="welcome">${banner()}<h1>Welcome back${example?', Alex':''}</h1>
+ render(`<section class="dash"><div class="welcome">${banner()}<h1>Welcome back${feed.length?', '+esc(feed[0].name.split(' ')[0]):''}</h1>
  <p>${unread()?'You have <button onclick="filterId=0;inbox()"> '+unread()+' unread message'+(unread()===1?'':'s')+'</button> from your trial team'+(unread()===1?'':'s')+'.':'You’re all caught up on trial messages.'}</p></div>
  <div class="switcher">${filters()}<button class="find" onclick="list()">Find more trials ${icon('arrow',17)}</button></div>
  ${filterId?'<p class="fine">'+(filterId===1?'Studies testing medicines or new treatment schedules.':'Studies of screening, monitoring, supportive care and everyday life.')+'</p>':''}<div class="board"><section class="box"><div class="dh"><h2>Registered interest <span class="num">${regs.length}</span></h2></div>${regs.map(registration).join('')||'<p class="empty">No registrations here yet. When you register interest in a trial, you can follow its progress here.</p>'}</section>
  <section class="box"><div class="dh"><h2>Messages ${n?'<span class="num unread">'+n+'</span>':''}</h2>${rows.length?'<button class="tinyLink" onclick="inbox()">Inbox →</button>':''}</div>${rows.slice(0,2).map(a=>inrow(a)).join('')||'<p class="empty">No messages for these studies yet.</p>'}</section></div>
  <section class="shelf"><div class="dh"><h2>Saved trials <span class="num">${ids.length}</span></h2>${ids.length>3?'<button class="tinyLink" onclick="expanded=!expanded;profile();document.querySelector(&quot;.shelf&quot;).scrollIntoView()">'+(expanded?'Show fewer':'See all')+'</button>':''}</div>
  <div class="savedGrid">${ids.slice(0,expanded?ids.length:3).map(saveCard).join('')||'<p class="empty">No saved trials here yet. Select a heart to shortlist a study.</p>'}</div></section>
- <p class="fine quiet">Demo profile · Fictional studies and messages. Saved checks and activity stay in this browser.</p></section>`)
+ <p class="fine quiet">Demo profile · Study updates and messages are shared between roles in this browser.</p></section>`)
 }
 function inbox(id){
  let rows=feed.filter(a=>matching(a.id));if(!rows.length)return profile()
  if(id===undefined&&!matchMedia('(max-width:880px)').matches)id=(rows.find(a=>a.unread)||rows[0]).id
  const a=rows.find(a=>a.id===id)
- if(a){a.unread=false;persistFeed()}
+ if(a&&a.unread){a.unread=false;EvaDemo.change(a.uid,r=>r.patientUnread=false)}
  view='inbox';opened=id;msg=''
  render(`<section class="dash"><button class="inline returnHome" onclick="profile()">${icon('back',17)} Dashboard</button>
  <h1>Messages</h1><div class="fine">${groups[filterId]} · Simulated conversations</div>
  <div class="inbox ${a?'selected':''}"><div class="iList">${rows.map(r=>inrow(r,r===a)).join('')}</div>
  ${a?`<div class="thread"><button class="inline backInbox returnHome" onclick="inbox()">← All messages</button><div class="row"><div>${kind(id)}<h3>${trials[id].name}</h3></div><button class="tinyLink" onclick="openStudy(${id})">View trial →</button></div>
- <div class="threadLog">${a.draft?'<div class="bubble mine">'+esc(a.draft)+'</div>':''}
- <b>${who(a)}</b><span class="fine"> · Study coordinator · ${when(a.updated)}</span><div class="bubble">${esc(mailText(a))}</div>${a.replies.map(s=>'<div class="bubble mine">'+esc(s)+'</div>').join('')}</div>
- <form id="respond"><label class="message">Your reply<textarea required maxlength="1500" placeholder="Write a message…"></textarea></label><div class="row"><span class="fine">Demo only. Replies stay in this tab.</span><button class="primary">Reply · Demo ${icon('arrow',16)}</button></div></form></div>`:''}</div></section>`)
- if(a){let log=$('.threadLog');log.scrollTop=log.scrollHeight;$('#respond').onsubmit=e=>{e.preventDefault();const s=$('#respond textarea').value.trim();if(!s)return;a.replies.push(s);a.replied=true;persistFeed();inbox(id);toast('Demo reply added. Nothing was sent.');$('#respond').scrollIntoView({block:'nearest'})}}
+ <div class="threadLog">${a.chat.map(m=>`<div class="fine ${m.out?'':'mineLabel'}">${m.out?'Sophie Lee · Study co-ordinator':'You'} · ${stamp(m.time)}</div><div class="bubble ${m.out?'':'mine'}">${esc(m.body)}</div>`).join('')}</div>
+ <form id="respond"><label class="message">Your reply<textarea required maxlength="1500" placeholder="Write a message…"></textarea></label><div class="row"><span class="fine">Demo · Shared in this browser.</span><button class="primary">Reply · Demo ${icon('arrow',16)}</button></div></form></div>`:''}</div></section>`)
+ if(a){let log=$('.threadLog');log.scrollTop=log.scrollHeight;$('#respond').onsubmit=e=>{e.preventDefault();const s=$('#respond textarea').value.trim();if(!s)return;if(!EvaDemo.send(a.uid,s,false))return toast('Conversation unavailable.');getFeed();inbox(id);toast('Reply added to the study team inbox.');$('#respond').scrollIntoView({block:'nearest'})}}
 }
 
 startDash();profile()
