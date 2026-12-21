@@ -69,7 +69,9 @@ function showList(){
  <div class="registryStatus"><span id="source" role="status"></span> <button onclick="about()">How this works</button></div>
  ${book?'<div class="short"><button onclick="browse()">← Back to trials</button></div>':`<div class="toolbar"><label>${icon('search',20)}<input id="query" type="search" aria-label="Search studies" placeholder="Treatment, hospital, suburb or ID" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <select id="region" aria-label="State or territory" onchange="locationFilter=this.value;limit=9;draw()"><option value="">All Australia</option>${Object.entries(regions).map(([n,c])=>`<option value="${c}" ${c===locationFilter?'selected':''}>${n}</option>`).join('')}</select>
- <button class="primary" id="refine" onclick="refine()">${icon('filter',18)} ${Object.keys(answers).length?'Edit answers':'Refine results'}</button></div><div class="row"><div class="filters" id="tabs"></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
+ <button class="primary" id="refine" onclick="refine()">${icon('filter',18)} ${Object.keys(answers).length?'Edit answers':'Refine results'}</button></div>
+ <button id="filterHint" hidden onclick="refine()">Add filters to find trials that fit you →</button>
+ <div class="row"><div class="filters" id="tabs"></div><button id="reset" class="smallBtn" onclick="clearAll()">Clear filters</button></div>`}
  <div id="hits"></div></section>`
  draw();scrollTo(0,0)
 }
@@ -79,7 +81,10 @@ function draw(){
  const source=$('#source')
  source.parentElement.dataset.state=checking||!statusText?'loading':live?'live':'offline'
  source.textContent=live?statusText.split(' · ').pop():statusText||'Checking ClinicalTrials.gov…'
+ const count=$('#studyCount')
+ if(count)count.textContent=countText()
  if(!book){
+ updateHint()
  $('#reset').hidden=!(term||locationFilter||category||Object.keys(answers).length)
  $('#tabs').innerHTML=choices.map((name,i)=>`<button aria-pressed="${category===i}" onclick="switchCat(${i})">${name} <span>${i?p.filter(s=>s.type===name).length:p.length}</span></button>`).join('')
  }
@@ -98,31 +103,76 @@ function toggle(id){
  updateSaved()
  if(mode==='list')draw();else if($('#heart'))$('#heart').innerHTML=heart(id)+(saved.has(id)?' Saved':' Save')
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const pausedSites=new Set()
+function siteCarousel(s){
+ const sites=s.sites.filter(l=>book||!locationFilter||l.state===locationFilter)
+ const paused=pausedSites.has(s.id)||reducedMotion.matches
+ return `<div class="siteCycle" data-study="${s.id}">
+ <div class="placeHeader">${icon('pin',16)}<span>${sites.length} ${book||!locationFilter?'Australian':locationFilter} site${sites.length===1?'':'s'}</span>
+ ${sites.length>1?`<button class="cycleToggle" aria-label="${paused?'Play':'Pause'} locations" onclick="toggleSites(this)">${cycleIcon(paused)}</button>
+ <button class="cycleNext" aria-label="Next location" onclick="nextSite(this.parentElement.parentElement)"><span>1</span> / ${sites.length} ${icon('next',15)}</button>`:''}</div>
+ <div class="places" aria-live="off">${sites.map((l,i)=>`<div class="place" aria-hidden="${i!==0}"><strong>${esc([l.city,l.state].filter(Boolean).join(', ')||'Australia')}</strong>${esc(l.name)}</div>`).join('')}</div></div>`
+}
+function cycleIcon(paused){
+ return '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'+(paused?'M4 2L14 8L4 14Z':'M3 2h3v12H3zM10 2h3v12h-3z')+'"/></svg>'
+}
+function toggleSites(btn){
+ const id=btn.closest('.siteCycle').dataset.study,paused=btn.getAttribute('aria-label')==='Pause locations'
+ if(paused)pausedSites.add(id);else pausedSites.delete(id)
+ btn.setAttribute('aria-label',paused?'Play locations':'Pause locations')
+ btn.innerHTML=cycleIcon(paused)
+}
+function nextSite(box){
+ const slides=box.querySelectorAll('.place'),counter=box.querySelector('.cycleNext span')
+ const index=Number(counter.textContent)
+ slides[index-1].setAttribute('aria-hidden','true')
+ slides[index%slides.length].setAttribute('aria-hidden','false')
+ counter.textContent=index%slides.length+1
+}
+setInterval(()=>{
+ if(document.hidden||modal.open||mode!=='list')return
+ for(const btn of document.querySelectorAll('.cycleToggle[aria-label="Pause locations"]')){
+  const box=btn.closest('.siteCycle'),rect=box.getBoundingClientRect()
+  if(rect.bottom>0&&rect.top<innerHeight)nextSite(box)
+ }
+},4000)
+reducedMotion.addEventListener('change',()=>{if(mode==='list')draw()})
 function card(s){
- let states=[...new Set(s.sites.map(l=>l.state).filter(Boolean))].join(' · ')||'Australia'
  return `<article class="trial">${land(s.rank+1)}<button class="save" aria-label="Save ${esc(s.name)}" aria-pressed="${saved.has(s.id)}" onclick="toggle('${s.id}')">${heart(s.id)}</button>
  <div class="copy"><div class="row"><span class="${live?'open':'subtle'}">${live?'Recruiting':'Snapshot'}</span><span class="tag">${esc(s.phase)}</span></div><div class="kicker">${s.type}</div>
  <h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>${s.blurb?'<p>'+esc(s.blurb)+'</p>':''}
  ${!s.focused?'<p class="subtle">Breast cancer is one of the listed conditions. Ask whether this group is open locally.</p>':''}
  ${book&&bad(s)?'<div class="no">Outside your current answers</div>':''}
- <div class="bottom"><div class="meta"><span>${icon('pin',16)} ${esc(states)}</span><span>${s.sites.length} Australian site${s.sites.length===1?'':'s'}</span></div></div>
+ <div class="bottom">${siteCarousel(s)}</div>
  <div class="subtle">${s.id} · Updated ${date(s.updated)}</div>
  <button class="primary" onclick="openTrial('${s.id}')">View study ${icon('arrow')}</button></div></article>`
 }
 const answerName=i=>answers[i]===-1?'I’m not sure':i===0?answers[i]+' years':quiz[i][1][answers[i]]
+function countText(){
+ if(!ready)return 'Loading studies…'
+ const n=filtered().length
+ return n+(n===1?' study':' studies')+' to explore so far.'
+}
+function updateHint(){
+ const hint=$('#filterHint')
+ if(hint)hint.hidden=modal.open||!!locationFilter||!!term||Object.values(answers).some(v=>v>=0)
+}
+modal.addEventListener('close',updateHint)
 function refine(id='',i=null){
  const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):[0,1,2,3]
  if(i===null)i=steps.find(k=>!(k in answers))
  if(i===undefined){review(id);return}
  const [q,opts,why]=quiz[i]
  popup(`<div class="kicker">${t?'Study check':'Refine your results'} · ${steps.indexOf(i)+1} of ${steps.length}</div><h2>${q}</h2>
+ ${!t&&i===0?'<p class="introNote">Four optional questions help narrow your trial list. You can see results at any time. Your answers stay on this page.</p>':''}
  <details><summary>Why we ask</summary><p>${why}</p></details>
  ${i===0?`<form class="short row"><input type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue →</button></form>`:opts.map((o,j)=>`<button class="option" onclick="pick(${j})">${o} ${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option" onclick="pick(-1)">I’m not sure ${icon('next')}</button>
- <p class="feedback">${t?'Only unanswered filters need a response.':filtered().length+' studies to explore so far.'}</p>
- <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':'Show results'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
+ <p class="feedback">${t?'Only unanswered filters need a response.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
  window.pick=v=>{answers[i]=v;limit=9;if(t)updateCheck(t);else{draw();$('#refine').textContent='Edit answers'}
- if((t&&bad(t))||steps.every(k=>k in answers)){modal.close();if(!t)toast(filtered().length+' studies with your filters');return}
+ if((t&&bad(t))||steps.every(k=>k in answers)){modal.close();if(!t&&ready)toast(filtered().length+' studies with your filters');return}
  refine(id)}
  if(i===0)modal.querySelector('form').onsubmit=e=>{e.preventDefault();window.pick(+e.target.querySelector('input').value)}
 }
@@ -195,3 +245,10 @@ async function load(){
 }
 window.onpopstate=()=>{const id=history.state?.study;if(all.some(t=>t.id===id)){mode='detail';openTrial(id)}else back()}
 book=location.hash==='#saved';showList();load().then(()=>{const id=location.hash.slice(1);if(all.some(s=>s.id===id)){history.replaceState(null,'',location.pathname);openTrial(id)}})
+
+if(!location.hash){
+ const key='eva.registry.intro.1'
+ let first=true
+ try{first=!localStorage.getItem(key);if(first)localStorage.setItem(key,'seen')}catch{}
+ if(first){refine();updateHint()}
+}
