@@ -134,15 +134,38 @@ function compareView(){
  const table=[['Study',s=>`<button class="help" onclick="modal.close();openTrial('${s.id}')">${esc(s.name)}</button><br><button class="removePick" onclick="pickCompare('${s.id}');compareView()">Remove</button>`],['Hospital',s=>esc(siteText(selected(s)))],['Eligibility',s=>esc(evidence(s))+'<br>'+tests(s).map(t=>esc(t[1]+' · '+t[2])).join('<br>')],...facts(rows[0]).map(([key],i)=>[key,s=>esc(facts(s)[i][1])])]
  popup(`<div class="matrix"><h2>Compare studies</h2><p>${rows.length===1?'Choose up to two more studies from your results.':'Swipe across on mobile. Confirm eligibility and local openings with each team.'}</p><div class="scrollTable" tabindex="0"><table>${table.map(([key,fn])=>`<tr><th scope="row">${key}</th>${rows.map(s=>'<td>'+fn(s)+'</td>').join('')}</tr>`).join('')}</table></div><button class="primary" onclick="brief([...compareSet])">Share with my oncologist ↓</button> <button class="help" onclick="modal.close()">Keep browsing</button></div>`)
 }
+function relevance(s){
+ if(bad(s))return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
+ const reasons=[],eligible=tests(s).filter(([i,,,ok])=>answers[i]>=0&&ok(answers[i])).map(r=>r[0])
+ const labels=['age','stage','HER2 status','hormone receptor status']
+ const traits=[1,2,3,0].filter(i=>eligible.includes(i)).map(i=>labels[i])
+ const fields=new Intl.ListFormat('en-AU').format(traits)
+ if(fields==='age')reasons.push('You’re in the study’s age range.')
+ else if(traits.length)reasons.push(`Your ${fields} ${traits.length===1?'matches':'match'} the study description.`)
+ const topics=flags(s)
+ if(topics.length)reasons.push('Related to your answers · '+topics.join(' · '))
+ const sites=s.sites.filter(l=>book||!locationFilter||l.state===locationFilter)
+ const close=sites.filter(l=>siteKm(l)<=radius()).length
+ if(isFinite(radius())&&close)reasons.push(`${close} ${close===1?'site':'sites'} within your ${radius()} km range.`)
+ else if(!book&&locationFilter&&sites.length)reasons.push(`A site is listed in ${locationFilter}.`)
+ else if(!book&&limOnly&&limIds.has(s.id))reasons.push('Listed by Kinghorn.')
+ else if(!book&&term.trim())reasons.push(`The listing includes “${term.trim().slice(0,45)}”.`)
+ const specific=(s.current&&detailsById[s.id]?.[0])||tests(s).some(t=>t[0]===1)
+ if(!reasons.length&&specific)reasons.push('Study group · '+audience(s))
+ if(!reasons.length){
+ const subject=s.focused?(s.type==='New treatments'?'Breast cancer treatment study':'Breast cancer research'):'Includes breast cancer'
+ reasons.push(`${subject} · ${s.sites.length} Australian ${s.sites.length===1?'site':'sites'}`)
+ }
+ const group=specific&&!reasons[0].startsWith('Study group')?'<div class="who">'+esc(audience(s))+'</div>':''
+ return group+`<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div><strong>${traits.length>1?'Why this might fit':'Why you’re seeing this'}</strong>${esc(reasons.slice(0,2).join(' '))}</div></div>`
+}
 function card(s){
  const l=selected(s),near=cardSites(s),more=near.includes(l)?near.length-1:near.length
  return `<article class="trial"><div class="copy"><div class="cardTop"><div class="kicker">${s.type} · ${esc(s.phase)}</div><button class="save" aria-label="Save ${esc(s.name)}" aria-pressed="${saved.has(s.id)}" onclick="toggle('${s.id}')">${heart(s.id)}</button></div>
  <h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>
  <div class="local">${icon('pin',18)}<div><strong>${esc(l.name)}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
  <p>${esc(s.blurb)}</p>
- <div class="who">${esc(audience(s))}</div>
- ${flags(s).length?'<b class="flag">Topic · '+flags(s).join(' · ')+'</b>':''}
- <div class="fit">${esc(evidence(s))}</div>
+ ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${compareButton(s)}</div>
  <div class="sources">${listingBadge(s.id)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
  </div></article>`
