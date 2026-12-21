@@ -62,7 +62,7 @@ function tests(s){
  return out
 }
 function bad(s){return tests(s).some(([i,,,ok])=>i in answers&&answers[i]!==-1&&!ok(answers[i]))}
-function pool(){return all.filter(s=>book?saved.has(s.id):!bad(s)&&cardSites(s).length>0&&s.search.includes(term.trim().toLowerCase()))}
+function pool(maxKm=radius()){return all.filter(s=>book?saved.has(s.id):!bad(s)&&cardSites(s,maxKm).length>0&&s.search.includes(term.trim().toLowerCase()))}
 const originCode=()=>typeof answers[4]==='string'?answers[4]:''
 function siteKm(l){
  const code=originCode()
@@ -92,15 +92,33 @@ function kmLabel(k){
 function distanceBadge(l){
  return originCode()?'<span class="distance">'+kmLabel(siteKm(l))+'</span>':''
 }
-const radius=()=>originCode()?([10,25,50,100][answers[5]]??Infinity):Infinity
+const distances=[10,25,50,100,Infinity]
+const radius=()=>originCode()?(distances[answers[5]]??Infinity):Infinity
+function updateDistances(){
+ const list=$('#rangeList')
+ if(!list||!modal.open)return
+ const totals=ready?distances.map(km=>matching(km).length):[]
+ const max=totals.at(-1)||1
+ list.querySelectorAll('.rangeChoice').forEach((btn,i)=>{
+  const n=totals[i],extra=i?n-totals[i-1]:0
+  btn.querySelector('.total').textContent=ready?n+(n===1?' trial':' trials'):'…'
+  btn.querySelector('.gain').textContent=extra>0?'+'+extra:''
+  btn.style.setProperty('--amount',ready?100*n/max+'%':'0%')
+ })
+ $('#rangeNote').textContent=!ready?(checking?'Loading trial counts…':'Counts unavailable. You can still choose a distance.'):(live?'':'Saved data · ')+(category||term||locationFilter||[0,1,2,3].some(i=>answers[i]>=0)?'Your other filters apply. ':'')+'+ shows extra trials compared with the row above.'
+}
 function travelPrompt(continueQuiz=false){
  if(!originCode())return locationPrompt(!continueQuiz)
  popup(`<div class="kicker">${continueQuiz?'Refine your results · 2 of 6':'Travel distance'}</div>
  <h2>${quiz[5][0]}</h2>
  <p class="introNote">From <b>${originCode()}</b> · <button class="help" id="changeOrigin">Change postcode</button></p>
- <p class="subtle">${quiz[5][2]} A distance limit hides sites we can’t locate.</p>
- ${quiz[5][1].map((label,i)=>`<button class="option rangeChoice" aria-pressed="${answers[5]===i}" data-range="${i}">${label} ${icon(answers[5]===i?'check':'next')}</button>`).join('')}
+ <div id="rangeList">
+ ${quiz[5][1].map((label,i)=>`<button class="option rangeChoice" aria-pressed="${answers[5]===i}" data-range="${i}"><span class="rangeName">${label}</span><span class="gain"></span><span class="total"></span>${icon(answers[5]===i?'check':'next',17)}<span class="meter" aria-hidden="true"></span></button>`).join('')}
+ </div>
+ <p id="rangeNote" class="subtle" role="status"></p>
+ <p class="subtle distanceNote">Straight-line estimates. Travel may be longer. Distance limits hide sites with unknown locations.</p>
  <button class="help short" id="skipRange">I’m not sure · Show all distances</button>`)
+ updateDistances()
  $('#changeOrigin').onclick=()=>locationPrompt(!continueQuiz)
  function choose(i){
   answers[5]=i;limit=9;draw()
@@ -110,8 +128,8 @@ function travelPrompt(continueQuiz=false){
  modal.querySelectorAll('.rangeChoice').forEach(b=>b.onclick=()=>choose(Number(b.dataset.range)))
  $('#skipRange').onclick=()=>choose(-1)
 }
-function cardSites(s){
- const sites=s.sites.filter(l=>book||((!locationFilter||l.state===locationFilter)&&siteKm(l)<=radius()))
+function cardSites(s,maxKm=radius()){
+ const sites=s.sites.filter(l=>book||((!locationFilter||l.state===locationFilter)&&siteKm(l)<=maxKm))
  return originCode()?sites.sort((a,b)=>siteKm(a)-siteKm(b)):sites
 }
 function locationPrompt(standalone=false){
@@ -140,8 +158,9 @@ function locationPrompt(standalone=false){
  }
 }
 
+function matching(maxKm){return pool(maxKm).filter(s=>book||!category||s.type===choices[category])}
 function filtered(){
- const rows=pool().filter(s=>book||!category||s.type===choices[category])
+ const rows=matching(radius())
  if(!originCode())return rows
  const closest=new Map(rows.map(s=>[s,siteKm(cardSites(s)[0])]))
  return rows.sort((a,b)=>closest.get(a)-closest.get(b))
@@ -163,6 +182,7 @@ function showList(){
  draw();scrollTo(0,0)
 }
 function draw(){
+ updateDistances()
  if(mode!=='list')return
  const p=pool(),rows=filtered()
  $('#near').innerHTML=icon('pin',17)+(originCode()?(book?'Closest to '+originCode():isFinite(radius())?'Within '+radius()+' km of '+originCode():'All distances from '+originCode())+' · Edit':'Enter postcode to sort by distance')

@@ -1,0 +1,84 @@
+/* Eva's shared interface */
+:root{--system:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--ink:#1d1d20;--secondary:#62626b;--accent:#b01d55;--surface:#f5f5f7;--divider:#e5e5ea}
+body{font-family:var(--system);background:var(--surface);color:var(--ink);--line:var(--divider);--berry:var(--accent);--mute:var(--secondary);--deep:var(--ink);-webkit-font-smoothing:antialiased}
+body :is(h1,h2,h3,h4,select,input,textarea,button){font-family:var(--system)}
+body :is(h1,h2,h3){font-weight:700;letter-spacing:-.037em;line-height:1.1;text-wrap:balance}
+body h1{letter-spacing:-.048em}
+body p{letter-spacing:-.012em}
+body .logo{font-family:var(--system);font-weight:700;letter-spacing:-.075em;color:var(--ink)}
+header{background:rgba(255,255,255,.82);backdrop-filter:saturate(160%) blur(22px);-webkit-backdrop-filter:saturate(160%) blur(22px);border-bottom:1px solid #0000000a}
+body .panel,body .trial,body>main>a{border:1px solid #00000006;box-shadow:0 3px 16px #13152b09;border-radius:22px;background:white}
+body>main:has(>.logo) a{padding-block:20px}
+body>main:has(>.logo) p{color:var(--secondary)}
+body>main:has(>.logo) a:hover{box-shadow:0 7px 24px #10112210;border-color:#0000000a}
+body:has(main>.logo){background:radial-gradient(ellipse at 50% 35%,#fff 12%,#f6f6fa 75%)}
+body dialog{background:#fff;border:0;border-radius:28px;padding:32px;box-shadow:0 24px 90px #1010202b;color:var(--ink)}
+body dialog::backdrop{background:#17182340;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body dialog .close{background:#ededf0;color:#54545a;border-radius:50%;height:32px;width:32px;display:grid;place-items:center}
+body dialog .close:focus{outline:none}
+body dialog .close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body dialog :is(h2,h3){margin:13px 0;letter-spacing:-.035em}
+body .kicker{color:var(--accent);font-size:12px;font-weight:650;letter-spacing:.055em}
+body dialog .option{background:var(--surface);border:1px solid transparent;box-shadow:none;border-radius:15px;color:var(--ink);font-weight:550;letter-spacing:-.012em}
+body dialog .option svg{color:#888890}
+body dialog .option:active{background:#e6e6ed}
+body dialog :is(.introNote,.subtle){color:var(--secondary)}
+body dialog .introNote{font-size:16px}
+body dialog input:not([type=checkbox]):not([type=radio]),body dialog textarea{border-radius:14px;background:#f4f4f7;border:1px solid #00000009}
+body dialog input:focus{outline:2px solid var(--accent);outline-offset:1px}
+body :is(.help,.nearButton,.smallBtn){color:var(--accent);text-decoration:none;font-weight:500}
+body :is(.help,.nearButton,.smallBtn):hover{text-decoration:underline}
+body .source,body .subtle,body .siteCycle,body .registryStatus,body .copy p{color:var(--secondary)}
+body .pill{border-color:transparent;background:#ebebef;color:var(--ink);font-weight:550}
+body .primary{background:var(--ink);color:white;font-weight:550}
+body dialog .primary,body #refine{background:var(--accent);color:white}
+body #refine{font-weight:600;box-shadow:0 2px 5px #a5164a14}
+body #refine:hover,body dialog .primary:hover{background:#941644}
+body .primary:hover{background:#343438;color:white}
+body .trial .land,body .detail .land{filter:saturate(.76)}
+body .trial .save{background:#ffffffed;box-shadow:0 1px 6px #2222;backdrop-filter:blur(10px)}
+body .trial .copy h3{font-size:23px;line-height:1.14;letter-spacing:-.03em}
+body .copy h3 button{font-weight:650}
+body .copy .primary{border-radius:14px}
+body .tag,body .placeHeader button{background:#f1f1f4;color:#46464e}
+body .place strong,body #sites summary{color:var(--ink)}
+body .siteCycle{border-color:var(--divider)}
+body .toolbar{gap:10px;margin:22px 0 18px}
+body .toolbar :is(label,select){border-color:#00000009;box-shadow:0 1px 4px #00000004}
+body .toolbar label svg{color:var(--secondary)}
+body .toolbar input{background:transparent}
+body .toolbar :is(label,select,#refine){height:50px;min-height:0;border-radius:15px}
+body #tabs{gap:2px;padding:4px;border-radius:15px;background:#e7e7ec}
+body #tabs button{background:transparent;border:0;border-radius:11px;color:#505058;font-weight:550;box-shadow:none}
+body #tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0002}
+body #tabs button span{font-weight:500;font-size:.92em;opacity:.8}
+body .rangeChoice{display:flex;align-items:center;gap:9px;justify-content:flex-start;position:relative;min-height:60px;margin:8px 0 0;padding:12px 16px 17px}
+.rangeName{flex:1;text-align:left}
+.rangeChoice .total{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.rangeChoice .gain:not(:empty){background:#dbf3e5;color:#11643f;border-radius:20px;padding:3px 8px;font-size:13px;font-weight:600}
+.rangeChoice .meter{position:absolute;bottom:9px;left:16px;right:16px;height:3px;border-radius:4px;background:#e3e3e9}
+.rangeChoice .meter:before{content:"";display:block;height:100%;background:#d54376;width:var(--amount,0%);border-radius:inherit}
+body dialog .rangeChoice[aria-pressed=true]{background:#fff1f6;border-color:#d54376}
+body dialog .rangeChoice[aria-pressed=true] svg{color:var(--accent)}
+body dialog #rangeNote{margin:16px 0 4px;font-size:14px;color:#333338;font-weight:500}
+body dialog .distanceNote{margin:5px 0;font-size:13px;line-height:1.4}
+body #skipRange{margin-top:12px;padding:6px 0}
+@media(hover:hover){
+ body dialog .option:hover{background:#eeeef2;transform:none}
+ body #tabs button:not([aria-pressed=true]):hover{background:#ffffff60}
+}
+@media(max-width:780px){
+ body dialog{padding:23px 19px;border-radius:24px}
+ body dialog h2{font-size:27px}
+ body .toolbar{margin:15px 0;gap:8px}
+ body .toolbar :is(label,select,#refine){height:45px;border-radius:13px}
+ body #tabs{flex-wrap:nowrap;padding:3px;border-radius:13px}
+ body #tabs button{font-size:clamp(10px,3.06vw,13px);padding:10px 2px;flex:auto}
+ body .rangeChoice{padding:11px 12px 17px;gap:6px;font-size:15px;min-height:55px}
+ body .rangeChoice .meter{left:12px;right:12px}
+ body .gain:not(:empty){font-size:12px;padding:2px 6px}
+ body .results h1{font-size:clamp(28px,8.5vw,37px)}
+ body .trial .copy h3{font-size:22px}
+ body .trial .save{background:var(--surface);box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{transition:none!important;animation:none!important}}
