@@ -82,3 +82,44 @@ body #skipRange{margin-top:12px;padding:6px 0}
  body .trial .save{background:var(--surface);box-shadow:none}
 }
 @media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{transition:none!important;animation:none!important}}
+
+/* Trial counts and listing source */
+body dialog .answerChoice{gap:9px;align-items:center}
+.answerChoice>span:first-child{text-align:left;flex:1}
+.answerTotal{white-space:nowrap;font-size:13px;font-weight:650;letter-spacing:0;font-variant-numeric:tabular-nums}
+.answerChoice .answerTotal{color:#303037}
+#skipPost,#skipRange{display:inline-flex;align-items:center;gap:8px}
+#skipPost .answerTotal,#skipRange .answerTotal{color:#515157}
+#zipPreview:not(:empty){padding:3px 0 5px;font-size:14px;font-weight:550;color:#146443}
+#postcodeForm .primary,.ageForm .primary{gap:8px;flex-wrap:wrap}
+.primary .answerTotal:not(:empty){padding:3px 7px;background:#ffffff24;border-radius:8px}
+.ageForm .primary{min-height:49px;padding:11px 15px}
+.listingGroup,.detailStatus,.statusTick,#limOnly{display:inline-flex;align-items:center;gap:6px}
+.detailStatus{display:flex;flex-wrap:wrap;gap:5px}
+.listing{position:relative;display:inline-flex;z-index:2}
+.listingGroup{gap:10px}
+.statusTick{min-width:30px;min-height:32px;justify-content:center;color:#82828e;border-radius:10px;background:#f3f3f6;font-size:13px;font-weight:600}
+.confirmed .statusTick,#limOnly{color:#12623f;background:#e4f6ec;padding:4px 9px}
+.statusTick:hover{color:#4e4e58}
+.confirmed .statusTick:hover,#limOnly:hover{background:#d4f0de;color:#0d5533}
+#limOnly{border-radius:13px;min-height:40px;font-size:14px;font-weight:600;padding:6px 13px}
+#limOnly[aria-pressed=true]{background:#156441;color:white}
+#limOnly[aria-pressed=true] path{stroke:#156441}
+.tickTip{display:none;position:absolute;top:100%;left:0;padding:14px 16px;font-weight:400;line-height:1.45;text-align:left;font-size:14px;width:min(276px,73vw);background:#252529;color:white;box-shadow:0 12px 32px #16162333;border-radius:15px}
+.tickTip strong,.tickTip a{display:block}
+.tickTip strong{margin-bottom:4px}
+.tickTip a{color:#ffcadc;margin-top:7px;text-decoration:underline}
+.statusTick[aria-expanded=true]+.tickTip,.listing:focus-within:not(.dismissed) .tickTip{display:block}
+@media(hover:hover){.listing:hover:not(.dismissed) .tickTip{display:block}}
+@media(max-width:780px){
+ .listingFilters{width:100%;gap:10px}
+ .listingFilters #limOnly{font-size:13px;min-height:34px}
+ body .results>.row:has(.listingFilters){position:relative}
+ .listingFilters+#reset{position:absolute;right:0;bottom:6px}
+ body dialog .ageForm{display:grid;grid-template-columns:1fr;gap:10px}
+ body dialog .ageForm input{width:100%;margin:0}
+ .ageForm .primary{width:100%;justify-content:center}
+ #postcodeForm .primary{padding:12px 8px;font-size:15px}
+ #skipPost,#skipRange{font-size:14px}
+ .statusTick{font-size:12px}
+}
