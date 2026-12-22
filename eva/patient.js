@@ -167,8 +167,7 @@ function checkResults(s){
 function scorePanel({rows,matches,failed}){
  if(!matches.length||failed.length)return ''
  const n=matches.length,total=rows.length,pending=total-n,percent=Math.round(n/total*100)
- if(n===1&&matches[0][0]===0&&pending)return `<div class="scorePanel"><div class="scoreTitle">Age fits · ${pending} more ${pending===1?'check':'checks'}</div><div>Answer more to see your match.</div></div>`
- if(total===1)return '<div class="scorePanel">Only one check available · Team review needed</div>'
+ if(total===1||n===1&&matches[0][0]===0)return ''
  return `<div class="scorePanel"><div class="scoreTitle">${pending?`<b>${percent}%</b> of Eva’s checks matched`:'Preliminary checks complete'}</div>
  <div class="segments" aria-hidden="true">${rows.map((_,j)=>`<i class="${j<n?'met':''}"></i>`).join('')}</div>
  <div>${n} of ${total} match · ${pending?pending+' still to check':'Team review needed'}</div>
@@ -191,6 +190,7 @@ function relevance(s){
   return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`
  }
  const list=`<ul class="fitChecks" role="list">${matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`).join('')}</ul>`
+ if(matches.length===1&&matches[0][0]===0)return `<div class="fit ageOnly">${list}</div>`
  return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}</div></div>`
 }
 function studyHeading(s,heading){
@@ -235,13 +235,25 @@ function enquiry(id){
  }
  contacts(id)
 }
+function recruitmentTiming(s){
+ const status=live?'Recruiting in Australia.':'Listed as recruiting in Australia in the saved snapshot.'
+ const start=s.start
+ if(!start||!/^\d{4}(-(?:0[1-9]|1[0-2])(-\d{2})?)?$/.test(start.date))return status+' The opening date is unavailable.'
+ const [year,month]=start.date.split('-')
+ const when=month?new Date(Date.UTC(+year,+month-1,1)).toLocaleDateString('en-AU',{month:'long',year:'numeric',timeZone:'UTC'}):year
+ if(start.type==='ACTUAL')return status+' The study enrolled its first participant in '+when+'.'
+ if(start.type==='ESTIMATED')return status+' Estimated study start · '+when+'.'
+ return status+' The opening date is unavailable.'
+}
 function takeaways(s){
  const t=s.takeaways
- if(!t)return `<p>${esc(s.shortPlan)}</p>`
+ if(!t?.what)return `<p>${esc(s.shortPlan)}</p><p>${esc(recruitmentTiming(s))}</p>`
  return `<details class="evaBrief" open>
  <summary><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4c1.2 5.9 2.4 7.1 8 8.5-5.6 1.2-6.8 2.5-8 8.5-1.3-6-2.4-7.3-8.5-8.5C7.1 11.1 8.2 9.9 9.5 4ZM18 0c.6 3.4 1.5 4.2 5 5-3.5.7-4.4 1.6-5 5-.7-3.4-1.5-4.3-5-5 3.5-.8 4.3-1.6 5-5ZM19 15c.6 2.7 1.3 3.4 4 4-2.7.6-3.4 1.3-4 4-.6-2.7-1.3-3.4-4-4 2.7-.6 3.4-1.3 4-4Z"/></svg>
  <span><b>Takeaways</b> by Eva AI</span><span class="fold"></span></summary>
- <ul><li><b>Who it’s for</b> · ${esc(t.who)}.</li><li><b>Study question</b> · ${esc(t.goal)}</li><li>${esc(t.detail)}</li></ul>
+ <ul><li><b>What it is</b> · ${esc(t.what)}</li>
+ <li><b>Who it’s for</b> · ${esc(t.who)}.</li>
+ <li><b>Recruitment</b> · ${esc(recruitmentTiming(s))}</li></ul>
  <div class="briefSource">AI summary of the ${official(s.id,'registry record')} · Check details with the team.</div></details>`
 }
 const patientTerms=[

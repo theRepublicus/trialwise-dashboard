@@ -140,6 +140,7 @@ function prepare(rows){
  s.current=!!review
  s.checks=studyChecks(s,review)
  s.takeaways=review?.takeaways
+ s.start??=review?.start
  s.rule=review?.rule||''
  s.focused=review?.breastOnly??s.conditions.every(c=>/breast|tnbc|dcis/i.test(c))
  s.rank=ranked.includes(s.id)?1000-ranked.indexOf(s.id):(s.focused?100:0)+s.sites.length

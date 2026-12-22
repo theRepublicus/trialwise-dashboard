@@ -12,7 +12,8 @@
    "detail": "The study includes a follow-up visit three months after week 10 of the last cycle.",
    "ask": "How will the team support me during and after the psilocybin sessions?",
    "participation": "You would receive psilocybin capsules under medical supervision alongside talking therapy. The amount depends on your group. Some participants may have a second treatment cycle.",
-   "random": true
+   "random": true,
+   "what": "A study testing psilocybin under medical supervision alongside talking therapy for anxiety."
   },
   "checks": [
    [
@@ -43,7 +44,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-10-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT07661641": {
   "date": "2026-09-04",
@@ -57,7 +62,8 @@
    "who": "Advanced cancers with a protein called GRPR, including a hormone-sensitive, HER2-negative breast cancer group",
    "detail": "The team needs to confirm that the cancer has the target before testing a medicine that carries radiation.",
    "ask": "How will you test my tumour for GRPR?",
-   "participation": "The team checks that your tumour has the GRPR target and studies how much radiation reaches different parts of the body during treatment."
+   "participation": "The team checks that your tumour has the GRPR target and studies how much radiation reaches different parts of the body during treatment.",
+   "what": "A trial testing medicines that carry radiation to cancer cells with a target called GRPR."
   },
   "checks": [
    [
@@ -88,7 +94,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-07-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT05735080": {
   "date": "2026-04-01",
@@ -102,7 +112,8 @@
    "who": "Advanced hormone-sensitive, HER2-negative breast cancer that grew after a CDK4/6 inhibitor",
    "detail": "This is the first study of INX-315 in people. The team studies how much of the tablet people can tolerate.",
    "ask": "Does earlier treatment with a CDK4/6 inhibitor after surgery count?",
-   "participation": "One part tests INX-315 tablets on their own at different doses. The team reviews how your cancer responded to earlier medicines."
+   "participation": "One part tests INX-315 tablets on their own at different doses. The team reviews how your cancer responded to earlier medicines.",
+   "what": "A trial testing an experimental tablet called INX-315 that aims to slow cancer cell growth."
   },
   "checks": [
    [
@@ -126,7 +137,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-03-28",
+   "type": "ACTUAL"
+  }
  },
  "NCT05867251": {
   "date": "2026-09-28",
@@ -140,7 +155,8 @@
    "who": "Advanced hormone-sensitive, HER2-negative breast cancer and some other cancers",
    "detail": "The team tests different doses of AVZO-021 and looks for signs that tumours shrink.",
    "ask": "How will my dose be chosen?",
-   "participation": "In the dose-finding part, participants take AVZO-021 by mouth once a day in 28-day cycles."
+   "participation": "In the dose-finding part, participants take AVZO-021 by mouth once a day in 28-day cycles.",
+   "what": "A trial testing different doses of an experimental tablet called AVZO-021."
   },
   "checks": [
    [
@@ -164,7 +180,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-08-30",
+   "type": "ACTUAL"
+  }
  },
  "NCT07545122": {
   "date": "2026-11-16",
@@ -179,7 +199,8 @@
    "detail": "This is the first study of CT-202 in people. The cancer must be measurable.",
    "ask": "Can an existing tumour sample be used to check Nectin-4?",
    "participation": "The team checks your tumour for Nectin-4 and reviews your previous treatment. Early groups receive different doses to help identify a dose for further testing.",
-   "random": true
+   "random": true,
+   "what": "A first-in-human trial of CT-202, an experimental antibody targeting a protein on cancer cells."
   },
   "checks": [
    [
@@ -210,7 +231,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-09-03",
+   "type": "ACTUAL"
+  }
  },
  "NCT05417516": {
   "date": "2026-12-02",
@@ -225,7 +250,8 @@
    "detail": "Both groups have five sessions in one week. Chance decides which area receives radiation.",
    "ask": "Does my surgery report show clear margins and no lymph node involvement?",
    "participation": "After surgery, you would have radiation to part of the breast or the whole breast. The team follows whether cancer returns in that breast and how the breast looks afterwards.",
-   "random": true
+   "random": true,
+   "what": "A radiation trial comparing treatment to part of the breast with treatment to the whole breast."
   },
   "checks": [
    [
@@ -256,7 +282,11 @@
     "Exclusion",
     "Tumour size >3"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-11-20",
+   "type": "ACTUAL"
+  }
  },
  "NCT06445738": {
   "date": "2026-01-15",
@@ -270,7 +300,8 @@
    "who": "Early invasive breast cancer that is ER-positive, HER2-positive or both",
    "detail": "The team studies cancer returning in the same breast after surgery without radiation. Follow-up lasts up to ten years.",
    "ask": "Which MRI findings would allow me to skip radiation in this study?",
-   "participation": "The team reviews an MRI taken before surgery and your surgery results. People who meet the criteria skip radiation and have follow-up to check for cancer returning in the same breast."
+   "participation": "The team reviews an MRI taken before surgery and your surgery results. People who meet the criteria skip radiation and have follow-up to check for cancer returning in the same breast.",
+   "what": "An imaging study testing whether an MRI before surgery can identify who might safely skip radiation afterwards."
   },
   "checks": [
    [
@@ -301,7 +332,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-06-06",
+   "type": "ACTUAL"
+  }
  },
  "NCT04947189": {
   "date": "2026-11-18",
@@ -315,7 +350,8 @@
    "who": "Breast cancer with androgen receptors, including a group for triple-negative disease",
    "detail": "The combination includes docetaxel chemotherapy, seviteronel and dexamethasone.",
    "ask": "Has my tumour been tested for androgen receptors?",
-   "participation": "In the first part, participants take seviteronel tablets daily with dexamethasone in 28-day cycles alongside docetaxel chemotherapy."
+   "participation": "In the first part, participants take seviteronel tablets daily with dexamethasone in 28-day cycles alongside docetaxel chemotherapy.",
+   "what": "A trial testing an experimental combination of seviteronel and dexamethasone with chemotherapy."
   },
   "checks": [
    [
@@ -346,7 +382,11 @@
     "Inclusion",
     "Eastern Cooperative Oncology Group"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2022-11-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT07339176": {
   "date": "2026-10-21",
@@ -360,7 +400,8 @@
    "who": "Adults with advanced solid tumours",
    "detail": "Everyone receives tumour injections every two weeks for eight or twelve weeks. There is no placebo.",
    "ask": "Is one of my tumours in a place the team can inject safely?",
-   "participation": "You would have regular check-ups, blood tests and scans to measure the tumour. The team may also need a tumour sample."
+   "participation": "You would have regular check-ups, blood tests and scans to measure the tumour. The team may also need a tumour sample.",
+   "what": "A trial testing injections of the experimental medicine N17350 directly into tumours."
   },
   "checks": [
    [
@@ -384,7 +425,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-05-25",
+   "type": "ACTUAL"
+  }
  },
  "NCT06827236": {
   "date": "2026-11-10",
@@ -399,7 +444,8 @@
    "detail": "The study compares dose levels. The team also needs a confirmed HER2 result.",
    "ask": "Which dose group is enrolling and how will side effects be checked?",
    "participation": "Early groups test combinations of three dose levels of BNT323 and two of pumitamig. The team checks side effects to help choose doses for later groups.",
-   "random": true
+   "random": true,
+   "what": "A trial testing different doses of two experimental medicines, BNT323 and pumitamig."
   },
   "checks": [
    [
@@ -423,7 +469,11 @@
     "Exclusion",
     "pneumonitis that required"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-04-23",
+   "type": "ACTUAL"
+  }
  },
  "NCT07222267": {
   "date": "2026-11-12",
@@ -437,7 +487,8 @@
    "who": "Breast cancer that has spread and other advanced solid tumours",
    "detail": "The breast cancer group includes people who have run out of standard options or could not tolerate them.",
    "ask": "Which previous treatment records should I bring?",
-   "participation": "In the dose-finding part, groups receive increasing doses of BG-75202 alone. The team checks how the body handles it and whether tumours change."
+   "participation": "In the dose-finding part, groups receive increasing doses of BG-75202 alone. The team checks how the body handles it and whether tumours change.",
+   "what": "A trial testing how the body handles the experimental medicine BG-75202 and how tumours respond."
   },
   "checks": [
    [
@@ -461,7 +512,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-12-11",
+   "type": "ACTUAL"
+  }
  },
  "NCT07085767": {
   "date": "2026-12-08",
@@ -476,7 +531,8 @@
    "detail": "Everyone takes ribociclib. The hormone medicine is either palazestrant or letrozole.",
    "ask": "Does treatment I had for early breast cancer count as prior treatment here?",
    "participation": "Your group would take ribociclib with one active hormone medicine and a placebo made to look like the other hormone medicine.",
-   "random": true
+   "random": true,
+   "what": "A medicine trial comparing two hormone treatments, each taken with ribociclib."
   },
   "checks": [
    [
@@ -507,7 +563,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-11-03",
+   "type": "ACTUAL"
+  }
  },
  "NCT07358377": {
   "date": "2026-08-11",
@@ -521,7 +581,8 @@
    "who": "Hormone-sensitive, HER2-negative cancer",
    "detail": "Researchers check how the body processes HRS-6209 as well as looking for a tumour response.",
    "ask": "Which other medicines would I take with HRS-6209?",
-   "participation": "You would take HRS-6209 capsules and receive fulvestrant injections. The team would look for side effects and measure how your cancer responds."
+   "participation": "You would take HRS-6209 capsules and receive fulvestrant injections. The team would look for side effects and measure how your cancer responds.",
+   "what": "A trial testing the experimental medicine HRS-6209 with fulvestrant injections."
   },
   "checks": [
    [
@@ -545,7 +606,11 @@
     "Exclusion",
     "pregnan"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-05-15",
+   "type": "ACTUAL"
+  }
  },
  "NCT05872295": {
   "date": "2026-09-28",
@@ -559,7 +624,8 @@
    "who": "Advanced cancers with the HER2 protein",
    "detail": "IKS014 uses an antibody to carry a drug to cells. Researchers check safety and look for tumour shrinkage.",
    "ask": "Which HER2 levels are accepted for my study group?",
-   "participation": "One study group receives IKS014 through a vein on the first day of each three-week cycle. Researchers monitor side effects and tumour changes."
+   "participation": "One study group receives IKS014 through a vein on the first day of each three-week cycle. Researchers monitor side effects and tumour changes.",
+   "what": "A trial testing an experimental medicine called IKS014 that delivers a drug to cells carrying HER2."
   },
   "checks": [
    [
@@ -583,7 +649,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-09-14",
+   "type": "ACTUAL"
+  }
  },
  "NCT06435429": {
   "date": "2026-02-10",
@@ -598,7 +668,8 @@
    "detail": "The doctor chooses the chemotherapy. The other medicine is zanidatamab or trastuzumab.",
    "ask": "Does the reason I stopped my last HER2 treatment affect eligibility?",
    "participation": "The team checks whether your cancer grew during treatment with trastuzumab deruxtecan (T-DXd) or whether side effects meant you had to stop. You would then receive chemotherapy with one of two HER2 medicines.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing zanidatamab and trastuzumab, each given with chemotherapy."
   },
   "checks": [
    [
@@ -629,7 +700,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-08-13",
+   "type": "ACTUAL"
+  }
  },
  "NCT07527819": {
   "date": "2026-12-08",
@@ -643,7 +718,8 @@
    "who": "Premenopausal women aged 18–42 with early triple-negative breast cancer",
    "detail": "The team follows ovarian function for up to two years after treatment to learn about fertility.",
    "ask": "Which fertility tests would I have before starting chemotherapy?",
-   "participation": "You would complete questionnaires and provide blood samples before and after treatment. The study follows your usual care and does not give experimental cancer treatment."
+   "participation": "You would complete questionnaires and provide blood samples before and after treatment. The study follows your usual care and does not give experimental cancer treatment.",
+   "what": "An observational study following ovarian function and fertility during and after cancer treatment."
   },
   "checks": [
    [
@@ -674,7 +750,11 @@
     "Exclusion",
     "previously received immunotherapy or chemotherapy"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-04-22",
+   "type": "ACTUAL"
+  }
  },
  "NCT06926920": {
   "date": "2026-01-30",
@@ -688,7 +768,8 @@
    "who": "Triple-negative breast cancer that is locally advanced or has spread",
    "detail": "The study changes how much sacituzumab govitecan people receive and when. Earlier treatment requirements vary by group.",
    "ask": "How does this schedule differ from the usual dosing days?",
-   "participation": "You would receive sacituzumab govitecan on the study schedule. Treatment can stop if the cancer grows, side effects become too difficult or another stopping rule applies."
+   "participation": "You would receive sacituzumab govitecan on the study schedule. Treatment can stop if the cancer grows, side effects become too difficult or another stopping rule applies.",
+   "what": "A trial testing a different dose and schedule of sacituzumab govitecan."
   },
   "checks": [
    [
@@ -712,7 +793,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-04-30",
+   "type": "ACTUAL"
+  }
  },
  "NCT06465069": {
   "date": "2026-12-04",
@@ -726,7 +811,8 @@
    "who": "Several advanced cancers, including triple-negative breast cancer",
    "detail": "The team looks for signs that tumours respond while tracking side effects of LY4052031.",
    "ask": "Is the group for triple-negative breast cancer open at this hospital?",
-   "participation": "Early groups receive LY4052031 through a vein at different doses. The researchers track side effects and measure tumour changes."
+   "participation": "Early groups receive LY4052031 through a vein at different doses. The researchers track side effects and measure tumour changes.",
+   "what": "A trial studying side effects and tumour responses to the experimental medicine LY4052031."
   },
   "checks": [
    [
@@ -743,7 +829,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-07-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT06926075": {
   "date": "2026-03-17",
@@ -757,7 +847,8 @@
    "who": "People with locally advanced or metastatic solid tumours",
    "detail": "The breast cancer group can include people whose cancer has spread only to the bones.",
    "ask": "How would the team assess a response if my cancer is only in bone?",
-   "participation": "Early groups receive increasing doses of kesonotide. The team then studies the selected doses in more people."
+   "participation": "Early groups receive increasing doses of kesonotide. The team then studies the selected doses in more people.",
+   "what": "A trial testing different doses of kesonotide, an experimental medicine that targets a protein called vimentin."
   },
   "checks": [
    [
@@ -774,7 +865,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-11-07",
+   "type": "ACTUAL"
+  }
  },
  "NCT05184790": {
   "date": "2026-05-19",
@@ -788,7 +883,8 @@
    "who": "People already due to have radiation therapy, including for breast cancer",
    "detail": "The team uses images collected during routine care to track the tumour and nearby organs.",
    "ask": "Would the extra imaging add time to my usual radiation appointments?",
-   "participation": "Researchers use images collected as part of your normal radiation treatment. They are developing a way to track movement without placing markers in the body."
+   "participation": "Researchers use images collected as part of your normal radiation treatment. They are developing a way to track movement without placing markers in the body.",
+   "what": "A study using routine images to track how tumours and nearby organs move during radiation treatment."
   },
   "checks": [
    [
@@ -805,7 +901,11 @@
     "Inclusion",
     "cone beam CT"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-02-28",
+   "type": "ACTUAL"
+  }
  },
  "NCT06393374": {
   "date": "2026-12-14",
@@ -820,7 +920,8 @@
    "detail": "The aim is to find out whether the new combination lowers the chance of cancer returning.",
    "ask": "How soon after surgery would treatment start?",
    "participation": "One group has sacituzumab tirumotecan every two weeks and pembrolizumab every six weeks for 24 weeks. The other receives treatment chosen by the doctor.",
-   "random": true
+   "random": true,
+   "what": "A trial testing a targeted drug with immunotherapy after surgery to see if cancer returns less often."
   },
   "checks": [
    [
@@ -844,7 +945,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-06-24",
+   "type": "ACTUAL"
+  }
  },
  "NCT04606446": {
   "date": "2026-10-21",
@@ -858,7 +963,8 @@
    "who": "Advanced cancers including breast, lung and prostate cancer",
    "detail": "One part tests increasing doses of PF-07248144 on its own to learn how the body handles it.",
    "ask": "Which part is currently enrolling people with breast cancer?",
-   "participation": "One part tests PF-07248144 on its own. Researchers compare doses across groups and measure how the body processes the medicine."
+   "participation": "One part tests PF-07248144 on its own. Researchers compare doses across groups and measure how the body processes the medicine.",
+   "what": "A trial testing how the body handles different doses of the experimental medicine PF-07248144."
   },
   "checks": [
    [
@@ -889,7 +995,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2020-11-16",
+   "type": "ACTUAL"
+  }
  },
  "NCT06841354": {
   "date": "2026-12-03",
@@ -904,7 +1014,8 @@
    "detail": "The study looks at the first drug treatment for advanced disease and tracks how long the cancer stays under control.",
    "ask": "Does chemotherapy I had for earlier disease affect eligibility?",
    "participation": "Two groups receive sacituzumab tirumotecan through a vein every two weeks, with or without pembrolizumab. The third receives chemotherapy chosen by the doctor.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing chemotherapy with a targeted medicine given with or without immunotherapy."
   },
   "checks": [
    [
@@ -928,7 +1039,11 @@
     "Exclusion",
     "peripheral neuropathy"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-03-16",
+   "type": "ACTUAL"
+  }
  },
  "NCT06966700": {
   "date": "2026-12-14",
@@ -943,7 +1058,8 @@
    "detail": "The study is for people who have not started treatment for this cancer. Tumour size and lymph node findings matter.",
    "ask": "Do my tumour size and lymph node results meet the study definition of high risk?",
    "participation": "In one group, the first 12 weeks include sacituzumab tirumotecan every two weeks and pembrolizumab every three weeks through a vein. The other group starts with chemotherapy and immunotherapy.",
-   "random": true
+   "random": true,
+   "what": "A trial testing the targeted medicine sacituzumab tirumotecan with immunotherapy."
   },
   "checks": [
    [
@@ -960,7 +1076,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-06-30",
+   "type": "ACTUAL"
+  }
  },
  "NCT06172478": {
   "date": "2026-11-24",
@@ -974,7 +1094,8 @@
    "who": "Several advanced cancers, including a HER2-negative breast cancer group",
    "detail": "Researchers study HER3-DXd on its own. The team will review the HER2 result separately.",
    "ask": "Which HER2 test results can the team accept?",
-   "participation": "You would receive HER3-DXd through a vein every three weeks. The team monitors your response to this medicine on its own."
+   "participation": "You would receive HER3-DXd through a vein every three weeks. The team monitors your response to this medicine on its own.",
+   "what": "A trial testing a medicine called HER3-DXd that targets a protein on cancer cells."
   },
   "checks": [
    [
@@ -1005,7 +1126,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-02-26",
+   "type": "ACTUAL"
+  }
  },
  "NCT05123482": {
   "date": "2026-12-03",
@@ -1019,7 +1144,8 @@
    "who": "Breast cancer that is locally advanced, has returned or has spread",
    "detail": "The team tests AZD8205 on its own and with other medicines. Entry rules depend on the study part.",
    "ask": "Which AZD8205 combination is available for my cancer type?",
-   "participation": "The study has separate groups for AZD8205 alone and with other medicines. The team uses your cancer type and treatment history to work out which groups may be suitable."
+   "participation": "The study has separate groups for AZD8205 alone and with other medicines. The team uses your cancer type and treatment history to work out which groups may be suitable.",
+   "what": "A trial testing the experimental medicine AZD8205 alone or with other treatments."
   },
   "checks": [
    [
@@ -1043,7 +1169,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2021-10-18",
+   "type": "ACTUAL"
+  }
  },
  "NCT06401304": {
   "date": "2024-05-06",
@@ -1057,7 +1187,8 @@
    "who": "People having breast surgery, including for invasive cancer or DCIS",
    "detail": "Researchers follow changes in breast appearance and quality of life alongside cancer outcomes.",
    "ask": "How will I report how I feel about the surgery results?",
-   "participation": "The team follows your recovery and asks how you feel about the result of surgery. Researchers also track changes in breast appearance and cancer outcomes."
+   "participation": "The team follows your recovery and asks how you feel about the result of surgery. Researchers also track changes in breast appearance and cancer outcomes.",
+   "what": "A study following recovery, breast appearance and quality of life after surgery."
   },
   "checks": [
    [
@@ -1074,7 +1205,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2020-01-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT07413939": {
   "date": "2026-12-04",
@@ -1089,7 +1224,8 @@
    "detail": "Both groups also take trastuzumab and capecitabine. A central lab checks HER2 status.",
    "ask": "Can the lab use my previous tumour sample to confirm HER2?",
    "participation": "Your treatment would include trastuzumab and capecitabine. The team would explain which dose of RO7771950 or which comparison treatment your group receives.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing an experimental medicine called RO7771950 with tucatinib."
   },
   "checks": [
    [
@@ -1120,7 +1256,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-05-21",
+   "type": "ACTUAL"
+  }
  },
  "NCT04889924": {
   "date": "2026-12-04",
@@ -1135,7 +1275,8 @@
    "detail": "The team uses scans and lymph node results to decide who can join.",
    "ask": "How many nodes contained cancer after my treatment?",
    "participation": "After chemotherapy, one group receives radiation to lymph node areas without further underarm node removal. The other group has surgery to remove more nodes.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing radiation with surgery to treat lymph nodes under the arm."
   },
   "checks": [
    [
@@ -1152,7 +1293,11 @@
     "Exclusion",
     "ipsilateral cancer"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2021-06-11",
+   "type": "ACTUAL"
+  }
  },
  "NCT07369505": {
   "date": "2026-01-27",
@@ -1166,7 +1311,8 @@
    "who": "Several advanced cancers, including a group for postmenopausal women with hormone-sensitive, HER2-negative breast cancer",
    "detail": "Researchers increase the dose of Sapu003 across groups while giving the hormone medicine exemestane.",
    "ask": "Which test or medical history confirms menopause for this study?",
-   "participation": "In the breast cancer group you would have a 30-minute infusion once a week and take exemestane tablets each day in 28-day cycles."
+   "participation": "In the breast cancer group you would have a 30-minute infusion once a week and take exemestane tablets each day in 28-day cycles.",
+   "what": "A trial testing an experimental infusion called Sapu003 alongside hormone treatment."
   },
   "checks": [
    [
@@ -1190,7 +1336,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-12-15",
+   "type": "ACTUAL"
+  }
  },
  "NCT05706129": {
   "date": "2026-08-11",
@@ -1204,7 +1354,8 @@
    "who": "Several tumour types including triple-negative breast cancer",
    "detail": "The team gives a small radioactive injection before scanning to see how much reaches the tumour.",
    "ask": "Will I need a test for a protein called CA IX before the scan?",
-   "participation": "One group receives a single dose of the scanning substance on day one. Researchers measure how much reaches the tumour and check for side effects."
+   "participation": "One group receives a single dose of the scanning substance on day one. Researchers measure how much reaches the tumour and check for side effects.",
+   "what": "An imaging study measuring how much of an injected radioactive substance reaches a tumour."
   },
   "checks": [
    [
@@ -1221,7 +1372,11 @@
     "Exclusion",
     "major surgery within 12 weeks"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-03-14",
+   "type": "ACTUAL"
+  }
  },
  "NCT04585750": {
   "date": "2026-12-10",
@@ -1235,7 +1390,8 @@
    "who": "Advanced cancer with a specific TP53 gene change called Y220C",
    "detail": "The exact gene change matters. A report showing another TP53 change alone does not establish a match.",
    "ask": "Does my genetic report specifically say Y220C?",
-   "participation": "The study includes a group taking rezatapopt by mouth every day without a second study medicine. The team follows how the cancer responds."
+   "participation": "The study includes a group taking rezatapopt by mouth every day without a second study medicine. The team follows how the cancer responds.",
+   "what": "A trial testing whether the experimental medicine rezatapopt helps control cancer."
   },
   "checks": [
    [
@@ -1259,7 +1415,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2020-10-29",
+   "type": "ACTUAL"
+  }
  },
  "NCT07492641": {
   "date": "2026-12-08",
@@ -1274,7 +1434,8 @@
    "detail": "Both groups take letrozole. The difference is which medicine blocks cancer cell growth.",
    "ask": "Which standard medicine would my doctor choose alongside letrozole?",
    "participation": "You would take letrozole with BGB-43395 or with a medicine already used to slow cancer cell growth.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing the experimental medicine BGB-43395 with an existing drug, both alongside letrozole."
   },
   "checks": [
    [
@@ -1291,7 +1452,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-05-22",
+   "type": "ACTUAL"
+  }
  },
  "NCT06790693": {
   "date": "2026-12-02",
@@ -1306,7 +1471,8 @@
    "detail": "Both groups receive letrozole and a growth-blocking drug. One also gets inavolisib and the other a placebo.",
    "ask": "Which test confirms the gene change this study needs?",
    "participation": "You would take letrozole and a medicine called a CDK4/6 inhibitor. An additional treatment would be either inavolisib or a look-alike placebo.",
-   "random": true
+   "random": true,
+   "what": "A trial testing whether adding inavolisib to two other medicines helps control cancer."
   },
   "checks": [
    [
@@ -1344,7 +1510,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-04-09",
+   "type": "ACTUAL"
+  }
  },
  "NCT07173751": {
   "date": "2026-10-30",
@@ -1359,7 +1529,8 @@
    "detail": "Everyone gets chemotherapy. Chance decides who also receives pumitamig and who receives a placebo with no active drug.",
    "ask": "Does my PD-L1 result make me eligible for this study?",
    "participation": "You and the trial doctors would not know whether your chemotherapy includes pumitamig or a placebo. The team checks your PD-L1 result and whether they can measure the cancer on a scan.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing chemotherapy plus pumitamig, an experimental medicine, with chemotherapy plus a placebo."
   },
   "checks": [
    [
@@ -1390,7 +1561,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-10-30",
+   "type": "ACTUAL"
+  }
  },
  "NCT06910657": {
   "date": "2026-08-05",
@@ -1404,7 +1579,8 @@
    "who": "Adults whose advanced solid tumours have grown despite standard treatment or have no standard option",
    "detail": "The study uses a virus designed to attack cancer cells. The team first needs to check earlier treatments.",
    "ask": "Are there precautions for close contact with others after treatment?",
-   "participation": "You would receive the study virus through a vein on the first day of a 28-day treatment cycle. The team would monitor how your body responds."
+   "participation": "You would receive the study virus through a vein on the first day of a 28-day treatment cycle. The team would monitor how your body responds.",
+   "what": "A trial testing an experimental virus designed to attack cancer cells."
   },
   "checks": [
    [
@@ -1435,7 +1611,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-08-25",
+   "type": "ACTUAL"
+  }
  },
  "NCT07060807": {
   "date": "2026-11-03",
@@ -1450,7 +1630,8 @@
    "detail": "The team checks the hormone receptor report as well as the HER2 result.",
    "ask": "Which earlier treatments must I have tried?",
    "participation": "One group has patritumab deruxtecan through a vein every three weeks for about 13 months. The other receives treatment chosen by the doctor for up to 13 months.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing patritumab deruxtecan with treatment chosen by the doctor."
   },
   "checks": [
    [
@@ -1481,7 +1662,11 @@
     "Inclusion",
     "Eastern Cooperative Oncology Group"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-07-21",
+   "type": "ACTUAL"
+  }
  },
  "NCT06784193": {
   "date": "2026-11-20",
@@ -1496,7 +1681,8 @@
    "detail": "The treatment group determines whether people receive OP-3136 alone or alongside other medicines.",
    "ask": "Which part of the study matches my earlier hormone treatment?",
    "participation": "Depending on the study part, you may receive OP-3136 on its own or with hormone treatment. The combinations include fulvestrant or palazestrant.",
-   "random": true
+   "random": true,
+   "what": "A trial testing the experimental medicine OP-3136 alone or with other medicines."
   },
   "checks": [
    [
@@ -1513,7 +1699,11 @@
     "Exclusion",
     "KAT6A/B"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-12-16",
+   "type": "ACTUAL"
+  }
  },
  "NCT07623369": {
   "date": "2026-08-21",
@@ -1527,7 +1717,8 @@
    "who": "Adults aged 18–75 with certain advanced solid tumours",
    "detail": "The team expects treatment and follow-up to each last about six to twelve months.",
    "ask": "Which other medicines would I take with HH160?",
-   "participation": "The first groups receive different doses of HH160. The next steps depend on which study part you join and whether other medicines are included."
+   "participation": "The first groups receive different doses of HH160. The next steps depend on which study part you join and whether other medicines are included.",
+   "what": "A trial testing the experimental medicine HH160 in people for the first time."
   },
   "checks": [
    [
@@ -1551,7 +1742,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-06-11",
+   "type": "ACTUAL"
+  }
  },
  "NCT07341737": {
   "date": "2026-09-15",
@@ -1565,7 +1760,8 @@
    "who": "Advanced cancers including breast cancer and melanoma",
    "detail": "Researchers use cells from a donor and need to be able to assess changes in the cancer.",
    "ask": "What preparation would I need before receiving donor cells?",
-   "participation": "Early groups receive different doses of donor cells as the only study treatment. Later groups receive doses selected from those early results."
+   "participation": "Early groups receive different doses of donor cells as the only study treatment. Later groups receive doses selected from those early results.",
+   "what": "A trial of an experimental treatment called SL-28, made from donor cells."
   },
   "checks": [
    [
@@ -1589,7 +1785,11 @@
     "Exclusion",
     "pregnan"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-08-14",
+   "type": "ACTUAL"
+  }
  },
  "NCT06757634": {
   "date": "2026-10-09",
@@ -1604,7 +1804,8 @@
    "detail": "The three-drug group receives gedatolisib, palbociclib and hormone therapy. Chance decides the group.",
    "ask": "What would I receive in the other group?",
    "participation": "Your previous response to hormone treatment helps determine which groups you can enter. You and the team would know which treatment you receive.",
-   "random": true
+   "random": true,
+   "what": "A trial testing a three-drug combination that includes gedatolisib as a first treatment."
   },
   "checks": [
    [
@@ -1628,7 +1829,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-07-24",
+   "type": "ACTUAL"
+  }
  },
  "NCT05696626": {
   "date": "2026-11-13",
@@ -1643,7 +1848,8 @@
    "detail": "Both groups take abemaciclib. One group receives fulvestrant injections and the other takes lasofoxifene.",
    "ask": "Do my previous medicines include the required combination?",
    "participation": "You would take abemaciclib with either lasofoxifene or fulvestrant. The team checks whether your cancer grew while taking an aromatase inhibitor with ribociclib or palbociclib.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing two hormone treatments, each taken with abemaciclib."
   },
   "checks": [
    [
@@ -1674,7 +1880,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-10-31",
+   "type": "ACTUAL"
+  }
  },
  "NCT06726148": {
   "date": "2026-12-21",
@@ -1688,7 +1898,8 @@
    "who": "Advanced hormone-sensitive, HER2-negative breast cancer",
    "detail": "One group requires the cancer to have grown during or after hormone therapy with a CDK4/6 inhibitor.",
    "ask": "Does the timing of my last treatment fit this group?",
-   "participation": "One part tests ECI830 on its own or with ribociclib and fulvestrant. Researchers use the results to decide which doses to study further."
+   "participation": "One part tests ECI830 on its own or with ribociclib and fulvestrant. Researchers use the results to decide which doses to study further.",
+   "what": "A trial testing the experimental medicine ECI830 alone or with other medicines."
   },
   "previousDate": "2026-08-27",
   "checks": [
@@ -1713,7 +1924,11 @@
     "Exclusion",
     "hormone replacement therapy"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-04-03",
+   "type": "ACTUAL"
+  }
  },
  "NCT07524855": {
   "date": "2026-12-18",
@@ -1727,7 +1942,8 @@
    "who": "Locally advanced breast cancer or breast cancer that has spread",
    "detail": "The study checks menopausal status. Some participants may need medicine to stop the ovaries producing hormones.",
    "ask": "Would I need treatment to suppress my ovaries?",
-   "participation": "Early groups receive JNJ-101684362 on its own to find a dose. Later groups receive the dose chosen from the first part."
+   "participation": "Early groups receive JNJ-101684362 on its own to find a dose. Later groups receive the dose chosen from the first part.",
+   "what": "A trial testing different doses of an experimental medicine called JNJ-101684362."
   },
   "checks": [
    [
@@ -1751,7 +1967,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-04-09",
+   "type": "ACTUAL"
+  }
  },
  "NCT07174336": {
   "date": "2026-12-04",
@@ -1766,7 +1986,8 @@
    "detail": "The study looks at first treatment for advanced disease. Earlier medicines may affect eligibility.",
    "ask": "Would my previous hormone treatment affect which group I can join?",
    "participation": "You would take tersolisib or a look-alike placebo by mouth alongside a growth-blocking medicine and hormone treatment. The hormone treatment could be a tablet or injection.",
-   "random": true
+   "random": true,
+   "what": "A trial testing the experimental medicine tersolisib alongside other breast cancer medicines."
   },
   "checks": [
    [
@@ -1790,7 +2011,11 @@
     "Exclusion",
     "History of leptomeningeal"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-12-22",
+   "type": "ACTUAL"
+  }
  },
  "NCT07115043": {
   "date": "2026-12-07",
@@ -1804,7 +2029,8 @@
    "who": "Several advanced cancers including triple-negative breast cancer after standard care",
    "detail": "The breast cancer group is part of an early safety study. Other parts have different entry requirements.",
    "ask": "Which previous medicines are required for the breast cancer group?",
-   "participation": "One part gives AZD6750 alone through a vein. Study groups have different requirements for cancer type and earlier treatment."
+   "participation": "One part gives AZD6750 alone through a vein. Study groups have different requirements for cancer type and earlier treatment.",
+   "what": "A safety study of the experimental medicine AZD6750."
   },
   "checks": [
    [
@@ -1842,7 +2068,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-07-29",
+   "type": "ACTUAL"
+  }
  },
  "NCT04895709": {
   "date": "2026-12-10",
@@ -1857,7 +2087,8 @@
    "detail": "Some groups receive BMS-986340 alone. Other groups add nivolumab, docetaxel or pumitamig.",
    "ask": "Is the breast cancer group testing the drug alone or with another medicine?",
    "participation": "Different groups receive different medicines. The team checks side effects to help decide which doses are suitable for more research.",
-   "random": true
+   "random": true,
+   "what": "A trial testing doses of the experimental medicine BMS-986340 alone or with other treatments."
   },
   "checks": [
    [
@@ -1888,7 +2119,11 @@
     "Inclusion",
     "Eastern Cooperative Oncology Group"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2021-05-27",
+   "type": "ACTUAL"
+  }
  },
  "NCT05072314": {
   "date": "2026-11-12",
@@ -1903,7 +2138,8 @@
    "detail": "The study tests lidocaine given through a vein during surgery and looks at pain that lasts afterwards.",
    "ask": "How will the team measure pain after I leave hospital?",
    "participation": "You would receive either lidocaine or salt water through a vein during and after surgery. The researchers then check for lasting pain.",
-   "random": true
+   "random": true,
+   "what": "A trial testing whether lidocaine given through a vein around the time of surgery reduces lasting pain."
   },
   "checks": [
    [
@@ -1927,7 +2163,11 @@
     "Exclusion",
     "pregnan"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2022-07-27",
+   "type": "ACTUAL"
+  }
  },
  "NCT06533332": {
   "date": "2026-05-29",
@@ -1941,7 +2181,8 @@
    "who": "Advanced cancers that cannot be removed or have spread after previous treatment",
    "detail": "The team looks at safety when earlier medicines have stopped working or did not help.",
    "ask": "Which earlier treatments would I need to have tried before ERX-315?",
-   "participation": "Before treatment, the team checks which medicines you have already tried. The main aim of this early study is to learn about side effects of ERX-315."
+   "participation": "Before treatment, the team checks which medicines you have already tried. The main aim of this early study is to learn about side effects of ERX-315.",
+   "what": "A safety trial of an experimental medicine called ERX-315."
   },
   "checks": [
    [
@@ -1972,7 +2213,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-10-14",
+   "type": "ACTUAL"
+  }
  },
  "NCT07368998": {
   "date": "2026-12-02",
@@ -1987,7 +2232,8 @@
    "detail": "The cancer must have grown during or after hormone therapy combined with a CDK4/6 inhibitor.",
    "ask": "Do my scans show the change needed to enter this study?",
    "participation": "Both groups take inavolisib tablets and receive fulvestrant injections into a muscle. Your team would review your previous treatment and tumour test results.",
-   "random": true
+   "random": true,
+   "what": "A trial studying inavolisib tablets with fulvestrant injections."
   },
   "checks": [
    [
@@ -2025,7 +2271,11 @@
     "Exclusion",
     "Type 1 diabetes"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-02-18",
+   "type": "ACTUAL"
+  }
  },
  "NCT06380751": {
   "date": "2026-12-21",
@@ -2039,7 +2289,8 @@
    "who": "Advanced hormone-sensitive, HER2-negative cancer with a BRCA1, BRCA2 or PALB2 change",
    "detail": "The study compares combinations involving saruparib or an established growth-blocking drug with hormone therapy.",
    "ask": "Can the team use my existing genetic test report?",
-   "participation": "The team checks your gene report before comparing combinations that include saruparib or a CDK4/6 inhibitor. The hormone medicine depends on your group."
+   "participation": "The team checks your gene report before comparing combinations that include saruparib or a CDK4/6 inhibitor. The hormone medicine depends on your group.",
+   "what": "A trial comparing combinations of saruparib and hormone treatment with other drug combinations."
   },
   "previousDate": "2026-11-30",
   "checks": [
@@ -2064,7 +2315,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-08-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT07671092": {
   "date": "2026-10-13",
@@ -2078,7 +2333,8 @@
    "who": "People with cancer that has spread, including hormone-sensitive HER2-negative or triple-negative breast cancer",
    "detail": "The team measures where the substance travels and how much radiation the body receives during imaging.",
    "ask": "Would these scans be additional to my usual scans?",
-   "participation": "You would have imaging with a substance called RYZ211/212. Researchers follow where it goes and measure radiation exposure."
+   "participation": "You would have imaging with a substance called RYZ211/212. Researchers follow where it goes and measure radiation exposure.",
+   "what": "An imaging study tracking a scanning substance and measuring radiation exposure."
   },
   "checks": [
    [
@@ -2095,7 +2351,11 @@
     "Exclusion",
     "pregnan"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-06-15",
+   "type": "ACTUAL"
+  }
  },
  "NCT05592938": {
   "date": "2026-07-17",
@@ -2109,7 +2369,8 @@
    "who": "A new or returning cancer in a breast that already received radiation",
    "detail": "The study targets a small area after breast-conserving surgery. The tumour must be smaller than 3 cm.",
    "ask": "Can the team review my previous radiation plan before deciding?",
-   "participation": "After surgery to remove the new or returning cancer, you would have five daily radiation treatments over one week to part of the breast."
+   "participation": "After surgery to remove the new or returning cancer, you would have five daily radiation treatments over one week to part of the breast.",
+   "what": "A radiation trial testing a second course of treatment to a small area of the breast."
   },
   "checks": [
    [
@@ -2133,7 +2394,11 @@
     "Exclusion",
     "Multicentric disease"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-06-27",
+   "type": "ACTUAL"
+  }
  },
  "NCT07660055": {
   "date": "2026-12-21",
@@ -2147,7 +2412,8 @@
    "who": "Advanced cancers including a group for HER2-positive breast cancer",
    "detail": "One group requires at least two earlier courses of drug treatment for advanced breast cancer.",
    "ask": "Does my treatment history meet the requirement for the dose-testing group?",
-   "participation": "The team uses one form of DWJ155 for imaging. A second form is being studied as a treatment. Researchers measure radiation exposure and check for side effects."
+   "participation": "The team uses one form of DWJ155 for imaging. A second form is being studied as a treatment. Researchers measure radiation exposure and check for side effects.",
+   "what": "A study testing two forms of DWJ155, one for scans and one to deliver radiation to tumours."
   },
   "previousDate": "2026-11-03",
   "checks": [
@@ -2165,7 +2431,11 @@
     "Exclusion",
     "therapeutic radiopharmaceutical"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-06-16",
+   "type": "ACTUAL"
+  }
  },
  "NCT03424005": {
   "date": "2026-12-07",
@@ -2180,7 +2450,8 @@
    "detail": "The team needs to be able to measure at least one area of cancer on a scan.",
    "ask": "Which of my tumours can the team measure to track a response?",
    "participation": "The study has several treatment groups. Your cancer subtype and previous treatment help determine which medicines the team can offer.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing several drug combinations to see how they affect tumour growth and side effects."
   },
   "checks": [
    [
@@ -2204,7 +2475,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2018-03-30",
+   "type": "ACTUAL"
+  }
  },
  "NCT07608848": {
   "date": "2026-06-10",
@@ -2218,7 +2493,8 @@
    "who": "People with advanced breast or prostate cancer",
    "detail": "The study looks at how clearly two radioactive substances show tumours and what side effects they cause.",
    "ask": "Would I receive both scanning substances on the same day?",
-   "participation": "The study includes PET imaging and another scan called SPECT/CT. These show where the substances travel and help estimate radiation exposure."
+   "participation": "The study includes PET imaging and another scan called SPECT/CT. These show where the substances travel and help estimate radiation exposure.",
+   "what": "An imaging study testing two radioactive substances to see how clearly they show tumours."
   },
   "checks": [
    [
@@ -2242,7 +2518,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-05-28",
+   "type": "ACTUAL"
+  }
  },
  "NCT06120283": {
   "date": "2026-12-02",
@@ -2256,7 +2536,8 @@
    "who": "Several cancers, including hormone-sensitive breast cancer",
    "detail": "Some groups take BGB-43395 alone. Others add hormone therapy to test how well people tolerate the combination.",
    "ask": "Does my hormone receptor report fit the combination group?",
-   "participation": "Early groups take BGB-43395 alone or with hormone treatment. Researchers adjust the dose between groups based on the side effects they see."
+   "participation": "Early groups take BGB-43395 alone or with hormone treatment. Researchers adjust the dose between groups based on the side effects they see.",
+   "what": "A trial testing the experimental medicine BGB-43395 alone or with hormone therapy."
   },
   "checks": [
    [
@@ -2280,7 +2561,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-12-01",
+   "type": "ACTUAL"
+  }
  },
  "NCT06982521": {
   "date": "2026-11-05",
@@ -2295,7 +2580,8 @@
    "detail": "Both groups receive fulvestrant. The second drug is either zovegalisib or capivasertib.",
    "ask": "Which PIK3CA changes qualify, and can I use my existing test result?",
    "participation": "You would receive fulvestrant with one of two targeted drugs. You and your doctor would know which drug you receive.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing two targeted medicines, each given with fulvestrant."
   },
   "checks": [
    [
@@ -2326,7 +2612,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-08-26",
+   "type": "ACTUAL"
+  }
  },
  "NCT05563220": {
   "date": "2026-12-11",
@@ -2340,7 +2630,8 @@
    "who": "ER-positive, HER2-negative breast cancer that has spread",
    "detail": "The combinations share one hormone medicine, elacestrant. The second drug varies by study group.",
    "ask": "Which medicine would I take with elacestrant?",
-   "participation": "You would take elacestrant with another cancer medicine. One combination includes alpelisib. The team checks which combination fits your test results."
+   "participation": "You would take elacestrant with another cancer medicine. One combination includes alpelisib. The team checks which combination fits your test results.",
+   "what": "A trial testing several medicines in combination with the hormone treatment elacestrant."
   },
   "checks": [
    [
@@ -2371,7 +2662,11 @@
     "Inclusion",
     "Eastern Cooperative Oncology Group"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-01-24",
+   "type": "ACTUAL"
+  }
  },
  "NCT07100106": {
   "date": "2026-12-17",
@@ -2386,7 +2681,8 @@
    "detail": "Some groups receive GDC-4198 alone. Others test a combination with the hormone treatment giredestrant.",
    "ask": "Which combination is being offered at my site?",
    "participation": "Some groups take oral medicines daily. One part compares GDC-4198 with abemaciclib, both alongside giredestrant.",
-   "random": true
+   "random": true,
+   "what": "A trial testing the experimental medicine GDC-4198 alone or with hormone therapy."
   },
   "checks": [
    [
@@ -2417,7 +2713,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-10-07",
+   "type": "ACTUAL"
+  }
  },
  "NCT07801508": {
   "date": "2026-10-13",
@@ -2431,7 +2731,8 @@
    "who": "People with advanced cancer, including hormone-sensitive, HER2-negative and triple-negative breast cancer",
    "detail": "Researchers follow DWJ155 through the body to see how clearly it shows tumours on scans.",
    "ask": "Will the scan affect the timing of my regular treatment?",
-   "participation": "You would receive the scanning substance once. The team uses imaging to see where it travels and checks for side effects."
+   "participation": "You would receive the scanning substance once. The team uses imaging to see where it travels and checks for side effects.",
+   "what": "An imaging study tracking where the scanning substance DWJ155 travels in the body."
   },
   "checks": [
    [
@@ -2455,7 +2756,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-09-08",
+   "type": "ACTUAL"
+  }
  },
  "NCT06305962": {
   "date": "2026-11-02",
@@ -2469,7 +2774,8 @@
    "who": "Several advanced cancers, including triple-negative breast cancer",
    "detail": "The drug carries radiation to cells with a target called PD-L1. Researchers test different doses.",
    "ask": "What radiation precautions would I need at home?",
-   "participation": "Study groups receive different amounts of a radioactive drug called lutetium-177 RAD204 every six weeks."
+   "participation": "Study groups receive different amounts of a radioactive drug called lutetium-177 RAD204 every six weeks.",
+   "what": "A trial testing a radioactive medicine that targets a protein called PD-L1."
   },
   "checks": [
    [
@@ -2500,7 +2806,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-06-03",
+   "type": "ACTUAL"
+  }
  },
  "NCT05866458": {
   "date": "2026-11-25",
@@ -2514,7 +2824,8 @@
    "who": "Women having a lump removed with no signs of cancer in nearby lymph nodes",
    "detail": "After chemotherapy and surgery, tests must show no invasive cancer left in the breast or nearby lymph nodes.",
    "ask": "What happens if surgery finds cancer in a lymph node?",
-   "participation": "The team checks your response to chemotherapy and the results of surgery. If you meet the criteria, they follow you after surgery without radiation."
+   "participation": "The team checks your response to chemotherapy and the results of surgery. If you meet the criteria, they follow you after surgery without radiation.",
+   "what": "A study looking at whether some women can safely skip radiation after a lumpectomy."
   },
   "checks": [
    [
@@ -2545,7 +2856,11 @@
     "Exclusion",
     "Multicentric disease"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-03-12",
+   "type": "ACTUAL"
+  }
  },
  "NCT04802759": {
   "date": "2026-12-01",
@@ -2560,7 +2875,8 @@
    "detail": "Requirements vary by group. One includes ER-positive, HER2-negative cancer for which hormone therapy is recommended.",
    "ask": "Which groups are open for my breast cancer subtype?",
    "participation": "Your tumour markers and previous medicines help determine which group you could enter. Some groups have already closed.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing several combinations of breast cancer medicines."
   },
   "checks": [
    [
@@ -2577,7 +2893,11 @@
     "Exclusion",
     "History of leptomeningeal"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2021-06-22",
+   "type": "ACTUAL"
+  }
  },
  "NCT06084481": {
   "date": "2026-10-14",
@@ -2591,7 +2911,8 @@
    "who": "Advanced cancers including triple-negative and hormone-sensitive, HER2-negative breast cancer",
    "detail": "Some groups receive ABBV-400 alone and others receive a combination. Researchers track changes in tumours.",
    "ask": "Which treatment group is available for my receptor results?",
-   "participation": "You would receive ABBV-400 through a vein. Regular hospital or clinic visits include blood tests, questionnaires and checks for side effects."
+   "participation": "You would receive ABBV-400 through a vein. Regular hospital or clinic visits include blood tests, questionnaires and checks for side effects.",
+   "what": "A trial testing the experimental medicine ABBV-400 alone or with other drugs."
   },
   "checks": [
    [
@@ -2608,7 +2929,11 @@
     "Exclusion",
     "pneumonitis that required"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-11-09",
+   "type": "ACTUAL"
+  }
  },
  "NCT06618287": {
   "date": "2026-12-17",
@@ -2623,7 +2948,8 @@
    "detail": "The team checks the latest tumour sample for the triple-negative group and measures drug levels during treatment.",
    "ask": "Can I use the results from my most recent biopsy?",
    "participation": "The team reviews a recent tumour sample to identify the appropriate group. The medicines given with BMS-986507 depend on the part of the study.",
-   "random": true
+   "random": true,
+   "what": "A trial testing the experimental medicine BMS-986507 in different treatment groups."
   },
   "checks": [
    [
@@ -2647,7 +2973,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-02-04",
+   "type": "ACTUAL"
+  }
  },
  "NCT06242470": {
   "date": "2026-10-28",
@@ -2661,7 +2991,8 @@
    "who": "Several cancers including breast cancer that has come back",
    "detail": "Some groups also receive pembrolizumab every three weeks. The treatment depends on the study group.",
    "ask": "Is my site offering MGC026 alone or with pembrolizumab?",
-   "participation": "One group receives MGC026 through a vein every three weeks. Other groups test combinations, so your schedule depends on the group."
+   "participation": "One group receives MGC026 through a vein every three weeks. Other groups test combinations, so your schedule depends on the group.",
+   "what": "A trial testing an experimental medicine called MGC026 alone or with other medicines."
   },
   "checks": [
    [
@@ -2678,7 +3009,11 @@
     "Exclusion",
     "B7-H3 targeted"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-03-06",
+   "type": "ACTUAL"
+  }
  },
  "NCT06400472": {
   "date": "2026-11-04",
@@ -2693,7 +3028,8 @@
    "detail": "The team checks which doses of Sofe-M people can tolerate and looks for signs of cancer control.",
    "ask": "Is the current dose group accepting people with my breast cancer subtype?",
    "participation": "In the first part, groups receive different doses of Sofe-M through a vein. The team reviews which doses people can tolerate.",
-   "random": true
+   "random": true,
+   "what": "A trial testing whether people can tolerate the experimental medicine Sofe-M and how tumours respond."
   },
   "checks": [
    [
@@ -2710,7 +3046,11 @@
     "Exclusion",
     "pregnan"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2024-05-20",
+   "type": "ACTUAL"
+  }
  },
  "NCT05633654": {
   "date": "2026-12-15",
@@ -2725,7 +3065,8 @@
    "detail": "The study tests sacituzumab govitecan plus pembrolizumab against treatment chosen by the doctor.",
    "ask": "Does my pathology report show enough remaining invasive cancer for this study?",
    "participation": "In the combination group, you would have medicines through a vein on days 1 and 8 of each three-week cycle. The study plans eight cycles. The comparison group receives treatment chosen by the doctor.",
-   "random": true
+   "random": true,
+   "what": "A trial testing sacituzumab govitecan with immunotherapy after surgery."
   },
   "checks": [
    [
@@ -2742,7 +3083,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2022-12-12",
+   "type": "ACTUAL"
+  }
  },
  "NCT05216432": {
   "date": "2025-09-22",
@@ -2756,7 +3101,8 @@
    "who": "Advanced cancers with a PIK3CA change, including a hormone-sensitive, HER2-negative breast cancer group",
    "detail": "Some people take RLY-2608 alone and others take a combination. The study part determines the treatment.",
    "ask": "Which combination is being tested for my gene change?",
-   "participation": "One group takes RLY-2608 by mouth on its own. Other groups combine it with additional medicines, depending on the cancer type and previous treatment."
+   "participation": "One group takes RLY-2608 by mouth on its own. Other groups combine it with additional medicines, depending on the cancer type and previous treatment.",
+   "what": "A trial testing the experimental medicine RLY-2608 alone or with other medicines."
   },
   "checks": [
    [
@@ -2780,7 +3126,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2021-12-08",
+   "type": "ACTUAL"
+  }
  },
  "NCT06103864": {
   "date": "2026-11-20",
@@ -2795,7 +3145,8 @@
    "detail": "One option includes chemotherapy and pembrolizumab. Other groups receive Dato-DXd with or without durvalumab.",
    "ask": "Which PD-L1 test and score does the study require?",
    "participation": "One group receives Dato-DXd alone, another receives it with durvalumab, and the third receives chemotherapy with pembrolizumab.",
-   "random": true
+   "random": true,
+   "what": "A trial comparing a targeted medicine, with or without immunotherapy, against chemotherapy plus immunotherapy."
   },
   "checks": [
    [
@@ -2826,7 +3177,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2023-11-23",
+   "type": "ACTUAL"
+  }
  },
  "NCT07062965": {
   "date": "2026-11-20",
@@ -2841,7 +3196,8 @@
    "detail": "The study medicine is a daily tablet taken at home in 28-day cycles. Fulvestrant is an injection.",
    "ask": "Would I need to change my current hormone treatment?",
    "participation": "One group takes PF-07248144 with fulvestrant injections. The other takes everolimus with either exemestane tablets or fulvestrant injections.",
-   "random": true
+   "random": true,
+   "what": "A trial testing an experimental tablet called PF-07248144 with hormone treatment."
   },
   "checks": [
    [
@@ -2865,7 +3221,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-08-05",
+   "type": "ACTUAL"
+  }
  },
  "NCT06756932": {
   "date": "2026-09-14",
@@ -2879,7 +3239,8 @@
    "who": "Hormone-sensitive, HER2-negative breast cancer that has spread",
    "detail": "Some groups require earlier hormone therapy and a CDK4/6 inhibitor, a medicine that slows cell growth.",
    "ask": "Which group fits my previous treatments?",
-   "participation": "Groups receive different doses of BGB-21447. One combination includes the hormone treatment fulvestrant. Your earlier medicines affect which part you can enter."
+   "participation": "Groups receive different doses of BGB-21447. One combination includes the hormone treatment fulvestrant. Your earlier medicines affect which part you can enter.",
+   "what": "A trial testing different doses of the experimental medicine BGB-21447 alongside hormone therapy."
   },
   "checks": [
    [
@@ -2903,7 +3264,11 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2025-02-04",
+   "type": "ACTUAL"
+  }
  },
  "NCT07861932": {
   "date": "2026-11-17",
@@ -2917,7 +3282,8 @@
    "who": "People with advanced or metastatic solid tumours",
    "detail": "This first study in people tests K-1728 alone and in combination. The team measures how the body processes it.",
    "ask": "Is my hospital testing K-1728 alone or in combination?",
-   "participation": "One group takes K-1728 by mouth on its own. Other groups test combinations with additional medicines."
+   "participation": "One group takes K-1728 by mouth on its own. Other groups test combinations with additional medicines.",
+   "what": "A trial testing the experimental medicine K-1728 in people for the first time."
   },
   "checks": [
    [
@@ -2941,6 +3307,10 @@
     "Inclusion",
     "ECOG"
    ]
-  ]
+  ],
+  "start": {
+   "date": "2026-10-14",
+   "type": "ACTUAL"
+  }
  }
 }
