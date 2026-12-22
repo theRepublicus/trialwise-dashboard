@@ -319,7 +319,7 @@ setInterval(()=>{
 },5500)
 function card(s){
  return `<article class="trial"><div class="copy">
- ${studyHeading(s,`<h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>`)}
+ ${studyHeading(s,`<h3 class="trialTitle"><button class="openTitle" aria-label="View study · ${esc(s.name)}" onclick="openTrial('${s.id}')"></button>${medicalText(s.name)}</h3>`)}
  ${locationStrip(s)}
  ${book&&section==='saved'?savedTracker(s):''}
  ${cardBrief(s)}
@@ -343,11 +343,10 @@ function enquiry(id){
  const site=selected(s)
  const place=unnamedSite(site)?siteLabel(site):[siteLabel(site),siteLabel(site).includes(site.city)?'':site.city,site.state].filter(Boolean).join(', ')
  const message=`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? ${s.takeaways?.ask||'Could you tell me how often I would need to visit?'} How can I apply and do I need a referral?`
- popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
+ popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>Contact the study team</h2>
  <strong>${esc(place)}</strong>
- <p>Call or email the study team and quote <b>${id}</b>. They’ll confirm whether places are available and discuss the next steps. Eva hasn’t sent any details.</p>
- <div id="interestAction">${interestButton(s)}</div>
- <h3>Contact the study team</h3><div id="info" role="status"></div>
+ <p>Call or email and quote <b>${id}</b>. Ask if this site is accepting patients.</p>
+ <div id="info" role="status"></div>
  <a class="official" href="${url(id)}#contacts-and-locations" target="_blank" rel="noopener noreferrer">View official contacts →</a>
  <details><summary>What can I say?</summary><p>${esc(message)}</p><button class="pill" id="copyMessage">Copy enquiry</button></details></div>`)
  $('#copyMessage').onclick=async e=>{
@@ -375,8 +374,8 @@ const briefTitle='Eva Summary'
 function cardBrief(s){
  return `<div class="cardBrief">
  <div class="briefHeading">${briefIcon}${briefTitle}</div>
- <div><b>What it is</b> · ${esc(s.takeaways?.what||s.shortPlan)}</div>
- <div><b>Who it’s for</b> · ${esc(audience(s))}</div>
+ <div><b>What it is</b> · ${medicalText(s.takeaways?.what||s.shortPlan)}</div>
+ <div><b>Who it’s for</b> · ${medicalText(audience(s))}</div>
  <div>${esc(recruitmentTiming(s,true))}</div>
  </div>`
 }
@@ -386,32 +385,119 @@ function takeaways(s){
  return `<details class="evaBrief" open>
  <summary>${briefIcon}
  <span><b>${briefTitle}</b></span><span class="fold"></span></summary>
- <ul><li><b>What it is</b> · ${esc(t.what)}</li>
- <li><b>Who it’s for</b> · ${esc(t.who)}.</li>
+ <ul><li><b>What it is</b> · ${medicalText(t.what)}</li>
+ <li><b>Who it’s for</b> · ${medicalText(t.who)}.</li>
  <li><b>Recruitment</b> · ${esc(recruitmentTiming(s))}</li></ul>
  <div class="briefSource">Based on the ${official(s.id,'registry record')} · Check details with the team.</div></details>`
 }
 const patientTerms=[
  [/PD-L1/i,'PD-L1','A protein that can help cancer cells avoid the immune system. The level on a tumour sample can affect which treatments a study offers.'],
- [/infusion/i,'Infusion','A medicine given slowly, often through a small tube in a vein.'],
- [/cycle/i,'Treatment cycle','A block of time in a treatment plan. It may include days on treatment and days off.'],
+ [/infusions?/i,'Infusion','A medicine given slowly, often through a small tube in a vein.'],
+ [/cycles?/i,'Treatment cycle','A block of time in a treatment plan. It may include days on treatment and days off.'],
  [/placebo/i,'Placebo','A look-alike treatment without the active study medicine. Other treatments may still be given.'],
+ [/HER2-positive/i,'HER2-positive','The cancer cells have high levels of HER2 protein or extra copies of the HER2 gene. Some medicines target HER2.'],
+ [/HER2-negative/i,'HER2-negative','The cancer does not meet the test criteria for HER2-positive disease. Your team can explain the exact score.'],
+ [/HER2-low/i,'HER2-low','A small amount of HER2 protein was found on the cancer cells. Your team can check whether your result fits the study.'],
  [/HER2/i,'HER2','A protein involved in cell growth. A lab test on the cancer helps determine which treatments may be suitable.'],
- [/ER-positive|hormone-sensitive|low-ER/i,'Hormone receptors','These proteins can let hormones help cancer cells grow. ER refers to oestrogen receptors and PR to progesterone receptors.'],
+ [/ER-positive|ER-negative|hormone-sensitive|low-ER|hormone receptors?|ER|PR/i,'Hormone receptors','These proteins can let hormones help cancer cells grow. ER refers to oestrogen receptors and PR to progesterone receptors.'],
  [/triple-negative/i,'Triple-negative','The cancer tests negative for oestrogen receptors, progesterone receptors and HER2.'],
  [/PIK3CA/i,'PIK3CA','A gene that helps control cell growth. A tumour or blood test may show a change that a study drug targets.'],
  [/DCIS/,'DCIS','Abnormal cells inside a milk duct that have not spread into surrounding breast tissue.'],
- [/metastatic|advanced|spread/i,'Advanced and metastatic','Locally advanced cancer has grown into nearby tissues or lymph nodes. Metastatic cancer has spread to distant parts of the body.'],
- [/lymph nodes/i,'Lymph nodes','Small parts of the immune system. Doctors often check nodes under the arm for breast cancer cells.'],
+ [/metastatic/i,'Metastatic','Cancer that has spread to distant parts of the body. This is also called stage 4.'],
+ [/locally advanced/i,'Locally advanced','Cancer that has grown into nearby tissues or lymph nodes without spreading to distant organs.'],
+ [/advanced/i,'Advanced cancer','This can mean cancer that has grown into nearby tissues or spread to distant parts of the body. Each study specifies which stages it includes.'],
+ [/lymph nodes?/i,'Lymph nodes','Small parts of the immune system. Doctors often check nodes under the arm for breast cancer cells.'],
  [/CDK4\/6/i,'CDK4/6 inhibitors','Medicines that block proteins cancer cells use to divide, such as ribociclib and palbociclib.'],
  [/immunotherapy/i,'Immunotherapy','Treatment that helps the immune system recognise or attack cancer cells.'],
- [/radiation/i,'Radiation therapy','Treatment using high-energy radiation to damage cancer cells. Imaging scans can also use radiation for a different purpose.']
+ [/radiation therapy|radiation|radiotherapy/i,'Radiation therapy','Treatment using high-energy radiation to damage cancer cells. Imaging scans can also use radiation for a different purpose.'],
+ [/chemotherapy|chemo/i,'Chemotherapy','Medicines that kill or slow the growth of fast-growing cells, including cancer cells.'],
+ [/docetaxel/i,'Docetaxel','A chemotherapy medicine usually given through a drip into a vein.'],
+ [/biops(?:y|ies)/i,'Biopsy','A procedure to take a small sample of tissue or cells for testing.'],
+ [/pathology report/i,'Pathology report','Lab results from tissue or cells removed during a biopsy or surgery. Your care team can give you a copy.'],
+ [/biomarkers?/i,'Biomarker','A feature of a tumour or your body that can help doctors choose tests or treatments.'],
+ [/mastectomy/i,'Mastectomy','Surgery to remove the breast.'],
+ [/lumpectomy|breast-conserving surgery/i,'Breast-conserving surgery','Surgery to remove the cancer and some surrounding tissue while keeping most of the breast.'],
+ [/hormone therapy|endocrine therapy/i,'Hormone therapy','Treatment that blocks hormones or lowers their levels to slow some breast cancers.'],
+ [/targeted therapy/i,'Targeted therapy','Treatment that targets specific features of cancer cells.'],
+ [/randomised|randomized/i,'Randomised','A computer assigns participants to study groups by chance.'],
+ [/recurrence/i,'Recurrence','Cancer that has come back after treatment.'],
+ [/BRCA1|BRCA2|BRCA/i,'BRCA genes','Genes that help repair DNA. Certain changes in these genes can affect cancer risk and treatment choices.'],
+ [/TP53/i,'TP53','A gene that helps stop damaged cells from growing. Some trials look for a particular change in this gene.'],
+ [/ECOG/i,'ECOG score','A rating of how easily you manage daily activities. Your care team can tell you your score.'],
+ [/RECIST/i,'RECIST','Rules doctors use to measure tumours on scans and track how they change.'],
+ [/androgen receptors?/i,'Androgen receptors','Proteins in cells that respond to hormones such as testosterone. A lab can test for them.'],
+ [/neoadjuvant/i,'Neoadjuvant','Treatment given before the main treatment, often before surgery.'],
+ [/adjuvant/i,'Adjuvant','Extra treatment after the main treatment to reduce the chance of cancer coming back.'],
+ [/oncologists?/i,'Oncologist','A doctor who specialises in treating cancer.'],
+ [/invasive/i,'Invasive','Cancer that has grown beyond the tissue where it started. This alone does not mean it has spread to distant organs.'],
+ [/PET scan/i,'PET scan','A scan that uses a small amount of a radioactive substance to show activity inside the body.'],
+ [/tumou?rs?/i,'Tumour','A growth of cells that can be cancerous or non-cancerous.']
 ]
-function explainTerms(s){
- const text=[s.name,s.blurb,...Object.values(s.takeaways||{})].join(' ')
- const terms=patientTerms.filter(([pattern])=>pattern.test(text))
- return terms.length?`<details class="terms"><summary>Medical terms explained</summary><dl>${terms.map(([,term,meaning])=>`<dt>${term}</dt><dd>${meaning}</dd>`).join('')}</dl></details>`:''
+const termPattern=new RegExp('\\b(?:'+patientTerms.map(([re])=>'('+re.source+')').join('|')+')\\b','gi')
+let definitionId=0
+function medicalText(value){
+ const text=String(value??'')
+ let result='',end=0
+ for(const match of text.matchAll(termPattern)){
+  const index=match.slice(1).findIndex(group=>group!==undefined)
+  const [,title,meaning]=patientTerms[index],id='definition-'+(++definitionId)
+  result+=esc(text.slice(end,match.index))+`<span class="wordPair"><button type="button" class="medicalWord" aria-describedby="${id}" aria-expanded="false">${esc(match[0])}</button><span role="tooltip" popover="manual" class="definition" id="${id}"><strong>${esc(title)}</strong>${esc(meaning)}</span></span>`
+  end=match.index+match[0].length
+ }
+ return result+esc(text.slice(end))
 }
+let activeWord=null,pinnedWord=null,wordTimer
+function hideWord(){
+ clearTimeout(wordTimer)
+ if(!activeWord)return
+ const tip=activeWord.nextElementSibling
+ tip.hidePopover?.()
+ tip.classList.remove('visible')
+ activeWord.setAttribute('aria-expanded','false')
+ activeWord=pinnedWord=null
+}
+function showWord(word){
+ if(activeWord===word)return
+ hideWord()
+ closeReports()
+ dismissTips()
+ activeWord=word
+ const tip=word.nextElementSibling
+ if(tip.showPopover)tip.showPopover()
+ else tip.classList.add('visible')
+ positionTip(tip)
+ word.setAttribute('aria-expanded','true')
+}
+document.addEventListener('pointerover',e=>{
+ if(e.target.closest('.wordPair')?.contains(activeWord))clearTimeout(wordTimer)
+ const word=e.target.closest('.medicalWord')
+ if(word&&e.pointerType==='mouse')showWord(word)
+})
+document.addEventListener('pointerout',e=>{
+ const pair=e.target.closest('.wordPair')
+ if(pair&&pair.contains(activeWord)&&!pair.contains(e.relatedTarget)&&!pinnedWord&&!activeWord.matches(':focus-visible'))wordTimer=setTimeout(hideWord,200)
+})
+document.addEventListener('focusin',e=>{
+ if(e.target.matches('.medicalWord'))showWord(e.target)
+ else hideWord()
+})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.wordPair'))hideWord()})
+document.addEventListener('click',e=>{
+ const word=e.target.closest('.medicalWord')
+ if(!word)return
+ if(pinnedWord===word)return hideWord()
+ showWord(word)
+ pinnedWord=word
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&activeWord){e.preventDefault();hideWord()}
+})
+for(const event of ['scroll','resize'])window.addEventListener(event,()=>{
+ if(!activeWord)return
+ const r=activeWord.getBoundingClientRect()
+ if(!activeWord.isConnected||r.bottom<=0||r.top>=innerHeight)hideWord()
+ else positionTip(activeWord.nextElementSibling)
+},{capture:true,passive:true})
 const progressKey='eva.trialSteps.1'
 let trialProgress={}
 function readProgress(){
@@ -440,15 +526,15 @@ function stepGraphic(id,compact=false){
  const flags=trialProgress[id]||0
  const done=[saved.has(id),!!(flags&1),!!(flags&2)]
  const count=done.filter(Boolean).length,current=done.indexOf(false)
- const titles=['Save this trial','Share with your medical oncologist','Ask for a referral']
- const complete=['Saved to My trials','Shared with your medical oncologist','Referral requested']
+ const titles=['Save this trial','Share with your oncologist','Ask if you need a referral']
+ const complete=['Saved to My trials','Shared with your medical oncologist','Referral discussed']
  const symbols=['M6 3h12v18l-6-4-6 4z','M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2','M8 4H5v17h14V4h-3M9 2h6v4H9zM12 10v7m-3.5-3.5h7']
- return `<div class="stepsHead">${compact?'<h4>Your progress</h4>':'<h2>Steps</h2>'}<span role="status">${count} of 3 complete</span></div>
+ return `<div class="stepsHead">${compact?'<h4>Your progress</h4>':'<h2>Optional checklist</h2>'}<span role="status">${count} of 3 complete</span></div>
  <div class="stepTrack" aria-hidden="true">${done.map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div>
  <ol role="list">${titles.map((title,i)=>`<li class="${done[i]?'isDone':current===i?'isNext':''}" ${current===i?'aria-current="step"':''}>
  <button class="stepControl" ${i===0?(compact?'disabled':'id="heart"'):''} aria-pressed="${done[i]}" onclick="markStep('${id}',${i})">
  <span class="stepSymbol" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[i]}"/></svg></span>
- <span><small>${done[i]?'Done':current===i?'Next step':'Step '+(i+1)}</small>${done[i]?complete[i]:title}</span>
+ <span><small>${done[i]?'Done':i===0?'Next step':'Mark when done'}</small>${done[i]?complete[i]:title}</span>
  <span class="stepCheck" aria-hidden="true">${done[i]?'✓':''}</span></button>
  ${i===1?`<div class="stepLinks"><button onclick="copyTrialLink('${id}')">Copy link</button><button onclick="brief(['${id}'])">Download PDF ↓</button></div>`:''}
  </li>`).join('')}</ol>`
@@ -481,23 +567,23 @@ function openTrial(id){
  main.innerHTML=`<section class="wide navigator">
  <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button></div>
  <div class="layout">
- <div class="intro">${studyHeading(s,`<h1>${esc(s.name)}</h1>`)}
+ <div class="intro">${studyHeading(s,`<h1>${medicalText(s.name)}</h1>`)}
  ${takeaways(s)}</div>
  <section class="sheet" id="check" aria-live="polite"></section>
  <aside class="station"><div class="sheet"><h2>Where can I take part?</h2>${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
+ <div id="interestAction"></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
  <small id="contactHint"></small></div></div>
  <section class="sheet trialSteps">${stepGraphic(id)}</section></aside>
  <section class="sheet registry"><h2>Study details</h2>
- ${explainTerms(s)}
  <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
- <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary??"Loading overview…")}</div></details>
- <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria??"Loading criteria…")}</div>${official(id)}</details></section>
+ <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${medicalText(s.summary??"Loading overview…")}</div></details>
+ <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${medicalText(s.criteria??"Loading criteria…")}</div>${official(id)}</details></section>
  </div></section>`
  if(s.criteria===undefined){
   const [overview,criteria]=main.querySelectorAll('.registry details .bodyCopy')
   fullRecord(s).then(()=>{
-   overview.textContent=s.summary;criteria.textContent=s.criteria
+   overview.innerHTML=medicalText(s.summary);criteria.innerHTML=medicalText(s.criteria)
   }).catch(()=>{overview.textContent=criteria.textContent='Open the registry record for the full text.'})
  }
  updateCheck(s);scrollTo(0,0)
@@ -513,13 +599,19 @@ function updateCheck(s){
  const colour=failed.length?'outside':clear?'fits':'pending'
  const summary=[...failed,...matches,...unsure].map(([i,,req,ok])=>{
  const known=answers[i]!==-1,good=known&&ok(answers[i])
- return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study requires · ${esc(req)}</small></div></li>`
+ return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study requires · ${medicalText(req)}</small></div></li>`
  }).join('')
- const registered=registrationFor(s.id)&&/Kinghorn/i.test(selected(s).name)
- $('#contact').textContent=registered?'View enquiry options →':failed.length?'Ask the study team →':'Register interest →'
- $('#contactHint').textContent=registered?'Your demo registration and real contacts':failed.length?'Check the criteria with the team':canRegister(s)?'Study contacts and demo registration':'Get the team’s contact details'
+ const registered=registrationFor(s.id)&&verifiedSite(s,selected(s))
+ const direct=registered||canRegister(s)
+ const verified=cardSites(s).find(site=>verifiedSite(s,site))
+ const contact=$('#contact')
+ contact.textContent=registered?'View demo registration →':direct?'Register interest · Demo →':'Contact study team →'
+ contact.onclick=()=>direct?openInterest(s.id):enquiry(s.id)
+ $('#contactHint').textContent=direct?'Saved in this browser only. Nothing goes to the hospital.':failed.length?'Ask the team about the requirement above.':'Get contact details for this site.'
+ $('#interestAction').innerHTML=direct?`<button class="help realContact" onclick="enquiry('${s.id}')">Contact the real study team →</button>`:
+ verified&&!failed.length?`<button class="help realContact" onclick="chooseSite('${s.id}',${s.sites.indexOf(verified)})">Switch to Kinghorn for demo registration →</button>`:''
  $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
- ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Check the study’s "+new Intl.ListFormat("en-AU").format(rows.slice(0,3).map(t=>readable(t[1])))+(rows.length>3?" and other requirements.":" requirements."):"Ask the team which requirements apply to you."}</p>`}
+ ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Answer a few questions to see which requirements you meet. Choose “I’m not sure” if you don’t know.":"Ask the team which requirements apply to you."}</p>`}
  ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">${scored.length||unsure.length?'Continue eligibility check':'Check eligibility'} <span>${missing.length} ${missing.length===1?'question':'questions'} →</span></button>`:''}
  <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}${!missing.length||failed.length?'Only the study team can confirm eligibility. ':''}${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
 }
@@ -536,7 +628,7 @@ function emptyState(){
 function expandSearch(){term=locationFilter='';limOnly=false;chosen.clear();if(originCode())answers[5]=4;persist();browse()}
 
 const accountKey='eva.trialAccount.v1'
-let account=null,invited=false
+let account=null
 function readAccount(){
  try{
  const a=JSON.parse(localStorage.getItem(accountKey))
@@ -554,16 +646,16 @@ function opportunities(){
 function accountBanner(){
  const total=opportunities().length
  return `<section class="accountHero"><div class="orbit" aria-hidden="true">${icon('heart',32,'#f685a7')}</div>
- <div class="eyebrow">${account?'My Eva · Demo account':'Free demo account'}</div>
- <h2>${account?'Welcome, '+esc(account.name):'Keep your search in one place'}</h2>
- <p>${account?`You’ve saved ${saved.size} ${saved.size===1?'study':'studies'}. Explore ${choices[account.type].toLowerCase()} based on your preferences.`:'Save studies, find opportunities based on your answers and take a shortlist to your oncologist.'}</p>
+ <div class="eyebrow">${account?'My Eva · Demo account':'Optional demo account'}</div>
+ <h2>${account?'Welcome, '+esc(account.name):'Remember your preferences'}</h2>
+ <p>${account?`You’ve saved ${saved.size} ${saved.size===1?'study':'studies'}. Explore ${choices[account.type].toLowerCase()} based on your preferences.`:'Your saved trials are already here. Add a profile for personalised suggestions.'}</p>
  <div class="accountActions"><button onclick="${account?"section='recommended';limit=9;draw()":'accountForm()'}">${account?'For you'+(ready?' ('+total+')':'')+' →':'Create demo account →'}</button>
  ${account?'<button class="settings" onclick="accountForm()">Account settings</button>':''}</div>
  <small>This browser only · Use fictional details</small></section>`
 }
-function accountForm(savedNow=false){
+function accountForm(){
  const updating=!!account
- popup(`<div class="accountForm"><div class="eyebrow">${savedNow?'✓ Study saved in this browser':'My Eva · Demo'}</div>
+ popup(`<div class="accountForm"><div class="eyebrow">My Eva · Demo</div>
  <h2>${updating?'Account settings':'Make your shortlist work for you'}</h2>
  ${updating?'':`<div class="benefits"><div><b>♡</b><span><strong>Keep your shortlist</strong>Revisit saved studies and download a PDF for your doctor.</span></div><div><b>✦</b><span><strong>Find targeted opportunities</strong>See other studies based on your interests, answers and travel range.</span></div></div>`}
  <form id="createAccount"><label>Demo nickname<input name="nickname" required maxlength="32" autocomplete="off" value="${esc(account?.name||'Alex')}"></label>
@@ -614,12 +706,13 @@ function dashboard(){
  const tabs=['Saved','Recommended','Enquiries','Messages']
  const isMessage=section==='messages'
  const unread=regs.filter(r=>r.patientUnread).length
- $('#hits').innerHTML=`${accountBanner()}<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t==='Recommended'?'For you':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
+ $('#hits').innerHTML=`<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t==='Recommended'?'For you':t==='Enquiries'?'Registrations':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
+ ${recommend||section==='saved'?accountBanner():''}
  ${recommend||section==='saved'?'<button class="help" onclick="review()">Review or clear answers</button>':''}
  ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range.':'Anyone using this browser can see your progress.'} ${live?'':' · '+esc(statusText)}</p>
  ${rows.length?`<div class="cards${recommend?'':' savedCards'}">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
- ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<section class="sheet pastTrial"><strong>${esc(reviews[id]?.title||id)}</strong><p>${official(id,id)} · Outside current results. Check availability with the team.</p><div class="stepTrack" aria-hidden="true">${[true,trialProgress[id]&1,trialProgress[id]&2].map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div><p>${['Saved',trialProgress[id]&1?'Shared':'Sharing not marked',trialProgress[id]&2?'Referral requested':'Referral not marked'].join(' · ')}</p><button class="help" onclick="toggle('${id}')">Remove</button></section>`).join('')}`:
- `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(EvaDemo.directory[r.nct].name)}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+section+' yet.'}`}`
+ ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<section class="sheet pastTrial"><strong>${esc(reviews[id]?.title||id)}</strong><p>${official(id,id)} · Outside current results. Check availability with the team.</p><div class="stepTrack" aria-hidden="true">${[true,trialProgress[id]&1,trialProgress[id]&2].map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div><p>${['Saved',trialProgress[id]&1?'Shared':'Sharing not marked',trialProgress[id]&2?'Referral discussed':'Referral not marked'].join(' · ')}</p><button class="help" onclick="toggle('${id}')">Remove</button></section>`).join('')}`:
+ `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(registrationTitle(r))}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+(isMessage?'messages':'registrations')+' yet.'}`}`
 }
 function brief(ids){
  const studies=ids.map(findStudy).filter(Boolean)

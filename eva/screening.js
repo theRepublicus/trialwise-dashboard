@@ -486,11 +486,11 @@ function answerSource(i){
 function studyGuide(i,item){
  const reason=quiz[i][3]==='docetaxel'?'This study uses docetaxel, a chemotherapy drug.':item[2]
  return `<ul class="studyGuide">
- <li><b>${quiz[i][3]==='docetaxel'?'Why we ask':'Study requirement'}</b> ${esc(reason)}</li>
+ <li><b>${quiz[i][3]==='docetaxel'?'Why we ask':'Study requirement'}</b> ${medicalText(reason)}</li>
  <li class="${i===2?'reportArea':''}"><b>Where to check</b> ${esc(answerSource(i))}${i===2?her2Example():''}</li>
  </ul>`
 }
-function questionGuide(i,reason=esc(quiz[i][2])){
+function questionGuide(i,reason=medicalText(quiz[i][2])){
  return `<div class="questionGuide"><div><b>Why we ask</b> ${reason}</div>
  <div class="${i===2?'reportArea':''}"><b>Where can I find this?</b> ${esc(answerSource(i))}${i===2?her2Example():''}</div></div>`
 }

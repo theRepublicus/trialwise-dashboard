@@ -49,10 +49,13 @@ function listingBadge(id,onCard=false){
 }
 function positionTip(tip){
  const rect=tip.previousElementSibling.getBoundingClientRect()
+ const heading=tip.classList.contains('definition')&&tip.closest('h1,h2,h3')
+ const top=heading&&heading.getBoundingClientRect().top>=tip.offsetHeight+10?heading.getBoundingClientRect().top:rect.top
  const roomBelow=innerHeight-rect.bottom
- const roomAbove=rect.top
+ const roomAbove=top
+ const preferAbove=tip.classList.contains('definition')&&roomAbove>=tip.offsetHeight+10
  tip.style.left=Math.max(12,Math.min(rect.left,innerWidth-tip.offsetWidth-12))+'px'
- tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,roomBelow<tip.offsetHeight+10&&roomAbove>roomBelow?rect.top-tip.offsetHeight:rect.bottom))+'px'
+ tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,preferAbove||roomBelow<tip.offsetHeight+10&&roomAbove>roomBelow?top-tip.offsetHeight:rect.bottom))+'px'
 }
 function revealTip(b){
  const tip=b.nextElementSibling
@@ -111,7 +114,6 @@ function refreshOptions(){
  const zip=$('#postcode')
  if(zip){
   const total=matching(Infinity).length
-  $('#postcodeCount').textContent=trialTotal(total)
   $('#skipPostCount').textContent=trialTotal(total)
   const code=zip.value
   $('#zipPreview').textContent=ready&&/^\d{4}$/.test(code)&&postalPoints[code]?
@@ -211,22 +213,22 @@ function updateDistances(){
 }
 function travelPrompt(continueQuiz=false){
  if(!originCode())return locationPrompt(!continueQuiz)
- popup(`<div class="kicker">${continueQuiz?choices[category]+' · 2 of 6':'Travel distance'}</div>
- <h2>${quiz[5][0]}</h2>${questionGuide(5)}
+ popup(`<div class="kicker">${continueQuiz?'Find nearby trials · 2 of 2':'Travel distance'}</div>
+ <h2>How far can you travel?</h2>
  <p class="introNote">From <b>${originCode()}</b> · <button class="help" id="changeOrigin">Change postcode</button></p>
  <div id="rangeList">
  ${quiz[5][1].map((label,i)=>`<button class="option rangeChoice" aria-pressed="${answers[5]===i}" data-range="${i}"><span class="rangeName">${label}</span><span class="gain"></span><span class="total"></span>${icon(answers[5]===i?'check':'next',17)}<span class="meter" aria-hidden="true"></span></button>`).join('')}
  </div>
  <p id="rangeNote" class="subtle" role="status"></p>
- <p class="subtle distanceNote">Straight-line estimates. Travel may be longer. Distance limits hide sites with unknown locations.</p>
- <button class="help short" id="skipRange">I’m not sure · All distances <span id="allDistances" class="answerTotal"></span></button>`)
+ <p class="subtle distanceNote">Road travel may be longer. A distance limit hides sites we can’t measure.</p>
+ <button class="help short" id="skipRange">I’m not sure · Keep all trials <span id="allDistances" class="answerTotal"></span></button>`)
  refreshOptions()
  updateDistances()
  $('#changeOrigin').onclick=()=>locationPrompt(!continueQuiz)
  function choose(i){
   chosen.clear();answers[5]=i;persist();limit=9;draw()
-  if(continueQuiz&&(!ready||filtered().some(s=>tests(s).some(([k])=>!(k in answers)))))popup(`<div class="kicker">Closest sites first</div><h2>${countText()}</h2><p>Start browsing or answer optional health questions to narrow your results.</p><button class="primary" onclick="modal.close()">Show my studies</button> <button class="help short" onclick="refine()">Refine with health questions →</button>${memoryBox()}`)
-  else modal.close()
+  modal.close()
+  $('#resultTotal')?.scrollIntoView({block:'nearest'})
  }
  modal.querySelectorAll('.rangeChoice').forEach(b=>b.onclick=()=>choose(Number(b.dataset.range)))
  $('#skipRange').onclick=()=>choose(-1)
@@ -237,29 +239,28 @@ function cardSites(s,maxKm=radius(),code=originCode()){
  return code?sites.sort((a,b)=>siteKm(a,code)-siteKm(b,code)):sites
 }
 function locationPrompt(standalone=false){
- popup(`<div class="kicker">${standalone?'Search by location':choices[category]+' · 1 of 6'}</div>
- <h2>Where are you based?</h2>${questionGuide(4)}
- <form id="postcodeForm"><label for="postcode">Postcode</label>
+ popup(`<div class="kicker">${standalone?'Search by location':'Find nearby trials · 1 of 2'}</div>
+ <h2>What’s your postcode?</h2><p>We’ll show nearby trial sites first. You can also browse without a postcode.</p>
+ <form id="postcodeForm"><label for="postcode">Australian postcode</label>
  <input type="text" id="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" placeholder="e.g. 2000" required value="${originCode()}">
  <div id="zipPreview" role="status"></div><div id="postalError" class="no" role="alert"></div>
- <button class="primary">Choose travel distance <span id="postcodeCount" class="answerTotal"></span> ${icon('arrow')}</button>
+ <button class="primary">Choose travel distance ${icon('arrow')}</button>
  </form>
- <button class="help short" id="skipPost">${standalone?'Clear postcode':'Skip this question'} <span class="answerTotal" id="skipPostCount"></span></button>
- ${standalone?'':'<button class="help short" style="float:right" onclick="modal.close()">Skip to trials</button>'}
+ <button class="help short" id="skipPost">${standalone&&originCode()?'Clear postcode':'Skip to trials'} <span class="answerTotal" id="skipPostCount"></span></button>
  <details class="short"><summary>How distances work</summary><p>We estimate straight-line distances between postcode areas or suburbs. Hospital names can help resolve ambiguous registry addresses. Travel distances can be longer, especially in rural areas. Your postcode never excludes a trial.</p></details>`)
  $('#postcode').oninput=()=>{$('#postalError').textContent='';refreshOptions()}
  refreshOptions()
- const finish=(v,more)=>{
+ const finish=v=>{
   chosen.clear();answers[4]=v;delete answers[5];persist();limit=9;draw()
 
-  if(originCode())travelPrompt(!standalone);else if(more)refine();else modal.close()
+  if(originCode())travelPrompt(!standalone);else modal.close()
  }
- $('#skipPost').onclick=()=>finish(-1,!standalone)
+ $('#skipPost').onclick=()=>finish(-1)
  $('#postcodeForm').onsubmit=e=>{
   e.preventDefault()
   const code=$('#postcode').value
   if(!postalPoints[code]){$('#postalError').textContent='We couldn’t locate that postcode. Try a nearby suburb’s postcode or skip this step.';return}
-  finish(code,e.submitter?.value==='continue')
+  finish(code)
  }
 }
 
@@ -273,7 +274,7 @@ function filtered(){
 function switchCat(i){editingAnswer=null;category=i;limit=9;draw()}
 function clearAll(){lastInline=null;chosen.clear();limOnly=false;term='';locationFilter='';answers={};persist();limit=9;browse()}
 function browse(){history.replaceState(null,'',location.pathname);book=false;showList()}
-function shortlist(){section='saved';limit=9;history.replaceState(null,'','#saved');book=true;showList()}
+function shortlist(tab='saved'){section=tab;limit=9;history.replaceState(null,'','#saved');book=true;showList()}
 function filterPanel(){
  if(editingAnswer!==null){editingAnswer=null;draw()}
  const rows=filtered(),count=matching(radius(),answers,originCode(),true).length
@@ -357,8 +358,8 @@ function nextFilter(rows){
  <input name="entry" value="${esc(inputValue)}" inputmode="numeric" required ${postcode?'aria-label="Postcode" autocomplete="postal-code" pattern="[0-9]{4}" maxlength="4" placeholder="Postcode"':'aria-label="Age in years" type="number" min="0" max="120" step="1" placeholder="Age in years"'} oninput="numberPreview(this,${next})">
  <button class="inlineChoice">Apply ${postcode?'postcode':'age'} <small aria-live="polite" ${inputValue===''?'hidden':''}>${trialTotal(rows.length)}</small></button></form>`:''
  return `<section class="filterNext" aria-labelledby="inlineQuestion">
- <div class="filterLabel"><span>${editing?(next in answers?'Change your answer':'Filter by location'):'Narrow your results'}</span>${editing?`<button class="undoFilter" onclick="editInline(${next})">Cancel</button>`:undo}</div>
- <h2 id="inlineQuestion" tabindex="-1">${esc(question)}</h2>
+ <div class="filterLabel"><span>${editing?(next in answers?'Change your answer':'Filter by location'):'Optional · Narrow your results'}</span>${editing?`<button class="undoFilter" onclick="editInline(${next})">Cancel</button>`:undo}</div>
+ <h2 id="inlineQuestion" tabindex="-1">${medicalText(question)}</h2>
  <div class="inlineOptions">
  ${form||options.map(choice).join('')}
  ${next===4||next===5?'':choice('I’m not sure',-1)}</div>
@@ -413,7 +414,7 @@ function draw(){
  if(mode!=='list')return
  if(modal.open&&$('.filterPanel'))filterPanel()
  if(book){dashboard();return}
- $('#myInterests').innerHTML=demoRows().some(r=>r.patientUnread||r.changed)?'<button class="myInterest" onclick="shortlist();section=&quot;messages&quot;;draw()">My trials · New update →</button>':''
+ $('#myInterests').innerHTML=demoRows().some(r=>r.patientUnread||r.changed)?'<button class="myInterest" onclick="shortlist(&quot;messages&quot;)">My trials · New update →</button>':''
 
  const p=pool(),rows=filtered()
  $('.categoryHeading h1').textContent=choices[category]
@@ -445,31 +446,23 @@ function toggle(id){
  try{localStorage.setItem(savedKey,JSON.stringify([...saved]))}catch{stored=false;toast('Storage unavailable. Saved for this page only.')}
  updateSaved()
  if(mode==='list')draw();else refreshSteps(0)
- if(stored&&saved.has(id)&&!account&&!invited&&!book){invited=true;accountForm(true)}
- else if(stored&&saved.has(id))toast('Saved to My trials')
+ if(stored)toast(saved.has(id)?'Saved to My trials on this browser':'Removed from My trials')
 }
-const demoStatuses=['New','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn']
+const demoStatuses=['Interest registered','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn']
 const sharedFields=['Age','Breast cancer stage','HER2 status','Hormone receptors','Postcode','Travel distance']
 const registrationFor=id=>EvaDemo.getAll().find(r=>r?.nct===id&&!r.example)
+function registrationTitle(r){return findStudy(r.nct)?.name||reviews[r.nct]?.title||EvaDemo.directory[r.nct].name}
 function demoRows(){
  return EvaDemo.getAll().filter(r=>r?.nct&&!r.example&&limIds.has(r.nct)).sort((a,b)=>b.time-a.time)
 }
 function canRegister(s){
  return !!s&&limIds.has(s.id)&&/Kinghorn/i.test(selected(s).name)&&!bad(s)
 }
-function interestButton(s){
- if(!s||!limIds.has(s.id))return ''
- const row=registrationFor(s.id)
- if(row&&/Kinghorn/i.test(selected(s).name))return `<button class="interest registered" onclick="openInterest('${s.id}')">Kinghorn demo · ${demoStatuses[row.stage]}${row.patientUnread?' · New reply':''}</button>`
- if(!canRegister(s))return ''
- return `<button class="interest" onclick="openInterest('${s.id}')">Register interest · Demo only</button>`
-}
 function refreshInterest(){
  updateSaved()
  if(mode==='list')draw()
  else if(findStudy(focused)){
  updateCheck(findStudy(focused))
- if($('#interestAction'))$('#interestAction').innerHTML=interestButton(findStudy(focused))
  }
 }
 function openInterest(id){
@@ -478,24 +471,25 @@ function openInterest(id){
  if(existing)return showInterest(existing)
  const s=all.find(t=>t.id===id)
  if(!canRegister(s))return popup('<h2>Review this study</h2><p>This study is no longer in the list or conflicts with your answers.</p>'+official(id))
- const fields=[4,5,...tests(s).map(t=>t[0])].map(i=>[sharedFields[i],i in answers?answerName(i):'Unanswered'])
+ const fields=[4,5,...tests(s).map(t=>t[0])].filter(i=>i in answers&&!(i===4&&answers[i]===-1)).map(i=>[sharedFields[i],answerName(i)])
  const previous=demoRows()[0]
- popup(`<div class="kicker">Listed by Kinghorn · Demo</div><h2>Register interest</h2>
- <strong>${esc(s.name)}</strong><p class="subtle">${id} · Kinghorn Cancer Centre, Darlinghurst</p>
- <p class="demoInfo">Use fictional details only. This saves a demo registration in this browser. No information goes to the hospital. ${official(id,'Contact the actual team','#contacts-and-locations')}</p>
+ popup(`<div class="kicker">Kinghorn · Darlinghurst</div><h2>Register interest · Demo</h2>
+ <strong>${esc(s.name)}</strong>
+ <p class="demoInfo">Use fictional details only. Nothing goes to the hospital. ${official(id,'Contact the real study team','#contacts-and-locations')}</p>
  <form id="interestForm">
  <label>Demo name<input required maxlength="70" name="person" autocomplete="off" value="${esc(previous?.name||'Alex Demo')}"></label>
  <label>Demo email<input required type="email" maxlength="120" name="email" autocomplete="off" value="${esc(previous?.email||'alex@example.com')}"></label>
- <details class="sharedPreview"><summary>Review prefilled answers</summary>
+ ${fields.length?`<details class="sharedPreview"><summary>Review answers to share (${fields.length})</summary>
  ${fields.map(([label,value])=>`<div class="shareLine"><span>${label}</span><b>${esc(value)}</b></div>`).join('')}
- </details><label>Message (optional)<textarea name="note" maxlength="1000" rows="2" placeholder="I’d like to discuss the study visits."></textarea></label>
- <label class="agree"><input type="checkbox" required name="consent"><span>These details are fictional. I agree to share them and the prefilled answers with the demo co-ordinator on this browser.</span></label>
+ </details>`:'<p class="subtle">No answers to share yet. You can still register.</p>'}<label>Message (optional)<textarea name="note" maxlength="1000" rows="2" placeholder="I’d like to discuss the study visits."></textarea></label>
+ <label class="agree"><input type="checkbox" required name="consent"><span>Share my fictional details and answers with the demo co-ordinator on this browser.</span></label>
  <p id="submitError" class="no" role="alert"></p>
  <button class="primary" type="submit">Save demo registration</button></form>`)
  $('#interestForm').onsubmit=e=>{
   e.preventDefault()
   const data=new FormData(e.target),person=data.get('person').trim(),email=data.get('email').trim()
   if(!person){$('#submitError').textContent='Add a demo name.';return}
+  if(registrationFor(id))return showInterest(registrationFor(id))
   if(!canRegister(all.find(t=>t.id===id))){$('#submitError').textContent='Study availability has changed. Check the official listing.';return}
   const message=data.get('note').trim()||'I would like to register my interest in this study.'
   if(!EvaDemo.register(id,person,email,fields,message)){$('#submitError').textContent='Unable to save the registration. Check browser storage.';return}
@@ -505,12 +499,12 @@ function openInterest(id){
 function showInterest(r,created=false){
  if(!r)return modal.close()
  if(r.patientUnread||r.changed)EvaDemo.change(r.id,x=>{x.patientUnread=false;x.changed=false})
- popup(`<div class="kicker">Demo · ${r.nct}</div><h2>${created?'Demo saved · No enquiry sent':'My registration'}</h2>
- <strong>${esc(EvaDemo.directory[r.nct].name)}</strong><p class="feedback">Status · ${demoStatuses[r.stage]}</p>
- <p class="demoInfo">Saved in this browser only. For a real enquiry, ${official(r.nct,'contact the study team','#contacts-and-locations')}.</p>
- <a class="teamJump" target="_blank" rel="noopener" href="./team.html#registration-${r.id}">View in co-ordinator dashboard →</a>
- <details class="short"><summary>Shared answers</summary>${r.fields.map(([k,v])=>`<div class="shareLine"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</details>
- <h3>Messages</h3><div id="interestChat">${r.chat.map(m=>`<div class="demoInfo"><b>${m.out?'Demo co-ordinator':'You'}</b><br>${esc(m.body)}</div>`).join('')}</div>
+ popup(`<div class="kicker">Demo · ${r.nct}</div><h2>${created?'Demo registration saved':'My demo registration'}</h2>
+ <strong>${esc(registrationTitle(r))}</strong><p class="feedback">Status · ${demoStatuses[r.stage]}</p>
+ <p class="demoInfo">Saved in this browser only. To ask about joining, ${official(r.nct,'contact the study team','#contacts-and-locations')}.</p>
+ <button class="teamJump" onclick="modal.close();shortlist('enquiries')">My registrations →</button>
+ <details class="short"><summary>Shared answers (${r.fields.length})</summary>${r.fields.map(([k,v])=>`<div class="shareLine"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</details>
+ <h3>Demo messages</h3><div id="interestChat">${r.chat.map(m=>`<div class="demoInfo"><b>${m.out?'Demo co-ordinator':'You'}</b><br>${esc(m.body)}</div>`).join('')}</div>
  <form id="sendReply" data-row="${r.id}"><textarea aria-label="Demo reply" maxlength="1000" rows="2" required placeholder="Write a demo reply"></textarea>
  <button class="primary">Send reply</button></form>
  <button class="help short" id="deleteInterest">Delete demo registration</button>`)
@@ -566,9 +560,9 @@ function refine(id='',i=null){
  const header=t?`<div class="studyProgress">
  <div><span class="kicker">Study check</span><span id="answeredLabel">${answered} of ${steps.length} answered</span></div>
  <progress aria-label="Questions answered" value="${answered}" max="${steps.length}"></progress></div>`:
- `<div class="kicker">${i>5?'Edit answer':choices[category]+' · '+(steps.indexOf(i)+1)+' of '+steps.length}</div>`
+ `<div class="kicker">${i>5?'Edit answer':'Optional health question'}</div>`
  const choice=(label,value)=>`<button class="option answerChoice" onclick="pick(${value})"><span>${esc(label)}</span>${t?'':`<span class="answerTotal" data-question="${i}" data-answer="${value}"></span>`}${icon(answers[i]===value?'check':'next')}</button>`
- popup(`${header}<h2 ${t?'aria-describedby="answeredLabel"':''}>${esc(q)}</h2>
+ popup(`${header}<h2 ${t?'aria-describedby="answeredLabel"':''}>${medicalText(q)}</h2>
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
  ${item?studyGuide(i,item):questionGuide(i)}
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue ${t?'':'<span class="answerTotal" id="ageCount" aria-live="polite"></span>'} →</button></form>`:opts.map(choice).join('')}

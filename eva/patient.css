@@ -533,3 +533,20 @@ body .trial .cardBottom .primary{background:linear-gradient(112deg,#252433,#3733
 .studyProgress progress::-webkit-progress-bar{background:#efebf0}
 .studyProgress progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
 .studyProgress progress::-moz-progress-bar{background:var(--accent);border-radius:8px}
+
+.trialTitle{position:relative}
+.trialTitle .openTitle{position:absolute;inset:0;width:100%;height:100%}
+body .wordPair .medicalWord{position:relative;display:inline;padding:0;margin:0;background:none;border:0;border-radius:0;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;vertical-align:baseline;white-space:normal;overflow-wrap:anywhere;cursor:help;text-decoration:underline dotted #aa3965;text-underline-offset:.17em;text-decoration-thickness:1.5px}
+body .wordPair .medicalWord:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--accent);text-decoration-style:solid}
+body .definition{display:none;position:fixed;inset:auto;margin:0;border:0;border-radius:14px;padding:14px 16px;width:min(300px,100vw - 24px);max-height:55dvh;overflow:auto;background:#292534;color:white;box-shadow:0 8px 28px #21152c28;font:400 15px/1.45 var(--system);text-align:left;letter-spacing:normal;text-transform:none;white-space:normal;z-index:100}
+body .definition.visible{display:block}
+body .definition:popover-open{display:block}
+body .definition strong{display:block;color:#ffd5e6;font-weight:650;margin-bottom:3px}
+#interestAction .realContact{margin-top:10px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+body .dashTabs{flex-wrap:wrap}
+body .dashTabs button{white-space:normal}
+#interestForm textarea{min-height:64px;height:70px}
+#interestForm #submitError:empty{display:none}
+#interestForm label.agree{line-height:1.35}
+#interestForm .primary{margin-top:16px}
+body .navigator .applyDock #contactHint{line-height:1.35;display:block}
