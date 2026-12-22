@@ -269,6 +269,7 @@ function card(s){
  return `<article class="trial"><div class="copy">
  ${studyHeading(s,`<h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>`)}
  <div class="local">${hospitalImage(l)}<div><strong>${esc(siteLabel(l))}</strong>${unnamedSite(l)?'':'<br>'+esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}${locationAction(s,l)}</div></div>
+ ${book&&section==='saved'?savedTracker(s):''}
  ${cardBrief(s)}
  ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${saveAction(s)}</div>
@@ -377,31 +378,35 @@ function markStep(id,step){
  if(flags)trialProgress[id]=flags
  else delete trialProgress[id]
  try{localStorage.setItem(progressKey,JSON.stringify(trialProgress))}catch{toast('Progress saved for this page only')}
- refreshSteps(step)
+ refreshSteps(step,id)
 }
-function refreshSteps(step){
- const panel=$('.trialSteps')
+function savedTracker(s){
+ return `<section class="trialSteps savedSteps" data-progress="${s.id}" aria-label="Progress for ${esc(s.name)}">${stepGraphic(s.id,true)}</section>`
+}
+function refreshSteps(step,id=focused){
+ const compact=mode==='list'
+ const panel=compact?$(`[data-progress="${id}"]`):$('.trialSteps')
  if(!panel)return
- panel.innerHTML=stepGraphic(focused)
+ panel.innerHTML=stepGraphic(id,compact)
  if(step!==undefined)panel.querySelectorAll('.stepControl')[step].focus({preventScroll:true})
 }
-function stepGraphic(id){
+function stepGraphic(id,compact=false){
  const flags=trialProgress[id]||0
  const done=[saved.has(id),!!(flags&1),!!(flags&2)]
  const count=done.filter(Boolean).length,current=done.indexOf(false)
  const titles=['Save this trial','Share with your medical oncologist','Ask for a referral']
  const complete=['Saved to My trials','Shared with your medical oncologist','Referral requested']
  const symbols=['M6 3h12v18l-6-4-6 4z','M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2','M8 4H5v17h14V4h-3M9 2h6v4H9zM12 10v7m-3.5-3.5h7']
- return `<div class="stepsHead"><h2>Steps</h2><span role="status">${count} of 3 complete</span></div>
+ return `<div class="stepsHead">${compact?'<h4>Your progress</h4>':'<h2>Steps</h2>'}<span role="status">${count} of 3 complete</span></div>
  <div class="stepTrack" aria-hidden="true">${done.map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div>
  <ol role="list">${titles.map((title,i)=>`<li class="${done[i]?'isDone':current===i?'isNext':''}" ${current===i?'aria-current="step"':''}>
- <button class="stepControl" ${i===0?'id="heart"':''} aria-pressed="${done[i]}" onclick="markStep('${id}',${i})">
+ <button class="stepControl" ${i===0?(compact?'disabled':'id="heart"'):''} aria-pressed="${done[i]}" onclick="markStep('${id}',${i})">
  <span class="stepSymbol" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[i]}"/></svg></span>
  <span><small>${done[i]?'Done':current===i?'Next step':'Step '+(i+1)}</small>${done[i]?complete[i]:title}</span>
  <span class="stepCheck" aria-hidden="true">${done[i]?'✓':''}</span></button>
  ${i===1?`<div class="stepLinks"><button onclick="copyTrialLink('${id}')">Copy link</button><button onclick="brief(['${id}'])">Download PDF ↓</button></div>`:''}
  </li>`).join('')}</ol>
- <div class="stepNote">Tick each step as you go. Only the trial team can confirm eligibility.</div>`
+ ${compact?'':'<div class="stepNote">Tick each step as you go. Only the trial team can confirm eligibility.</div>'}`
 }
 async function copyTrialLink(id){
  const link=location.origin+location.pathname+'#'+id
@@ -551,9 +556,9 @@ function dashboard(){
  const unread=regs.filter(r=>r.patientUnread).length
  $('#hits').innerHTML=`${accountBanner()}<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t==='Recommended'?'For you':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
  ${recommend||section==='saved'?'<button class="help" onclick="review()">Review or clear answers</button>':''}
- ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range, prioritised by relevant answers and distance. Confirm eligibility with the team.':'Saved on this browser. Anyone using this device may see these studies.'} ${live?'':' · '+esc(statusText)}</p>
- ${rows.length?`<div class="cards">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
- ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<p>${official(id,id)} · Outside current results <button onclick="toggle('${id}')">Remove</button></p>`).join('')}`:
+ ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range, prioritised by relevant answers and distance. Confirm eligibility with the team.':'Tick each step as you go. Your progress is visible to anyone using this browser. Only the trial team can confirm eligibility.'} ${live?'':' · '+esc(statusText)}</p>
+ ${rows.length?`<div class="cards${recommend?'':' savedCards'}">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
+ ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<section class="sheet pastTrial"><strong>${esc(reviews[id]?.title||id)}</strong><p>${official(id,id)} · Outside current results. Check availability with the team.</p><div class="stepTrack" aria-hidden="true">${[true,trialProgress[id]&1,trialProgress[id]&2].map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div><p>${['Saved',trialProgress[id]&1?'Shared':'Sharing not marked',trialProgress[id]&2?'Referral requested':'Referral not marked'].join(' · ')}</p><button class="help" onclick="toggle('${id}')">Remove</button></section>`).join('')}`:
  `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(EvaDemo.directory[r.nct].name)}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+section+' yet.'}`}`
 }
 function brief(ids){

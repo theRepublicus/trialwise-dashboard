@@ -450,3 +450,23 @@ body .summaryRow #near[hidden]{display:none}
 .stepNote{margin-top:16px;padding-top:12px;border-top:1px solid var(--edge);font-size:14px;color:var(--muted);line-height:1.45}
 @media(max-height:930px){body .navigator .station{position:static}}
 .stepControl{border-radius:14px}
+.savedSteps{border:1px solid #ede3eb;border-radius:17px;padding:14px;margin-top:15px}
+.savedSteps .stepsHead h4{margin:0;font-size:16px;letter-spacing:-.025em}
+.savedSteps .stepTrack{margin:10px 0 12px}
+.savedSteps .stepControl{grid-template-columns:34px 1fr 20px;gap:10px;font-size:15px;min-height:44px}
+.savedSteps .stepControl:disabled{opacity:1;color:#11694d;cursor:default}
+.savedSteps .stepControl small{font-size:10px;margin-bottom:1px}
+.savedSteps .stepSymbol{width:34px;height:34px}
+.savedSteps li:not(:last-child){padding-bottom:12px}
+.savedSteps li:not(:last-child):before{left:16px;top:39px;bottom:-5px}
+.savedSteps .stepLinks{margin:0 0 -5px 44px;column-gap:13px}
+.savedSteps .stepLinks button{font-size:13px}
+.savedSteps .stepCheck{width:20px;height:20px}
+.pastTrial{margin-top:16px}
+@supports(grid-template-rows:subgrid){
+ @media(min-width:781px){
+  body .savedCards>.trial,body .savedCards>.trial>.copy{grid-row:span 10}
+  body .savedCards .trial .cardBottom{grid-row:9}
+  body .savedCards .trial .sources{grid-row:10}
+ }
+}
