@@ -365,13 +365,22 @@ function explainTerms(s){
  const terms=patientTerms.filter(([pattern])=>pattern.test(text))
  return terms.length?`<details class="terms"><summary>Medical terms explained</summary><dl>${terms.map(([,term,meaning])=>`<dt>${term}</dt><dd>${meaning}</dd>`).join('')}</dl></details>`:''
 }
+async function copyTrialLink(id){
+ const link=location.origin+location.pathname+'#'+id
+ try{
+  await navigator.clipboard.writeText(link)
+  toast('Trial link copied')
+ }catch{
+  popup(`<h2>Copy the trial link</h2><input aria-label="Trial link" id="trialLink" readonly value="${esc(link)}">`)
+  $('#trialLink').select()
+ }
+}
 function openTrial(id){
  const s=findStudy(id)
  if(!s)return back()
  if(mode==='list'){scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
  mode='detail';focused=id
- const plan=facts(s),timing=plan.slice(2,4).filter(([,v])=>!v.startsWith('Ask '))
  main.innerHTML=`<section class="wide navigator">
  <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button></div>
  <div class="layout">
@@ -380,15 +389,16 @@ function openTrial(id){
  <section class="sheet" id="check" aria-live="polite"></section>
  <aside class="station"><div class="sheet"><h2>Where can I take part?</h2>${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
- <small id="contactHint"></small></div></div></aside>
- <section class="sheet involvement"><h2>What would I do?</h2>
- <p>${esc(plan[1][1])}</p>
- ${s.takeaways?.random?'<div class="studyStep"><b>Groups</b><span>The study uses chance to assign treatment groups. Ask which groups are open at this hospital.</span></div>':''}
- ${timing.map(([k,v])=>`<div class="studyStep"><b>${k}</b><span>${esc(v)}</span></div>`).join('')}
+ <small id="contactHint"></small></div></div>
+ <section class="sheet trialSteps"><h2>Steps</h2>
+ <ol>
+ <li><div class="stepSave"><b>Save this trial</b>${saveAction(s,true)}</div></li>
+ <li><div><b>Share it with your medical oncologist</b>
+ <div class="stepLinks"><button class="pill" onclick="copyTrialLink('${id}')">Copy link</button><button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div></div></li>
+ <li><div><b>Ask for a referral</b><div class="stepNote">Your oncologist can refer you to the trial team, who’ll check if you can join.</div></div></li>
+ </ol></section></aside>
+ <section class="sheet registry"><h2>Study details</h2>
  ${explainTerms(s)}
- ${s.takeaways?`<div class="askStudy"><b>A question for the team</b><p>${esc(s.takeaways.ask)}</p><button class="help" onclick="enquiry('${id}');document.querySelector('.enquiry details').open=true;document.getElementById('copyMessage').scrollIntoView({block:'center'})">Use this in an enquiry →</button></div>`:''}
- </section>
- <section class="sheet registry"><h2>Keep the study details</h2><div class="tools">${saveAction(s,true)}<button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div>
  <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
  <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
  <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria)}</div>${official(id)}</details></section>
