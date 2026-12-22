@@ -130,7 +130,8 @@ function refreshOptions(){
 function prepare(rows){
  const ranked=['NCT05417516','NCT07085767','NCT07527819']
  for(const s of rows){
- const review=reviews[s.id]?.date===s.updated?reviews[s.id]:null
+ const entry=reviews[s.id]
+ const review=entry&&s.updated&&(entry.date===s.updated||entry.previousDate===s.updated)?entry:null
  const topic=/triple.negative/i.test(s.title)?'triple-negative breast cancer':/HER2.positive/i.test(s.title)?'HER2-positive breast cancer':/metastatic|advanced/i.test(s.title)?'advanced cancer':'breast cancer'
  const kind=s.phase==='Observational'?'Observational study of ':s.type==='New treatments'?'Treatment study for ':'Research on '
  s.name=review?.title||kind+topic
