@@ -23,7 +23,7 @@ const quiz=[
  ['Where are you based?',[], 'Your postcode helps us show the nearest trials first.'],
  ['How far are you willing to travel?',['10 km','25 km','50 km','100 km','Anywhere in Australia'],'Distances are straight-line estimates from your postcode. Actual travel may be longer.']
 ]
-let all=[],reviews={},locationFilter='',term='',category=0,limit=9,answers={},book=false,mode='list',stamp='',ready=false,statusText='',live=false,scrollAt=0,seen=0,token=0,focused='',timer
+let all=[],reviews={},locationFilter='',term='',category=0,limit=innerWidth<700?3:9,answers={},book=false,mode='list',stamp='',ready=false,statusText='',live=false,scrollAt=0,seen=0,token=0,focused='',timer
 const date=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Not stated'
 function updateSaved(){ $('#saved').innerHTML=icon('heart',17,saved.size?'#fda6ba':'none')+' My trials'+(demoRows().some(r=>r.patientUnread||r.changed)?' •':saved.size?' ('+saved.size+')':'')}
 function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3500)}
@@ -156,12 +156,13 @@ function prepare(rows){
  return rows
 }
 function tests(s){
+ if(s.tests)return s.tests
  const [min,max]=s.age,r=s.rule,stages='DELM'.split('').map((l,i)=>r.includes(l)?i:-1).filter(i=>i!==-1),out=[]
  if(min!==null||max!==null)out.push([0,'Age',min!==null&&max!==null?min+'–'+max+' years':min!==null?min+' years or older':'Up to '+max+' years',v=>(min===null||v>=min)&&(max===null||v<=max)])
  if(stages.length)out.push([1,'Disease extent',stages.map(i=>quiz[1][1][i]).join(' or '),v=>stages.includes(v)])
  if(/[+-]/.test(r))out.push([2,'HER2',r.includes('+')?'Positive':'Negative',v=>v===(r.includes('+')?0:1)])
  if(/[hn]/.test(r))out.push([3,'Hormone receptors',r.includes('h')?'Positive':'Negative',v=>v===(r.includes('h')?0:1)])
- return out.concat(s.checks||[])
+ return s.tests=out.concat(s.checks||[])
 }
 function bad(s,a=answers){return tests(s).some(([i,,,ok])=>i in a&&a[i]!==-1&&!ok(a[i]))}
 function pool(maxKm=radius(),a=answers,code=originCode(),only=limOnly){return all.filter(s=>book?saved.has(s.id):(!only||cardSites(s,maxKm,code).some(l=>verifiedSite(s,l)))&&!bad(s,a)&&cardSites(s,maxKm,code).length>0&&s.search.includes(term.trim().toLowerCase()))}
@@ -231,6 +232,7 @@ function travelPrompt(continueQuiz=false){
  $('#skipRange').onclick=()=>choose(-1)
 }
 function cardSites(s,maxKm=radius(),code=originCode()){
+ if(!code&&!locationFilter)return s.sites
  const sites=s.sites.filter(l=>book||((!locationFilter||l.state===locationFilter)&&siteKm(l,code)<=maxKm))
  return code?sites.sort((a,b)=>siteKm(a,code)-siteKm(b,code)):sites
 }
@@ -290,7 +292,7 @@ function filterPanel(){
  <button id="reset" class="help" onclick="modal.close();clearAll()">Clear filters</button>
  </div>`)
 }
-function showList(){
+function showList(initial=false){
  editingAnswer=null
  mode='list';token++;focused='';updateSaved()
  main.innerHTML=`<section class="wide results">
@@ -302,7 +304,7 @@ function showList(){
  <button id="activeScope" onclick="filterPanel()"></button></div>`}
  <div id="myInterests"></div><div id="hits"></div>
  <div class="registryStatus" ${book?'hidden':''}><span id="source" role="status"></span><button onclick="about()">How this works</button></div></section>`
- draw();scrollTo(0,0)
+ if(!initial){draw();scrollTo(0,0)}
 }
 let lastInline=null,editingAnswer=null
 function pillIndices(){
@@ -597,26 +599,64 @@ async function contacts(id,message=''){
  info.innerHTML=local?(group(siteLabel(site),local.contacts)||'<p>No direct site contact listed. Quote the location and study ID when you enquire.</p>')+group('Central study team',c.centralContacts):'This site could not be confirmed. Check the official contacts before travelling.'
   }catch{info.textContent='Contact lookup unavailable. Use the official contacts link below.'}
 }
+const registryCache='eva.public.au.v1'
+function readSnapshot(fallback){
+ try{
+  const cached=JSON.parse(localStorage.getItem(registryCache))
+  if(cached&&Array.isArray(cached.studies)&&cached.studies.every(s=>/^NCT\d{8}$/.test(s.id)&&typeof s.criteria==="string"&&Array.isArray(s.sites)&&!("tests" in s))&&/^\d{4}-\d\d-\d\d$/.test(cached.asOf)&&cached.asOf>=fallback.asOf)return cached
+ }catch{}
+ return fallback
+}
+function showSnapshot(fallback){
+ const snap=readSnapshot(fallback)
+ try{all=prepare(snap.studies);stamp=snap.asOf}
+ catch(err){
+  if(snap===fallback)throw err
+  all=prepare(fallback.studies);stamp=fallback.asOf
+ }
+ ready=true
+ statusText='Saved data from '+date(stamp)+' · Checking for updates…'
+}
 let checking=false
 async function load(){
  if(checking)return
- checking=true;statusText='Checking ClinicalTrials.gov…';draw()
- const refresh=refreshRegistry().catch(()=>null)
- const [editorial,snap]=await Promise.all([
-  retrieve('./review.json').catch(()=>null),
-  ready?null:retrieve('./au.json').catch(()=>null)
- ])
- if(editorial)reviews=editorial
- if(snap?.studies){
-  stamp=snap.asOf;all=prepare(snap.studies);ready=true
-  draw()
-  const linked=location.hash.slice(1)
-  if(mode==='list'&&findStudy(linked)){history.replaceState(null,'',location.pathname);openTrial(linked)}
+ checking=true
+ if(!ready){
+  const seed=document.getElementById('initialTrials')
+  try{
+   if(seed){
+    const data=JSON.parse(seed.textContent)
+    reviews=data.reviews
+    showSnapshot(data.snapshot)
+    seed.remove()
+   }else{
+    const [editorial,snap]=await Promise.all([retrieve('./review.json').catch(()=>({})),retrieve('./au.json')])
+    reviews=editorial
+    showSnapshot(snap)
+   }
+  }catch{statusText='Checking ClinicalTrials.gov…'}
  }
- const rows=await refresh
- checking=false;live=!!rows
+ draw()
+ const linked=location.hash.slice(1)
+ if(mode==='list'&&findStudy(linked)){history.replaceState(null,'',location.pathname);openTrial(linked)}
+ // Give the cached results a paint before any registry traffic or parsing.
+ if(ready&&!document.hidden)await new Promise(resolve=>{
+  const timeout=setTimeout(resolve,350)
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timeout);resolve()}))
+ })
+ if(ready)performance.mark('eva-cached-results')
+ const rows=await refreshRegistry().catch(()=>null)
+ checking=false;live=false
+ if(rows){
+  // Serialise before prepare adds UI data, functions and local site overrides.
+  const asOf=new Date().toISOString().slice(0,10)
+  const payload=JSON.stringify({asOf,studies:rows})
+  try{
+   all=prepare(rows);ready=live=true;stamp=asOf
+   try{localStorage.setItem(registryCache,payload)}catch{}
+  }catch{}
+ }
  if(live){
- all=prepare(rows);ready=true
  for(const [id,l] of chosen){
  const current=findStudy(id)?.sites.find(x=>x.name===l.name&&x.city===l.city&&x.zip===l.zip)
  if(current)chosen.set(id,current);else chosen.delete(id)
@@ -631,7 +671,7 @@ window.onpopstate=()=>{const id=history.state?.study;if(all.some(t=>t.id===id)){
 quiz.push(...followUps);sharedFields.push('Breast surgery','Current hormone treatment','PIK3CA change','Recurrence','Prior chemotherapy')
 registerQuestions()
 restoreProfile()
-book=location.hash==='#saved';showList();
+book=location.hash==='#saved';showList(true);
 if(/^#example-\d+$/.test(location.hash)){
  const sample=EvaDemo.getAll()[Number(location.hash.slice(9))]
  if(sample?.example)showInterest(sample)

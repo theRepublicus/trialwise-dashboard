@@ -428,10 +428,10 @@ function registerQuestions(){
 }
 function studyChecks(s,review){
  if(!review?.checks)return []
- const criteria=s.criteria.replaceAll('\\','').replace(/\s+/g,' ').toLowerCase()
+ const criteria=s.criteria?.replaceAll('\\','').replace(/\s+/g,' ').toLowerCase()
  return review.checks.flatMap(([key,wanted,requirement,kind,anchor])=>{
   const i=questionIndex.get(key)
-  if(i===undefined||!criteria.includes(anchor.toLowerCase()))return []
+  if(i===undefined||!(criteria===undefined?s.anchors?.includes(anchor):criteria.includes(anchor.toLowerCase())))return []
   return [[i,sharedFields[i],requirement,v=>key==='ecog'?v>=0&&v<=wanted:v===wanted,kind,key]]
  })
 }

@@ -355,12 +355,13 @@ function enquiry(id){
  }
  contacts(id)
 }
+const monthNames='January February March April May June July August September October November December'.split(' ')
 function recruitmentTiming(s,compact=false){
  const status=live?'Recruiting in Australia.':'Listed as recruiting in Australia in the saved snapshot.'
  const start=s.start
  if(!start||!/^\d{4}(-(?:0[1-9]|1[0-2])(-\d{2})?)?$/.test(start.date))return compact?'Start date unavailable':status+' The opening date is unavailable.'
  const [year,month]=start.date.split('-')
- const when=month?new Date(Date.UTC(+year,+month-1,1)).toLocaleDateString('en-AU',{month:'long',year:'numeric',timeZone:'UTC'}):year
+ const when=month?monthNames[+month-1]+' '+year:year
  if(compact&&start.type==='ACTUAL')return 'First participant enrolled · '+when
  if(compact&&start.type==='ESTIMATED')return 'Estimated study start · '+when
  if(start.type==='ACTUAL')return status+' The study enrolled its first participant in '+when+'.'
@@ -460,6 +461,15 @@ async function copyTrialLink(id){
   $('#trialLink').select()
  }
 }
+let snapshotText
+async function fullRecord(s){
+ if(s.criteria!==undefined)return s
+ snapshotText??=retrieve('./au.json').catch(e=>{snapshotText=null;throw e})
+ const record=(await snapshotText).studies.find(row=>row.id===s.id&&row.updated===s.updated)
+ if(!record)throw Error('Snapshot changed')
+ s.criteria=record.criteria;s.summary=record.summary
+ return s
+}
 function openTrial(id){
  const s=findStudy(id)
  if(!s)return back()
@@ -479,9 +489,15 @@ function openTrial(id){
  <section class="sheet registry"><h2>Study details</h2>
  ${explainTerms(s)}
  <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
- <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
- <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria)}</div>${official(id)}</details></section>
+ <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary??"Loading overview…")}</div></details>
+ <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria??"Loading criteria…")}</div>${official(id)}</details></section>
  </div></section>`
+ if(s.criteria===undefined){
+  const [overview,criteria]=main.querySelectorAll('.registry details .bodyCopy')
+  fullRecord(s).then(()=>{
+   overview.textContent=s.summary;criteria.textContent=s.criteria
+  }).catch(()=>{overview.textContent=criteria.textContent='Open the registry record for the full text.'})
+ }
  updateCheck(s);scrollTo(0,0)
 }
 function updateCheck(s){
@@ -615,6 +631,7 @@ function brief(ids){
  const labels=[...modal.querySelectorAll('input:checked')].map(x=>sharedFields[x.value]+' · '+answerName(+x.value))
  try{
  if(!window.downloadReal)await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='./pdf-tools.js';el.onload=resolve;el.onerror=reject;document.body.append(el)})
+ await Promise.all(studies.map(fullRecord))
  await downloadReal(studies,labels)
  note.textContent='PDF ready. Check your downloads.'
  }catch{note.textContent='PDF unavailable. Try again when connected.'}
