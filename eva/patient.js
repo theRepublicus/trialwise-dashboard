@@ -104,7 +104,10 @@ function selected(s){
  const sites=ordered(s)
  return sites.find(l=>l===chosen.get(s.id))||sites[0]
 }
-function siteText(l){return [l.name,l.city,l.state,originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
+function siteLabel(l){
+ return /^(?:clinical trial site|research site|study site|.* recruiting site|.* investigative site)$/i.test(l.name.trim())?'Hospital name unavailable':l.name
+}
+function siteText(l){return [siteLabel(l),l.city,l.state,originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
 function chooseSite(id,n){
  const s=findStudy(id)
  chosen.set(id,s.sites[n])
@@ -151,20 +154,20 @@ function relevance(s){
  else if(!book&&limOnly&&limIds.has(s.id))reasons.push('Listed by Kinghorn.')
  else if(!book&&term.trim())reasons.push(`The listing includes “${term.trim().slice(0,45)}”.`)
  const specific=(s.current&&detailsById[s.id]?.[0])||tests(s).some(t=>t[0]===1)
- if(!reasons.length&&specific)reasons.push('Study group · '+audience(s))
+ if(!reasons.length&&specific)reasons.push(audience(s))
  if(!reasons.length){
  const subject=s.focused?(s.type==='New treatments'?'Breast cancer treatment study':'Breast cancer research'):'Includes breast cancer'
  reasons.push(`${subject} · ${s.sites.length} Australian ${s.sites.length===1?'site':'sites'}`)
  }
- const group=specific&&!reasons[0].startsWith('Study group')?'<div class="who">'+esc(audience(s))+'</div>':''
- return group+`<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div><strong>${traits.length>1?'Why this might fit':'Why you’re seeing this'}</strong>${esc(reasons.slice(0,2).join(' '))}</div></div>`
+ if(!traits.length&&!(isFinite(radius())&&close))return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong>${esc(reasons.slice(0,2).join(' '))}</div></div>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div><strong>${traits.length?'Why this might fit':'Matches your distance filter'}</strong>${esc(reasons.slice(0,2).join(' '))}</div></div>`
 }
 function card(s){
  const l=selected(s),near=cardSites(s),more=near.includes(l)?near.length-1:near.length
- return `<article class="trial"><div class="copy"><div class="cardTop"><div class="kicker">${s.type} · ${esc(s.phase)}</div><button class="save" aria-label="Save ${esc(s.name)}" aria-pressed="${saved.has(s.id)}" onclick="toggle('${s.id}')">${heart(s.id)}</button></div>
+ return `<article class="trial"><div class="copy"><div class="cardTop"><div class="kicker">${book?s.type+' · ':''}${esc(s.phase)}</div><button class="save" aria-label="Save ${esc(s.name)}" aria-pressed="${saved.has(s.id)}" onclick="toggle('${s.id}')">${heart(s.id)}</button></div>
  <h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>
- <div class="local">${icon('pin',18)}<div><strong>${esc(l.name)}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
- <p>${esc(s.blurb)}</p>
+ <div class="local">${icon('pin',18)}<div><strong>${esc(siteLabel(l))}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
+ <p>${esc(s.shortPlan)}</p>
  ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${compareButton(s)}</div>
  <div class="sources">${listingBadge(s.id)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
@@ -172,7 +175,7 @@ function card(s){
 }
 function sitePanel(s){
  const l=selected(s),id=s.id
- return `<div class="kicker">Your study site</div><h2>${esc(l.name)}</h2><div>${esc(l.city)} · ${esc(l.state)} ${distanceBadge(l)}</div>
+ return `<div class="kicker">Your study site</div><h2>${esc(siteLabel(l))}</h2><div>${esc(l.city)} · ${esc(l.state)} ${distanceBadge(l)}</div>
  <details id="sites"><summary>Australian sites (${s.sites.length})</summary>
  <p>All listed sites, including those outside your filters. Distances are straight-line estimates.</p>
  ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${id}',${s.sites.indexOf(x)})">${x===l?'✓ ':''}${esc(siteText(x))}</button>`).join('')}</details>

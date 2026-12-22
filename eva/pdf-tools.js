@@ -86,7 +86,7 @@ async function downloadReal(studies,labels){
  line(s.name,20,bold)
  line(s.id+'  |  '+s.type+'  |  '+s.phase,12,bold)
  const l=selected(s)
- line([l.name,l.city,l.state].join(' · '),14,bold)
+ line([siteLabel(l),l.city,l.state].join(' · '),14,bold)
  line(url(s.id));line(statusText+'  |  Record updated '+date(s.updated))
  for(const [key,value] of facts(s))line(key+' · '+value,11)
  line('Selected criteria for team review',14,bold)
