@@ -139,28 +139,14 @@ function compareView(){
 }
 function relevance(s){
  if(bad(s))return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
- const reasons=[],eligible=tests(s).filter(([i,,,ok])=>answers[i]>=0&&ok(answers[i])).map(r=>r[0])
- const labels=['age','stage','HER2 status','hormone receptor status']
- const traits=[1,2,3,0].filter(i=>eligible.includes(i)).map(i=>labels[i])
- const fields=new Intl.ListFormat('en-AU').format(traits)
- if(fields==='age')reasons.push('You’re in the study’s age range.')
- else if(traits.length)reasons.push(`Your ${fields} ${traits.length===1?'matches':'match'} the study description.`)
- const topics=flags(s)
- if(topics.length)reasons.push('Related to your answers · '+topics.join(' · '))
- const sites=s.sites.filter(l=>book||!locationFilter||l.state===locationFilter)
- const close=sites.filter(l=>siteKm(l)<=radius()).length
- if(isFinite(radius())&&close)reasons.push(`${close} ${close===1?'site':'sites'} within your ${radius()} km range.`)
- else if(!book&&locationFilter&&sites.length)reasons.push(`A site is listed in ${locationFilter}.`)
- else if(!book&&limOnly&&limIds.has(s.id))reasons.push('Listed by Kinghorn.')
- else if(!book&&term.trim())reasons.push(`The listing includes “${term.trim().slice(0,45)}”.`)
- const specific=(s.current&&detailsById[s.id]?.[0])||tests(s).some(t=>t[0]===1)
- if(!reasons.length&&specific)reasons.push(audience(s))
- if(!reasons.length){
- const subject=s.focused?(s.type==='New treatments'?'Breast cancer treatment study':'Breast cancer research'):'Includes breast cancer'
- reasons.push(`${subject} · ${s.sites.length} Australian ${s.sites.length===1?'site':'sites'}`)
- }
- if(!traits.length&&!(isFinite(radius())&&close))return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong>${esc(reasons.slice(0,2).join(' '))}</div></div>`
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div><strong>${traits.length?'Why this might fit':'Matches your distance filter'}</strong>${esc(reasons.slice(0,2).join(' '))}</div></div>`
+ const matches=tests(s).filter(([i,,,ok])=>answers[i]>=0&&ok(answers[i]))
+ const labels=['You’re in the study’s age range.','Your cancer stage matches.','Your HER2 status matches.','Your hormone receptor status matches.']
+ const reasons=[1,2,3,0].filter(i=>matches.some(([key])=>key===i)).map(i=>labels[i])
+ for(const topic of flags(s))reasons.push(`Related to your answers · ${topic}`)
+ if(!reasons.length)reasons.push(audience(s))
+ const list=`<ul>${reasons.map(reason=>`<li>${esc(reason)}</li>`).join('')}</ul>`
+ if(!matches.length)return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong>${list}</div></div>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div><strong>Why this might fit</strong>${list}</div></div>`
 }
 function card(s){
  const l=selected(s),near=cardSites(s),more=near.includes(l)?near.length-1:near.length
