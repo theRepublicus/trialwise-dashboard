@@ -324,25 +324,25 @@ function recruitmentTiming(s,compact=false){
  return compact?'Start date unavailable':status+' The opening date is unavailable.'
 }
 const briefIcon='<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4c1.2 5.9 2.4 7.1 8 8.5-5.6 1.2-6.8 2.5-8 8.5-1.3-6-2.4-7.3-8.5-8.5C7.1 11.1 8.2 9.9 9.5 4ZM18 0c.6 3.4 1.5 4.2 5 5-3.5.7-4.4 1.6-5 5-.7-3.4-1.5-4.3-5-5 3.5-.8 4.3-1.6 5-5ZM19 15c.6 2.7 1.3 3.4 4 4-2.7.6-3.4 1.3-4 4-.6-2.7-1.3-3.4-4-4 2.7-.6 3.4-1.3 4-4Z"/></svg>'
+const briefTitle='Eva Summary'
 function cardBrief(s){
- const ai=s.takeaways?.what
  return `<div class="cardBrief">
- <div class="briefHeading">${briefIcon}${ai?'Eva AI':'Study overview'}</div>
- <div><b>What it is</b> · ${esc(ai||s.shortPlan)}</div>
+ <div class="briefHeading">${briefIcon}${briefTitle}</div>
+ <div><b>What it is</b> · ${esc(s.takeaways?.what||s.shortPlan)}</div>
  <div><b>Who it’s for</b> · ${esc(audience(s))}</div>
  <div>${esc(recruitmentTiming(s,true))}</div>
  </div>`
 }
 function takeaways(s){
  const t=s.takeaways
- if(!t?.what)return `<p>${esc(s.shortPlan)}</p><p>${esc(recruitmentTiming(s))}</p>`
+ if(!t?.what)return cardBrief(s)
  return `<details class="evaBrief" open>
  <summary>${briefIcon}
- <span><b>Takeaways</b> by Eva AI</span><span class="fold"></span></summary>
+ <span><b>${briefTitle}</b></span><span class="fold"></span></summary>
  <ul><li><b>What it is</b> · ${esc(t.what)}</li>
  <li><b>Who it’s for</b> · ${esc(t.who)}.</li>
  <li><b>Recruitment</b> · ${esc(recruitmentTiming(s))}</li></ul>
- <div class="briefSource">AI summary of the ${official(s.id,'registry record')} · Check details with the team.</div></details>`
+ <div class="briefSource">Based on the ${official(s.id,'registry record')} · Check details with the team.</div></details>`
 }
 const patientTerms=[
  [/PD-L1/i,'PD-L1','A protein that can help cancer cells avoid the immune system. The level on a tumour sample can affect which treatments a study offers.'],
