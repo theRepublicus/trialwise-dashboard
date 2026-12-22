@@ -130,6 +130,7 @@ function refreshOptions(){
 function prepare(rows){
  const ranked=['NCT05417516','NCT07085767','NCT07527819']
  for(const s of rows){
+ applySiteSources(s)
  const entry=reviews[s.id]
  const review=entry&&s.updated&&(entry.date===s.updated||entry.previousDate===s.updated)?entry:null
  const topic=/triple.negative/i.test(s.title)?'triple-negative breast cancer':/HER2.positive/i.test(s.title)?'HER2-positive breast cancer':/metastatic|advanced/i.test(s.title)?'advanced cancer':'breast cancer'
@@ -144,9 +145,10 @@ function prepare(rows){
  s.rule=review?.rule||''
  s.focused=review?.breastOnly??s.conditions.every(c=>/breast|tnbc|dcis/i.test(c))
  s.rank=ranked.includes(s.id)?1000-ranked.indexOf(s.id):(s.focused?100:0)+s.sites.length
- s.search=[s.id,s.name,s.title,s.blurb,s.shortPlan,s.sponsor,...s.conditions,...s.sites.flatMap(l=>[l.city,l.name,l.zip,l.state])].join(' ').toLowerCase()
+ s.search=[s.id,s.name,s.title,s.blurb,s.shortPlan,s.sponsor,...s.conditions,...s.sites.flatMap(l=>[l.city,l.name,siteLabel(l),l.zip,l.state])].join(' ').toLowerCase()
  }
  const sequence=[0,0]
+ rows=rows.filter(s=>s.sites.length)
  rows.sort((a,b)=>b.rank-a.rank||b.updated.localeCompare(a.updated))
  for(const study of rows)study.art=sequence[Number(study.type==='General research')]++
  return rows
@@ -174,7 +176,7 @@ function siteKm(l,code=originCode()){
   'Adelaide|SOCRU':'5042',
   'Melbourne|The Royal Melbourne Hospital':'3052',
   'Melbourne|Peter MacCallum Cancer Centre-East Melbourne':'3002'
- })[l.city+'|'+l.name] || (l.city==='Melbourne'&&/^Peter MacCallum Cancer Cent/i.test(l.name)?'3052':zip)
+ })[l.city+'|'+siteLabel(l)] || (/^Melbourne( VIC)?$/.test(l.city)&&/^Peter MacCallum Cancer Cent/i.test(siteLabel(l))?'3052':zip)
  const point=postalPoints[area]||localityPoints[l.city]||(l.city==='Newcastle'&&/Calvary Mater/i.test(l.name)?postalPoints['2298']:null)
  if(!point)return Infinity
  const [a,b]=postalPoints[code], [c,d]=point, rad=Math.PI/180

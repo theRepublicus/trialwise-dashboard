@@ -104,8 +104,67 @@ function selected(s){
  const sites=ordered(s)
  return sites.find(l=>l===chosen.get(s.id))||sites[0]
 }
+// Match the complete registry identity. Preserve the sponsor's facility name for contact lookups.
+const localSites={
+ "NCT05417594|Research Site|Melbourne|3000": {
+  "label": "Peter MacCallum Cancer Centre",
+  "url": "https://www.petermac.org/patients-and-carers/clinical-trials-information-for-patients/looking-for-a-clinical-trial/clinical-trials-across-cancer-types/early-drug-development-phase-one-clinical-trials",
+  "photo": 0
+ },
+ "NCT06103864|Research Site|Melbourne|3000": {
+  "label": "Peter MacCallum Cancer Centre",
+  "url": "https://www.petermac.org/patients-and-carers/clinical-trials-information-for-patients/looking-for-a-clinical-trial/solid-cancer-clinical-trials/breast-cancer-clinical-trials",
+  "photo": 0
+ },
+ "NCT07229313|Kivu Trial Site|Geelong|": {
+  "label": "Barwon Health – University Hospital Geelong",
+  "url": "https://trials.cancervic.org.au/details/vctl_nct07229313",
+  "photo": 16
+ },
+ "NCT06726148|Novartis Investigative Site|Clayton|3168": {
+  "label": "Monash Health – Clayton",
+  "url": "https://trials.cancervic.org.au/details/vctl_nct06726148",
+  "photo": 10
+ },
+ "NCT06726148|Novartis Investigative Site|Melbourne|3004": {
+  "label": "The Alfred Hospital",
+  "url": "https://trials.cancervic.org.au/details/vctl_nct06726148",
+  "photo": 11
+ },
+ "NCT06380751|Research Site|Melbourne|VIC 3000": {
+  "label": "Peter MacCallum Cancer Centre",
+  "url": "https://www.petermac.org/patients-and-carers/clinical-trials-information-for-patients/looking-for-a-clinical-trial/solid-cancer-clinical-trials/breast-cancer-clinical-trials",
+  "photo": 0
+ },
+ "NCT07085767|Clinical Trial Site|Geelong|3220": {
+  "label": "Barwon Health – University Hospital Geelong",
+  "url": "https://trials.cancervic.org.au/details/vctl_nct07085767",
+  "photo": 16
+ },
+ "NCT07085767|Clinical Trial Site|Heidelberg|03084": {
+  "label": "Austin Health",
+  "url": "https://trials.cancervic.org.au/details/vctl_nct07085767",
+  "photo": 50,
+  "conflict": true
+ },
+ "NCT07085767|Clinical Trial Site|Nedlands|6009": {
+  "label": "Breast Cancer Research Centre – WA",
+  "url": "https://bcrc-wa.com.au/open-clinical-trials/",
+  "photo": 32
+ }
+}
+function applySiteSources(s){
+ for(const l of s.sites){
+  l.local=localSites[[s.id,l.name,l.city,l.zip].join('|')]
+ }
+ s.disputed=s.sites.filter(l=>l.local?.conflict)
+ s.sites=s.sites.filter(l=>!l.local?.conflict)
+}
+function siteSource(l){
+ return l.local?`<a href="${esc(l.local.url)}" target="_blank" rel="noopener noreferrer">Site source ↗</a>`:''
+}
 function siteLabel(l){
- return l.name.trim()||'Study site'
+ return l.local?.label||l.name.trim()||'Study site'
 }
 // Wikimedia Commons photo IDs and credits are paired in hospitals/index.html.
 // Only use known facility names. A nearby suburb alone cannot identify a site.
@@ -129,7 +188,7 @@ const hospitalPhotos=[
 ]
 function hospitalImage(l){
  const key=(l.name+' '+l.city).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
- const photo=/moorabbin|east melbourne|mount kuring gai|mount druitt/.test(key)?null:hospitalPhotos.find(([pattern])=>pattern.test(key))
+ const photo=l.local?[null,l.local.photo]:/moorabbin|east melbourne|mount kuring gai|mount druitt/.test(key)?null:hospitalPhotos.find(([pattern])=>pattern.test(key))
  return `<span class="hospitalThumb" aria-hidden="true"><svg viewBox="0 0 64 52" fill="none"><path fill="#d1e1f6" d="M0 0h64v52H0z"/><circle cx="51" cy="11" r="6" fill="#fff3c9"/><path fill="#7589ac" d="M6 23h52v23H6z"/><path fill="#fff" d="M20 10h24v36H20z"/><path stroke="#be3563" stroke-width="3" d="M32 14v10m-5-5h10"/><path stroke="#badef5" stroke-width="4" stroke-dasharray="5 3" d="M9 30h48M9 37h48"/><path fill="#455478" d="M27 38h10v9H27z"/><path stroke="#8296ab" stroke-width="2" d="M0 47h64"/></svg>${photo?`<img loading="lazy" alt="" src="./hospitals/${photo[1]}.jpg" onerror="this.remove()">`:''}</span>`
 }
 function siteText(l){return [siteLabel(l),l.city,l.state,originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
@@ -211,7 +270,8 @@ function card(s){
 
 function sitePanel(s){
  const l=selected(s)
- return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div></div></div>
+ return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div>${siteSource(l)}</div></div>
+ ${s.disputed.map(x=>`<div class="siteConflict">${hospitalImage(x)}<div><b>${esc(siteLabel(x))}, ${esc(x.city)}</b><br>Cancer Council Victoria lists this site as closed. ClinicalTrials.gov lists it as recruiting. Check with the team before travelling. ${siteSource(x)}</div></div>`).join('')}
  ${s.sites.length>1?`<details id="sites"><summary>Australian sites (${s.sites.length})</summary>
  <p>Choose a hospital. This includes sites outside your filters. Distances are straight-line estimates.</p>
  ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${hospitalImage(x)}<span>${x===l?'✓ ':''}${esc(siteText(x))}</span></button>`).join('')}</details>`:''}`
