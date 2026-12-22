@@ -29,9 +29,9 @@ function updateSaved(){ $('#saved').innerHTML=icon('heart',17,saved.size?'#fda6b
 function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3500)}
 function popup(html){modal.innerHTML='<button aria-label="Close" class="close" onclick="modal.close()">'+icon('close')+'</button>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0;const heading=modal.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
 function about(){popup(`<h2>About this finder</h2><p>Eva checks <a href="${apiURL}" target="_blank" rel="noreferrer">ClinicalTrials.gov</a> when you open this page. The same Australia-wide search runs for everyone. The registry is maintained by the US National Library of Medicine. Study sponsors provide the records.</p><p>We include studies that list a breast-related condition, overall recruiting status and a recruiting Australian location. Studies covering several cancers may have different openings at each hospital. Confirm the breast cancer group directly with the team.</p>
- <p>A purple tick means the trial ID was also listed on <a href="${limDirectory}" target="_blank" rel="noreferrer">Professor Lim’s trials page</a> on 21 Dec 2026. An unverified study has no matching ID on that page. The ticks describe listing sources only. The team must confirm openings and eligibility.</p><p>Eva summarises studies in plain language and keeps the original wording in each overview. Eva groups studies by purpose and checks published age ranges. Selected records also have limited stage and receptor filters. Changes to those records disable these extra filters pending review. Clinical staff have not validated this tool. It cannot determine eligibility.</p>
+ <p>A green verification tick means the trial ID was also listed on <a href="${limDirectory}" target="_blank" rel="noreferrer">Professor Lim’s trials page</a> on 21 Dec 2026. An unverified study has no matching ID on that page. The ticks describe listing sources only. The team must confirm openings and eligibility.</p><p>Eva summarises studies in plain language and keeps the original wording in each overview. Eva groups studies by purpose and checks published age ranges. Individual studies can also check stage, tumour tests, past treatments and selected exclusions. An unanswered question stays open. Changes to those records disable these extra filters pending review. Clinical staff have not validated this tool. It cannot determine eligibility.</p>
  <p>New treatments includes trials testing treatment approaches. General research includes observation, diagnosis, prevention and other purposes. When you enter a postcode, we sort by the closest listed site. Distances are straight-line estimates using postcode and suburb coordinates derived from <a href="https://download.geonames.org/export/zip/" target="_blank" rel="noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and ClinicalTrials.gov. Otherwise we order by breast cancer relevance and site coverage.</p>
- <p>Quiz answers stay in memory unless you opt in to remembering them on this browser or register demo interest. Registration copies your answers, demo contact details and messages into browser storage, visible to both roles until deleted. Saved study IDs, demo nickname and preferences stay in this browser. You can remove your local profile in My trials. Contact lookup requests the selected record from ClinicalTrials.gov. No quiz answers go with that request. Don’t save on shared devices.</p><p>${esc(statusText)}</p><a href="https://clinicaltrials.gov/about-site/terms-conditions" target="_blank" rel="noopener">Registry terms of use</a>`)}
+ <p>Quiz answers stay in memory unless you opt in to remembering them on this browser or register demo interest. Registration copies relevant answers, demo contact details and messages into browser storage, visible to both roles until deleted. Saved study IDs, demo nickname and preferences stay in this browser. You can remove your local profile in My trials. Contact lookup requests the selected record from ClinicalTrials.gov. No quiz answers go with that request. Don’t save on shared devices.</p><p>${esc(statusText)}</p><a href="https://clinicaltrials.gov/about-site/terms-conditions" target="_blank" rel="noopener">Registry terms of use</a>`)}
 // NCT identifiers listed by Professor Lim on 21 Dec 2026. This identifies a listing only.
 const limDirectory='https://therepublicus.github.io/drlim-homepage-v1/clinical-trials.html'
 const limIds=new Set(['NCT07173751','NCT04947189','NCT06926920','NCT06784193'])
@@ -138,13 +138,17 @@ function prepare(rows){
  s.blurb=review?.desc||'The registry lists breast cancer among the conditions studied. Open the original study overview for details and ask the team which groups are open.'
  s.shortPlan=review?.card||s.blurb
  s.current=!!review
+ s.checks=studyChecks(s,review)
  s.takeaways=review?.takeaways
  s.rule=review?.rule||''
  s.focused=review?.breastOnly??s.conditions.every(c=>/breast|tnbc|dcis/i.test(c))
  s.rank=ranked.includes(s.id)?1000-ranked.indexOf(s.id):(s.focused?100:0)+s.sites.length
  s.search=[s.id,s.name,s.title,s.blurb,s.shortPlan,s.sponsor,...s.conditions,...s.sites.flatMap(l=>[l.city,l.name,l.zip,l.state])].join(' ').toLowerCase()
  }
- return rows.sort((a,b)=>b.rank-a.rank||b.updated.localeCompare(a.updated))
+ const sequence=[0,0]
+ rows.sort((a,b)=>b.rank-a.rank||b.updated.localeCompare(a.updated))
+ for(const study of rows)study.art=sequence[Number(study.type==='General research')]++
+ return rows
 }
 function tests(s){
  const [min,max]=s.age,r=s.rule,stages='DELM'.split('').map((l,i)=>r.includes(l)?i:-1).filter(i=>i!==-1),out=[]
@@ -152,7 +156,7 @@ function tests(s){
  if(stages.length)out.push([1,'Disease extent',stages.map(i=>quiz[1][1][i]).join(' or '),v=>stages.includes(v)])
  if(/[+-]/.test(r))out.push([2,'HER2',r.includes('+')?'Positive':'Negative',v=>v===(r.includes('+')?0:1)])
  if(/[hn]/.test(r))out.push([3,'Hormone receptors',r.includes('h')?'Positive':'Negative',v=>v===(r.includes('h')?0:1)])
- return out
+ return out.concat(s.checks||[])
 }
 function bad(s,a=answers){return tests(s).some(([i,,,ok])=>i in a&&a[i]!==-1&&!ok(a[i]))}
 function pool(maxKm=radius(),a=answers,code=originCode(),only=limOnly){return all.filter(s=>book?saved.has(s.id):(!only||limIds.has(s.id))&&!bad(s,a)&&cardSites(s,maxKm,code).length>0&&s.search.includes(term.trim().toLowerCase()))}
@@ -363,7 +367,7 @@ function openInterest(id){
  if(existing)return showInterest(existing)
  const s=all.find(t=>t.id===id)
  if(!canRegister(s))return popup('<h2>Review this study</h2><p>This study is no longer in the list or conflicts with your answers.</p>'+official(id))
- const fields=quiz.map((_,i)=>i).filter(i=>i<6||i in answers).map(i=>[sharedFields[i],i in answers?answerName(i):'Unanswered'])
+ const fields=[4,5,...tests(s).map(t=>t[0])].map(i=>[sharedFields[i],i in answers?answerName(i):'Unanswered'])
  const previous=demoRows()[0]
  popup(`<div class="kicker">Listed by Kinghorn · Demo</div><h2>Register interest</h2>
  <strong>${esc(s.name)}</strong><p class="subtle">${id} · Kinghorn Cancer Centre, Darlinghurst</p>
@@ -446,22 +450,26 @@ function refine(id='',i=null){
  if(i===4)return locationPrompt()
  if(i===5)return travelPrompt(true)
  const [q,opts,why]=quiz[i]
- popup(`<div class="kicker">${t?'Study check':choices[category]} · ${steps.indexOf(i)+1} of ${steps.length}</div><h2>${q}</h2>
+ const item=t&&tests(t).find(row=>row[0]===i)
+ const explanation=item?.[4]?`<b>${item[4]} check</b> · Study requirement · ${esc(item[2])}<br>${esc(why)} ${official(id,'Read the criteria','#eligibility')}`:esc(why)
+ const progress=t?steps.filter(k=>k in answers&&k!==i).length+1:steps.indexOf(i)+1
+ popup(`<div class="kicker">${t?'Study check':i>5?'Edit answer':choices[category]} ${!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
+ ${item?.[4]?'<p class="answerHint">Choose “I’m not sure” if you don’t know or haven’t been tested.</p>':''}
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
- <details><summary>Why we ask</summary><p>${why}</p></details>
+ <details><summary>Why we ask</summary><p>${explanation}</p></details>
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option answerChoice" onclick="pick(-1)"><span>I’m not sure</span><span class="answerTotal" data-question="${i}" data-answer="-1"></span>${icon('next')}</button>
- <p class="feedback">${t?'Counts show trials across your search. The study team confirms eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <p class="feedback">${t?'Counts reflect your search. Only the team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
  <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
  if(i===0)$('#ageAnswer').oninput=refreshOptions
  refreshOptions()
  window.pick=v=>{answers[i]=v;persist();limit=9;if(t)updateCheck(t);else{draw()}
- if((t&&bad(t))||steps.every(k=>k in answers)){modal.close();return}
+ if((!t&&i>5)||(t&&bad(t))||steps.every(k=>k in answers)){modal.close();return}
  refine(id)}
  if(i===0)modal.querySelector('form').onsubmit=e=>{e.preventDefault();window.pick(+e.target.querySelector('input').value)}
 }
 function review(id=''){
- popup('<h2>Your answers</h2><p>“I’m not sure” keeps all options for that question.</p>'+memoryBox()+[4,5,0,1,2,3,...topics.map((_,i)=>i+6).filter(i=>i in answers)].map(i=>id&&!tests(all.find(s=>s.id===id)).some(([k])=>i===k)?"":`<button class="edit" onclick="${i>5?'extra('+i+')':"refine('"+id+"',"+i+")"}" >${quiz[i][0]}<span>${i in answers?esc(answerName(i)):'Unanswered'} · Edit</span></button>`).join('')+'<button class="pill" id="forget">Clear answers</button>')
+ popup('<h2>Your answers</h2><p>“I’m not sure” keeps all options for that question.</p>'+memoryBox()+(id?tests(findStudy(id)).map(t=>t[0]):[4,5,0,1,2,3,...Object.keys(answers).map(Number).filter(i=>i>5)]).map(i=>id&&!tests(all.find(s=>s.id===id)).some(([k])=>i===k)?"":`<button class="edit" onclick="${!id&&i>5&&i<11?'extra('+i+')':"refine('"+id+"',"+i+")"}" >${quiz[i][0]}<span>${i in answers?esc(answerName(i)):'Unanswered'} · Edit</span></button>`).join('')+'<button class="pill" id="forget">Clear answers</button>')
  $('#forget').onclick=()=>{answers={};chosen.clear();persist();modal.close();if(id)openTrial(id);else showList()}
 }
 function back(){showList();scrollTo(0,scrollAt)}
@@ -504,6 +512,7 @@ async function load(){
 }
 window.onpopstate=()=>{const id=history.state?.study;if(all.some(t=>t.id===id)){mode='detail';openTrial(id)}else back()}
 quiz.push(...followUps);sharedFields.push('Breast surgery','Current hormone treatment','PIK3CA change','Recurrence','Prior chemotherapy')
+registerQuestions()
 restoreProfile()
 book=location.hash==='#saved';showList();
 if(/^#example-\d+$/.test(location.hash)){

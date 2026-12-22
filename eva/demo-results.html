@@ -195,15 +195,7 @@ const plans=[
 ['Supportive care','6 weeks','Join weekly online sessions.','Complete memory questionnaires before and after the programme.'],
 ['Decision support','2 weeks','Use a treatment guide at your next appointment.','Tell the team how useful you found the guide.'],
 ['Monitoring','1 year','Attend follow-up visits after surgery.','Share your experience in a short survey.']]
-function land(id){
- const k=id===4?0:id===7?1:id===8?2:(id+1)%3,[sky,far,near,dark,bloom,sun]=[['#ffdbce','#fba78e','#d95f70','#812e52','#fff1c6','#ffad39'],['#e6dcf5','#b59adc','#866597','#4a305e','#ffb9b9','#fff3c7'],['#ffe5ad','#fac67d','#ef8764','#942f56','#ffdee2','#fff9e3']][k]
- const flower=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q6 50 0 115" fill="none" stroke="${dark}" stroke-width="3"/><path fill="${dark}" d="M3 65Q-40 61-38 27Q-6 33 3 65M3 44Q8 15 40 17Q27 46 3 44"/>${Array.from({length:9},(_,i)=>'<ellipse rx="8" ry="20" cy="-19" fill="'+bloom+'" transform="rotate('+40*i+')"/>').join('')}<circle r="10" fill="#f9983b"/></g>`
- return `<svg class="land" preserveAspectRatio="xMidYMid slice" viewBox="0 0 380 152" aria-hidden="true"><path fill="${sky}" d="M0 0H380V152H0Z"/><circle cx="201" cy="72" r="44" fill="${sun}"/>${k===1?'<circle cx="219" cy="54" r="39" fill="'+sky+'"/>':''}
- <path fill="${far}" d="M0 77Q49 37 149 87T380 54V152H0Z"/><path fill="${near}" d="M0 136C115 153 226 38 380 94V152H0Z"/>
- <path fill="${dark}" d="M0 96Q95 85 201 134T380 105V152H0Z"/>
- ${flower(80,79,1.02,-19)}${flower(28,110,.66,9)}${flower(315,111,.8,19)}${flower(364,91,.56,10)}
- <g fill="#fff">${[[126,42],[273,60],[106,17],[250,26]].map(([x,y],j)=>'<path transform="translate('+x+' '+y+') scale('+(j<2?1:.55)+')" d="M0-13Q1 0 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13"/>').join('')}</g></svg>`
-}
+function land(id){return studyIllustration(id,cat(id)===2)}
 function meta(t){return `<div class="meta"><span class="inline">${icon('pin',17)}${t.id===8||t.id===9?'Online':t.city}</span><span class="inline">${icon('time',17)}${plans[t.id][1]}</span></div>`}
 function saveBtn(t,small=false){return `<button class="${small?'save':'pill'}" aria-label="Save ${t.name}" aria-pressed="${saved.has(t.id)}" onclick="toggleSave(${t.id},this)">${small?icon('heart',21,saved.has(t.id)?'#f48ba0':'none'):heart(t.id)}</button>`}
 function leave(){const id=target?.id;target=null;editing=false;if(id!=null){detail(id);return}if(returnTo==='quiz'){msg='';quiz()}else if(returnTo==='detail')detail(selected);else list(returnTo==='saved')}

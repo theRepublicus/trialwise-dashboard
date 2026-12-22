@@ -144,3 +144,6 @@
  .capacity .progressValue{flex-direction:column;gap:3px}
  .capacity .progressValue progress{width:40px;height:4px}
 }
+.capacityArt{float:left;display:block;margin:0 12px 0 0}
+.capacityArt .land{width:58px;height:43px;border-radius:10px;display:block}
+@media(max-width:840px){.capacityArt .land{width:45px;height:36px}.capacityArt{margin-right:8px}}

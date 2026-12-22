@@ -343,3 +343,15 @@ body .evaBrief summary:after,body .evaBrief summary::-webkit-details-marker{disp
  .evaBrief ul{font-size:15px;padding:11px 0 10px 16px}
  .briefSource{font-size:12px;padding-bottom:12px}
 }
+.studyHeading{display:flex;align-items:flex-start;gap:14px;margin:2px 0 16px}
+.studyHeading .land{display:block;flex:none;width:78px;height:56px;border-radius:13px}
+body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margin:0;min-width:0;align-self:center;text-wrap:pretty}
+.navigator .studyHeading .land{width:108px;height:78px;border-radius:18px}
+.answerHint{font-size:14px;color:#555563;line-height:1.45}
+@media(max-width:600px){
+ .studyHeading{gap:11px}
+ .studyHeading .land{width:60px;height:44px;border-radius:11px}
+ .navigator .studyHeading .land{width:68px;height:50px;border-radius:12px}
+ body .trial .copy .studyHeading h3{font-size:20px}
+ body .navigator .intro .studyHeading h1{font-size:25px}
+}

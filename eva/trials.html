@@ -110,14 +110,14 @@ function renderStudies(){
  $('#activeStudies').innerHTML=`<div class="row capacityHead"><div><h2>Active studies</h2><span>Kinghorn Cancer Centre · Demo registrations and targets</span></div>
  <button class="targetEdit" onclick="editTargets()">Edit targets</button></div>
  <div class="panel"><table aria-label="Active studies" class="capacity"><thead><tr><th>Study</th><th>Registered interest</th><th>Screening</th><th>Enrolled</th><th>Target</th><th>Remaining</th></tr></thead>
- <tbody>${list.map(t=>{
+ <tbody>${list.map((t,index)=>{
  const patients=records.filter(r=>r?.trial===t.id)
  const interested=patients.filter(r=>[0,1,2].includes(r.stage)).length
  const screening=patients.filter(r=>r.stage===3).length
  const enrolled=patients.filter(r=>r.stage===4).length
  const goal=Number(targets[t.nct])||t.goal
  const selected=$('#study').value===String(t.id)
- return `<tr class="${selected?'chosen':''}"><td><button aria-pressed="${selected}" onclick="focusStudy(${t.id})">${esc(t.short)} ${icon('next',14)}</button><a target="_blank" rel="noreferrer" href="https://clinicaltrials.gov/study/${t.nct}">${t.nct}</a></td>
+ return `<tr class="${selected?'chosen':''}"><td><span class="capacityArt">${studyIllustration(index)}</span><button aria-pressed="${selected}" onclick="focusStudy(${t.id})">${esc(t.short)} ${icon('next',14)}</button><a target="_blank" rel="noreferrer" href="https://clinicaltrials.gov/study/${t.nct}">${t.nct}</a></td>
  <td>${interested}</td><td>${screening}</td><td><div class="progressValue"><b>${enrolled}</b><progress max="${goal}" value="${enrolled}" aria-label="${esc(t.short)} enrolment progress"></progress></div></td><td>${goal}</td><td><span class="remaining">${Math.max(0,goal-enrolled)}</span></td></tr>`
  }).join('')}</tbody></table></div>
  <div class="studyFoot">Select a study to filter patients. Registered interest includes new, under review and contacted patients. Only enrolled patients count towards the target.</div>`
@@ -276,15 +276,7 @@ function applyStatus(e){e.preventDefault();const r=records[current],s=+$('#chang
  local=EvaDemo.update(r.id,s);records=EvaDemo.getAll();dlg.close();filter=-1;$('#stage').value='';refresh();if(local)toast(r.name+' · '+statuses[s])}
 function confirmReset(){EvaDemo.reset();try{localStorage.removeItem("eva.patient.v2");localStorage.removeItem(targetKey);localStorage.removeItem(localKey)}catch{}location.reload()}
 function resetDemo(){pop('<h2>Reset demo?</h2><p>Restore sample registrations and trials. This deletes new trials, saved patient data, registrations and messages for both roles.</p><div class="actions"><button class="action" onclick="dlg.close()">Cancel</button><button class="action primary" onclick="confirmReset()">Reset demo</button></div>')}
-function land(id){
- const k=id===8?2:(id+1)%3,[sky,far,near,dark,bloom,sun]=[['#ffdbce','#fba78e','#d95f70','#812e52','#fff1c6','#ffad39'],['#e6dcf5','#b59adc','#866597','#4a305e','#ffb9b9','#fff3c7'],['#ffe5ad','#fac67d','#ef8764','#942f56','#ffdee2','#fff9e3']][k]
- const flower=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q6 50 0 115" fill="none" stroke="${dark}" stroke-width="3"/><path fill="${dark}" d="M3 65Q-40 61-38 27Q-6 33 3 65M3 44Q8 15 40 17Q27 46 3 44"/>${Array.from({length:9},(_,i)=>'<ellipse rx="8" ry="20" cy="-19" fill="'+bloom+'" transform="rotate('+40*i+')"/>').join('')}<circle r="10" fill="#f9983b"/></g>`
- return `<svg class="land" preserveAspectRatio="xMidYMid slice" viewBox="0 0 380 152" aria-hidden="true"><path fill="${sky}" d="M0 0H380V152H0Z"/><circle cx="201" cy="72" r="44" fill="${sun}"/>${k===1?'<circle cx="219" cy="54" r="39" fill="'+sky+'"/>':''}
- <path fill="${far}" d="M0 77Q49 37 149 87T380 54V152H0Z"/><path fill="${near}" d="M0 136C115 153 226 38 380 94V152H0Z"/>
- <path fill="${dark}" d="M0 96Q95 85 201 134T380 105V152H0Z"/>
- ${flower(80,79,1.02,-19)}${flower(28,110,.66,9)}${flower(315,111,.8,19)}${flower(364,91,.56,10)}
- <g fill="#fff">${[[126,42],[273,60],[106,17],[250,26]].map(([x,y],j)=>'<path transform="translate('+x+' '+y+') scale('+(j<2?1:.55)+')" d="M0-13Q1 0 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13"/>').join('')}</g></svg>`
-}
+
 Object.assign(paths,{plus:'M12 4v16M4 12h16',drop:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',edit:'M3 21l1-5L17 3l4 4L8 20zM14 6l4 4',folder:'M2 5h7l3 3h10v13H2z',live:'M21 12a9 9 0 1 1-9-9m-4 9 4 4L22 5'})
 const mg=$('#manage'),normal=$('main'),localKey='eva.management.1',states=['Draft','Recruiting','Suspended','Closed'],impact=['Hidden from patients while you prepare the study.','Shown to patients with compatible answers. Open to new expressions of interest.','Temporarily hidden from recommendations. New registrations are paused.','Removed from recommendations. No new registrations accepted.'],steps=['Trial details','Eligibility','Questions','Review'],clone=x=>JSON.parse(JSON.stringify(x))
 let catalog,working=null,section=0,area=0,statusFilter=-1,testAnswers={},profileAnswers={},dirty=false,searchTerm='',qFocus=0
@@ -308,7 +300,7 @@ function libraryRows(){
  $('#categories').innerHTML=groups.map((g,j)=>`<button class="${area===j?'on':''}" onclick="area=${j};libraryRows()">${j?icon(j===1?'pill':'sheet',16):''}${g}</button>`).join('')
  $('#totals').innerHTML=[1,2,3,0].map((s,i)=>`<button class="metric ${s===statusFilter?'on':''}" onclick="statusFilter=statusFilter===${s}?-1:${s};libraryRows()" aria-pressed="${s===statusFilter}"><span class="avatar ${['a3','a2','a1','a0'][i]}">${icon(['live','pause','folder','edit'][i],22)}</span><span><b>${subset.filter(t=>t.status===s).length}</b><small>${states[s]}</small></span></button>`).join('')
  const rows=subset.filter(t=>statusFilter===-1||t.status===statusFilter)
- $('#inventory').innerHTML='<div class="trrow head"><span>Study</span><span>Category</span><span>Questions</span><span>Interest</span><span>Recruitment</span><span></span></div>'+ (rows.map(t=>{const count=records.filter(r=>r?.trial===t.id&&r.stage>=0).length;return `<div class="trrow"><button class="trName" onclick="editStudy(${t.id})">${land(t.id)}<span><b>${esc(t.name)}</b><small>${esc(t.code)} · ${esc(t.city)}</small></span></button><span class="mini">${icon(t.category===1?'pill':'sheet',16)}${groups[t.category]}</span><span>${t.rules.length}<span class="mobileLabel"> questions</span></span><span>${count?'<button class="miniBtn" onclick="registrations('+t.id+')">'+count+' registered</button>':'0 registered'}</span><button style="width:fit-content" aria-label="Recruitment for ${esc(t.name)}" onclick="changeState(${t.id})">${tag(t.status,true)}</button><button class="action slim" onclick="editStudy(${t.id})">Edit</button></div>`}).join('')||'<div class="empty">No trials match.<br><button class="link" onclick="clearLibrary()">Clear filters</button></div>')
+ $('#inventory').innerHTML='<div class="trrow head"><span>Study</span><span>Category</span><span>Questions</span><span>Interest</span><span>Recruitment</span><span></span></div>'+ (rows.map((t,index)=>{const count=records.filter(r=>r?.trial===t.id&&r.stage>=0).length;return `<div class="trrow"><button class="trName" onclick="editStudy(${t.id})">${studyIllustration(index,t.category===2)}<span><b>${esc(t.name)}</b><small>${esc(t.code)} · ${esc(t.city)}</small></span></button><span class="mini">${icon(t.category===1?'pill':'sheet',16)}${groups[t.category]}</span><span>${t.rules.length}<span class="mobileLabel"> questions</span></span><span>${count?'<button class="miniBtn" onclick="registrations('+t.id+')">'+count+' registered</button>':'0 registered'}</span><button style="width:fit-content" aria-label="Recruitment for ${esc(t.name)}" onclick="changeState(${t.id})">${tag(t.status,true)}</button><button class="action slim" onclick="editStudy(${t.id})">Edit</button></div>`}).join('')||'<div class="empty">No trials match.<br><button class="link" onclick="clearLibrary()">Clear filters</button></div>')
 }
 function clearLibrary(){statusFilter=-1;area=0;searchTerm='';management()}
 function registrations(id){route(0);$('#study').value=id;refresh()}
@@ -407,7 +399,7 @@ function reviewPanel(){
 function drawSide(){
  const w=working,side=$('#side')
  if(!side||!w)return
- if(!section){side.innerHTML=land(w.id)+`<div class="pad"><div class="eyebrow">Patient preview</div><h2>${esc(w.name)||'Your study title'}</h2><p>${esc(w.desc)||'The patient summary will appear here.'}</p><div class="mini">${icon(w.category===1?'pill':'sheet',16)} ${groups[w.category]}</div><p class="dim">${esc(w.city)||'Location'} · ${esc(w.duration)||'Time commitment'}</p></div>`;return}
+ if(!section){side.innerHTML=studyIllustration(w.id,w.category===2)+`<div class="pad"><div class="eyebrow">Patient preview</div><h2>${esc(w.name)||'Your study title'}</h2><p>${esc(w.desc)||'The patient summary will appear here.'}</p><div class="mini">${icon(w.category===1?'pill':'sheet',16)} ${groups[w.category]}</div><p class="dim">${esc(w.city)||'Location'} · ${esc(w.duration)||'Time commitment'}</p></div>`;return}
  if(section===1){side.innerHTML=`<div class="pad"><div class="eyebrow">Matching summary</div><h3>${w.rules.length} ${w.rules.length===1?'criterion':'criteria'}</h3>${w.rules.map(r=>`<div class="reviewRow"><span><b>${esc(r.label)}</b><small>${esc(summaryRule(r))}</small></span>${icon(ruleOK(r)?'check':'why',18)}</div>`).join('')}<div class="soft green"><b>Previous answers carry over</b><p>Eva reuses shared questions from the finder. Only missing information needs a new question.</p></div></div>`;return}
  if(section===2){let r=w.rules[qFocus];side.innerHTML=`<div class="pad"><div class="eyebrow">Patient preview · ${qFocus+1} of ${w.rules.length}</div>${questionHTML(r,false)}<button class="action wideBtn" onclick="go(3)">Test full check →</button></div>`;return}
  simulate()
