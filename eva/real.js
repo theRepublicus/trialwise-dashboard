@@ -267,11 +267,12 @@ function filtered(){
  const closest=new Map(rows.map(s=>[s,siteKm(cardSites(s)[0])]))
  return rows.sort((a,b)=>closest.get(a)-closest.get(b))
 }
-function switchCat(i){category=i;limit=9;draw()}
+function switchCat(i){editingAnswer=null;category=i;limit=9;draw()}
 function clearAll(){lastInline=null;chosen.clear();limOnly=false;term='';locationFilter='';answers={};persist();limit=9;browse()}
 function browse(){history.replaceState(null,'',location.pathname);book=false;showList()}
 function shortlist(){section='saved';limit=9;history.replaceState(null,'','#saved');book=true;showList()}
 function filterPanel(){
+ if(editingAnswer!==null){editingAnswer=null;draw()}
  const rows=filtered(),count=matching(radius(),answers,originCode(),true).length
  const more=useful().some(i=>!(i in answers))
  const health=[0,1,2,3].find(i=>!(i in answers)&&rows.some(s=>tests(s).some(t=>t[0]===i)))
@@ -289,63 +290,118 @@ function filterPanel(){
  </div>`)
 }
 function showList(){
+ editingAnswer=null
  mode='list';token++;focused='';updateSaved()
  main.innerHTML=`<section class="wide results">
  ${book?'<h1>My trials</h1><div class="short"><button onclick="browse()">← Find trials</button></div>':`<div class="kicker mobileTitle">Breast cancer trials</div>
  <div class="categoryHeading"><h1></h1><button id="switchCategory" onclick="switchCat(1-category)"></button></div>
  <div class="searchRow"><label>${icon('search',19)}<input id="query" type="search" aria-label="Search studies by treatment, hospital, suburb or ID" placeholder="Search studies" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <button class="primary" id="refine" onclick="filterPanel()">${icon('filter',18)} <span>Add filters</span></button></div>
- <div class="summaryRow"><span id="resultTotal" role="status"></span><button class="nearButton" id="near" onclick="originCode()?travelPrompt():locationPrompt(true)"></button>
+ <div class="summaryRow"><span id="resultTotal" role="status"></span><button class="nearButton" id="near" onclick="editInline(originCode()?5:4)"></button>
  <button id="activeScope" onclick="filterPanel()"></button></div>`}
  <div id="myInterests"></div><div id="hits"></div>
  <div class="registryStatus" ${book?'hidden':''}><span id="source" role="status"></span><button onclick="about()">How this works</button></div></section>`
  draw();scrollTo(0,0)
 }
-let lastInline=null
+let lastInline=null,editingAnswer=null
+function pillIndices(){
+ return [4,5,...Object.keys(answers).map(Number).filter(i=>i!==4&&i!==5)]
+  .filter(i=>i in answers&&quiz[i]&&(i!==4||originCode())&&(i!==5||originCode()&&answers[i]>=0))
+}
+function answerPills(){
+ const ids=pillIndices()
+ if(!ids.length)return ''
+ return `<div class="answerPills" role="group" aria-label="Your answers. Select an answer to change it.">${ids.map(i=>{
+  const value=answerName(i)
+  const field=sharedFields[i]
+  const label=esc(field+' · '+value)
+  const short=answers[i]===-1?field+' · Unsure':i===4?'Postcode '+value:i===5?value:i===0?'Age '+answers[i]:i===1||i===2?value:i===3?'Hormone receptors · '+(answers[i]===0?'Positive':'Negative'):field+' · '+value
+  return `<span class="answerPill"><button type="button" class="changeAnswer" data-edit="${i}" aria-label="Change ${label}" aria-pressed="${editingAnswer===i}" onclick="editInline(${i})">${esc(short)}</button><button type="button" class="removeAnswer" data-remove="${i}" aria-label="Remove ${label}" onclick="removeInline(${i})">×</button></span>`
+ }).join('')}</div>`
+}
+function editInline(i){
+ editingAnswer=editingAnswer===i?null:i
+ draw()
+ if(editingAnswer===null){
+  const trigger=$('[data-edit="'+i+'"]')||$('#near')
+  trigger.focus({preventScroll:true})
+ }else focusInline()
+}
+function removeInline(i){
+ delete answers[i]
+ if(i===4)delete answers[5]
+ if(i===4||i===5)chosen.clear()
+ lastInline=null
+ editingAnswer=null
+ redrawInline()
+}
 function nextFilter(rows){
  const keys=[2,3,'cdk','pik','advancedRx','er','enhertu','fulv','chemoBefore','cps','brca','pdl','gene','tp','herLow','priorRT','trop','kat','cdk2','lineM','progressAI','plannedICI',1,0]
  const available=new Set(rows.flatMap(s=>tests(s).map(([i])=>i)))
- const next=keys.map(key=>typeof key==='number'?key:questionIndex.get(key)).find(i=>available.has(i)&&!(i in answers))
+ const editing=editingAnswer!==null
+ const next=editingAnswer??keys.map(key=>typeof key==='number'?key:questionIndex.get(key)).find(i=>available.has(i)&&!(i in answers))
  const undo=lastInline&&lastInline.category===category&&answers[lastInline.i]===lastInline.value?
   '<button class="undoFilter" onclick="undoInline()">Undo last answer</button>':''
  if(next===undefined)return undo?`<div class="filterNext filterDone" tabindex="-1">${rows.length?'Results updated.':'No trials match these answers.'} ${undo}</div>`:''
  const [question,options,why]=quiz[next]
- const choice=(label,v)=>`<button type="button" class="inlineChoice" onclick="answerInline(${next},${v})"><span>${esc(label)}</span><small>${trialTotal(previewCount(next,v))}</small></button>`
+ const choice=(label,v)=>{
+  const n=next===5?matching(distances[v]??Infinity).length:previewCount(next,v)
+  return `<button type="button" class="inlineChoice" aria-pressed="${answers[next]===v}" onclick="answerInline(${next},${v})"><span>${esc(label)}</span><small>${trialTotal(n)}</small></button>`
+ }
+ const postcode=next===4
+ const inputValue=postcode?originCode():answers[0]>=0?answers[0]:''
+ const form=next===0||postcode?`<form class="inlineAge" onsubmit="event.preventDefault();applyNumber(this.elements.entry,${next})">
+ <input name="entry" value="${esc(inputValue)}" inputmode="numeric" required ${postcode?'aria-label="Postcode" autocomplete="postal-code" pattern="[0-9]{4}" maxlength="4" placeholder="Postcode"':'aria-label="Age in years" type="number" min="0" max="120" step="1" placeholder="Age in years"'} oninput="numberPreview(this,${next})">
+ <button class="inlineChoice">Apply ${postcode?'postcode':'age'} <small aria-live="polite" ${inputValue===''?'hidden':''}>${trialTotal(rows.length)}</small></button></form>`:''
  return `<section class="filterNext" aria-labelledby="inlineQuestion">
- <div class="filterLabel"><span>Narrow your results</span>${undo}</div>
+ <div class="filterLabel"><span>${editing?(next in answers?'Change your answer':'Filter by location'):'Narrow your results'}</span>${editing?`<button class="undoFilter" onclick="editInline(${next})">Cancel</button>`:undo}</div>
  <h2 id="inlineQuestion" tabindex="-1">${esc(question)}</h2>
  <div class="inlineOptions">
- ${next===0?`<form class="inlineAge" onsubmit="event.preventDefault();answerInline(0,this.elements.age.valueAsNumber)">
- <input aria-label="Age in years" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" required placeholder="Age in years" oninput="agePreview(this)">
- <button class="inlineChoice">Apply age <small aria-live="polite" hidden></small></button></form>`:options.map(choice).join('')}
- ${choice('I’m not sure',-1)}</div>
- <details><summary>Why we ask</summary><p>${esc(why)} If you’re unsure, you can keep all your current results.</p></details>
+ ${form||options.map(choice).join('')}
+ ${next===4||next===5?'':choice('I’m not sure',-1)}</div>
+ <details><summary>Why we ask</summary><p>${esc(why)}${next===4||next===5?'':' If you’re unsure, you can keep all your current results.'}</p></details>
  </section>`
 }
-function agePreview(input){
+function numberPreview(input,i){
+ input.setCustomValidity('')
  const count=input.form.querySelector('small')
+ if(i===4&&input.validity.valid&&!postalPoints[input.value])input.setCustomValidity('Enter a recognised Australian postcode.')
  count.hidden=!input.validity.valid
- count.textContent=count.hidden?'':trialTotal(previewCount(0,input.valueAsNumber))
+ count.textContent=count.hidden?'':trialTotal(i===4?matching(radius(),answers,input.value).length:previewCount(0,input.valueAsNumber))
+}
+function applyNumber(input,i){
+ numberPreview(input,i)
+ if(input.reportValidity())answerInline(i,i===4?input.value:input.valueAsNumber)
 }
 function answerInline(i,value){
- if(i in answers)return
- lastInline={i,value,category}
+ if(i in answers&&editingAnswer!==i)return
+ if(i===4||i===5)chosen.clear()
+ lastInline={i,value,category,previous:answers[i]}
  answers[i]=value
+ editingAnswer=i===4&&!(5 in answers)?5:null
  redrawInline()
 }
 function undoInline(){
  if(!lastInline)return
- delete answers[lastInline.i]
+ const {i,previous}=lastInline
+ if(previous===undefined)delete answers[i]
+ else answers[i]=previous
+ if(i===4||i===5)chosen.clear()
  lastInline=null
+ editingAnswer=null
  redrawInline()
 }
 function redrawInline(){
  persist()
  limit=9
  draw()
+ focusInline()
+}
+function focusInline(){
  const heading=$('#inlineQuestion')||$('.filterDone')||$('#resultTotal')
  heading.focus({preventScroll:true})
- if(heading.getBoundingClientRect().top<0)heading.scrollIntoView({block:'start'})
+ const box=heading.getBoundingClientRect()
+ if(box.top<0||box.bottom>innerHeight-80)heading.scrollIntoView({block:'start'})
 }
 function draw(){
  updateSaved()
@@ -361,7 +417,8 @@ function draw(){
  const other=choices[1-category]
  $('#switchCategory').textContent='View '+other.toLowerCase()+(ready?' ('+p.filter(s=>s.type===other).length+')':'')
  $('#resultTotal').textContent=ready?rows.length+(rows.length===1?' study':' studies'):'Loading…'
- $('#near').innerHTML=icon('pin',16)+(originCode()?(isFinite(radius())?radius()+' km from ':'All distances from ')+originCode():'Add postcode')
+ $('#near').hidden=!!originCode()&&answers[5]>=0
+ $('#near').innerHTML=icon('pin',16)+(originCode()?'Set travel distance':'Add postcode')
  $('#activeScope').textContent=[locationFilter,limOnly?'Kinghorn':''].filter(Boolean).join(' · ')
  $('#activeScope').hidden=!$('#activeScope').textContent
  const source=$('#source')
@@ -372,6 +429,7 @@ function draw(){
  updateHint()
  $('#hits').innerHTML=`<div class="sr" role="status">${countText()}</div>
  ${!checking&&!live&&ready?'<div class="notice">Live status unavailable. Results are from a dated snapshot and may have changed. Check the official record before making plans. <button class="help" onclick="load()">Retry</button></div>':''}
+ ${answerPills()}
  ${nextFilter(rows)}
  ${rows.length?`<div class="cards">${rows.slice(0,limit).map(card).join('')}</div>`:ready?emptyState():checking?'Loading studies…':'Unable to load studies.'}
   ${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies ↓</button>':''}
@@ -484,7 +542,7 @@ function countText(){
 function updateHint(){
  const btn=$('#refine')
  if(!btn)return
- const n=Number(!!locationFilter)+Number(limOnly)+Number(!!originCode())+Object.keys(answers).filter(k=>+k!==4&&+k!==5&&answers[k]!==-1).length
+ const n=Number(!!locationFilter)+Number(limOnly)+pillIndices().length
  const complete=n>0
  btn.querySelector('span').textContent=complete?'Filters ('+n+')':'Add filters'
  if(!hinted&&!modal.open&&!complete&&ready){hinted=true;btn.classList.add('prompt')}

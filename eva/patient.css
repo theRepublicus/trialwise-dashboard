@@ -422,3 +422,13 @@ body .trial:hover{transform:none}
  .inlineAge .inlineChoice{flex:auto}
  .inlineChoice{gap:7px;padding:8px 10px}
 }
+body .summaryRow #near[hidden]{display:none}
+.answerPills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.answerPill{display:inline-flex;align-items:stretch;max-width:100%;border:1px solid #dedee7;background:white;color:#373747;border-radius:20px}
+.answerPill button{color:inherit;font-size:14px;font-weight:550;line-height:1.3;min-height:36px}
+.answerPill .changeAnswer{min-width:0;padding:7px 7px 7px 14px;text-align:left;overflow-wrap:anywhere;border-radius:20px 0 0 20px}
+.answerPill .removeAnswer{flex:none;font-size:19px;width:34px;color:#686879;border-radius:0 20px 20px 0}
+.answerPill button:hover,.answerPill:has([aria-pressed=true]),.inlineChoice[aria-pressed=true]{color:var(--accent);background:#fff0f4}
+.answerPill:has([aria-pressed=true]),.inlineChoice[aria-pressed=true]{border-color:var(--accent)}
+.answerPill button:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:740px){.answerPills{gap:6px}.answerPill button{min-height:40px}.answerPill .removeAnswer{width:38px}}
