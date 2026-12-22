@@ -20,6 +20,7 @@
 <aside id="record" aria-label="Patient information"></aside></div>
 </main><section class="library" id="manage" style="width:min(92%,1350px);margin:auto" hidden></section><footer class="row fine"><span>Fictional patients · Local demo only · No messages leave this browser</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>
 <dialog></dialog><div class="notice" role="status"></div>
+<script src="./report-guide.js"></script>
 <script>
 const paths={heart:'M12 21 3 12C-3 5 6 -1 12 6C18 -1 27 5 21 12Z',next:'m9 6 6 6-6 6',arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',why:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',close:'m5 5 14 14M19 5 5 19',layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',sprout:'M12 21v-5C12 8 3 9 2 9c0 6 4 8 10 7ZM12 15C11 6 15 3 22 3q0 10-10 10',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',bloom:'M12 8C6 -1 0 8 7 12C-1 17 7 23 12 16C17 23 25 16 17 12C24 7 17 0 12 8ZM14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'m4 12 5 5L20 6'};
 function icon(k,n=20,f='none'){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="'+f+'"><path d="'+paths[k]+'"/></svg>'}
@@ -405,7 +406,7 @@ function drawSide(){
  simulate()
 }
 function questionHTML(r,interactive){
- return `<h3>${esc(r.q)}</h3><details class="fine"><summary class="link" style="cursor:pointer">Why we ask</summary><p>${esc(r.why)}</p></details>${[...r.opts,'I’m not sure'].map((s,i)=>`<${interactive?'button':'div'} class="opt" ${interactive?'onclick="testPick('+i+')"':''}><span>${esc(s)}</span>${interactive?icon('next',16):''}</${interactive?'button':'div'}>`).join('')}`
+ return `<h3>${esc(r.q)}</h3><p class="fine"><b>Why we ask</b> ${esc(r.why)}</p><p class="fine"><b>Where can I find this?</b> ${reportGuide(/^q[0-9]+$/.test(r.key)?Number(r.key.slice(1)):-1)}</p>${[...r.opts,'I’m not sure'].map((s,i)=>`<${interactive?'button':'div'} class="opt" ${interactive?'onclick="testPick('+i+')"':''}><span>${esc(s)}</span>${interactive?icon('next',16):''}</${interactive?'button':'div'}>`).join('')}`
 }
 function mismatch(r,a){const v=a[r.key];return v!==undefined&&v!==-1&&r.vals.includes(v)===r.exclude}
 function checkRules(t,a){return !t.rules.some(r=>mismatch(r,a))}

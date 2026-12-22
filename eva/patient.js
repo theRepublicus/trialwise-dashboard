@@ -37,7 +37,7 @@ function setMemory(input){
 const followUps=[
  ['Have you had surgery to remove breast cancer?', ['Yes','No'],'Some studies take place after surgery. We can flag those for you.'],
  ['Are you taking hormone therapy for breast cancer now?', ['Yes','No'],'Some studies involve hormone therapy. Ask your oncologist how participation might affect your treatment.'],
- ['Has a tumour test found a PIK3CA gene change?', ['Yes','No'],'Some treatment studies focus on this gene change. Your care team can check your report.'],
+ ['Has a tumour or blood test found a PIK3CA gene change?', ['Yes','No'],'Some trials test medicines for cancers with a PIK3CA gene change.'],
  ['Has your breast cancer returned after treatment?', ['Yes','No'],'Some studies focus on cancer that has returned or grown again.'],
  ['Have you had chemotherapy for breast cancer before?', ['Yes','No'],'Some study groups have specific requirements about earlier chemotherapy.']
 ]
@@ -56,7 +56,7 @@ function extra(i){
  const possible=useful(),k=i??possible.find(n=>!(n in answers))
  if(k==null){modal.close();return}
  const count=matching(radius(),{...answers,[k]:0}).filter(s=>related(s,k)).length
- popup(`<div class="kicker">Optional · Study topics</div><h2>${quiz[k][0]}</h2><details><summary>Why we ask</summary><p>${quiz[k][2]}</p></details>
+ popup(`<div class="kicker">Optional · Study topics</div><h2>${quiz[k][0]}</h2>${questionGuide(k)}
  <p>An unsure answer keeps options open. Choose it if you haven’t been tested.</p>
  ${[0,1,-1].map(v=>`<button class="option" onclick="chooseTopic(${k},${v})">${quiz[k][1][v]||'I’m not sure'}<small>${trialTotal(previewCount(k,v))}${!v?' · '+count+' highlighted':''}</small></button>`).join('')}
  <button class="help short" onclick="modal.close()">Show results</button>`)
@@ -365,6 +365,44 @@ function explainTerms(s){
  const terms=patientTerms.filter(([pattern])=>pattern.test(text))
  return terms.length?`<details class="terms"><summary>Medical terms explained</summary><dl>${terms.map(([,term,meaning])=>`<dt>${term}</dt><dd>${meaning}</dd>`).join('')}</dl></details>`:''
 }
+const progressKey='eva.trialSteps.1'
+let trialProgress={}
+function readProgress(){
+ try{trialProgress=JSON.parse(localStorage.getItem(progressKey)||'{}')||{}}catch{trialProgress={}}
+}
+readProgress()
+function markStep(id,step){
+ if(!step)return toggle(id)
+ const flags=(trialProgress[id]||0)^step
+ if(flags)trialProgress[id]=flags
+ else delete trialProgress[id]
+ try{localStorage.setItem(progressKey,JSON.stringify(trialProgress))}catch{toast('Progress saved for this page only')}
+ refreshSteps(step)
+}
+function refreshSteps(step){
+ const panel=$('.trialSteps')
+ if(!panel)return
+ panel.innerHTML=stepGraphic(focused)
+ if(step!==undefined)panel.querySelectorAll('.stepControl')[step].focus({preventScroll:true})
+}
+function stepGraphic(id){
+ const flags=trialProgress[id]||0
+ const done=[saved.has(id),!!(flags&1),!!(flags&2)]
+ const count=done.filter(Boolean).length,current=done.indexOf(false)
+ const titles=['Save this trial','Share with your medical oncologist','Ask for a referral']
+ const complete=['Saved to My trials','Shared with your medical oncologist','Referral requested']
+ const symbols=['M6 3h12v18l-6-4-6 4z','M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2','M8 4H5v17h14V4h-3M9 2h6v4H9zM12 10v7m-3.5-3.5h7']
+ return `<div class="stepsHead"><h2>Steps</h2><span role="status">${count} of 3 complete</span></div>
+ <div class="stepTrack" aria-hidden="true">${done.map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div>
+ <ol role="list">${titles.map((title,i)=>`<li class="${done[i]?'isDone':current===i?'isNext':''}" ${current===i?'aria-current="step"':''}>
+ <button class="stepControl" ${i===0?'id="heart"':''} aria-pressed="${done[i]}" onclick="markStep('${id}',${i})">
+ <span class="stepSymbol" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[i]}"/></svg></span>
+ <span><small>${done[i]?'Done':current===i?'Next step':'Step '+(i+1)}</small>${done[i]?complete[i]:title}</span>
+ <span class="stepCheck" aria-hidden="true">${done[i]?'✓':''}</span></button>
+ ${i===1?`<div class="stepLinks"><button onclick="copyTrialLink('${id}')">Copy link</button><button onclick="brief(['${id}'])">Download PDF ↓</button></div>`:''}
+ </li>`).join('')}</ol>
+ <div class="stepNote">Tick each step as you go. Only the trial team can confirm eligibility.</div>`
+}
 async function copyTrialLink(id){
  const link=location.origin+location.pathname+'#'+id
  try{
@@ -390,13 +428,7 @@ function openTrial(id){
  <aside class="station"><div class="sheet"><h2>Where can I take part?</h2>${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
  <small id="contactHint"></small></div></div>
- <section class="sheet trialSteps"><h2>Steps</h2>
- <ol>
- <li><div class="stepSave"><b>Save this trial</b>${saveAction(s,true)}</div></li>
- <li><div><b>Share it with your medical oncologist</b>
- <div class="stepLinks"><button class="pill" onclick="copyTrialLink('${id}')">Copy link</button><button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div></div></li>
- <li><div><b>Ask for a referral</b><div class="stepNote">Your oncologist can refer you to the trial team, who’ll check if you can join.</div></div></li>
- </ol></section></aside>
+ <section class="sheet trialSteps">${stepGraphic(id)}</section></aside>
  <section class="sheet registry"><h2>Study details</h2>
  ${explainTerms(s)}
  <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
@@ -494,19 +526,20 @@ function accountForm(savedNow=false){
 }
 function deleteAccount(){
  if(!confirm('Delete this demo profile, saved studies and remembered answers? Demo registrations and messages stay in My trials until deleted separately.'))return
- try{for(const key of [profileKey,savedKey,accountKey])localStorage.removeItem(key)}
+ try{for(const key of [profileKey,savedKey,accountKey,progressKey])localStorage.removeItem(key)}
  catch{toast('Clear site storage in your browser to finish deletion.');return}
- account=null;remember=false;saved.clear();answers={};chosen.clear();modal.close();shortlist()
+ trialProgress={};account=null;remember=false;saved.clear();answers={};chosen.clear();modal.close();shortlist()
 }
 addEventListener('storage',e=>{
- if(![accountKey,savedKey,null].includes(e.key))return
+ if(![accountKey,savedKey,progressKey,null].includes(e.key))return
+ readProgress()
  readAccount()
  try{
  const ids=JSON.parse(localStorage.getItem(savedKey)||'[]')
  saved.clear();for(const id of ids)if(/^NCT\d{8}$/.test(id))saved.add(id)
  }catch{}
  if(mode==='list')draw()
- else updateSaved()
+ else {updateSaved();refreshSteps()}
 })
 
 

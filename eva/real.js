@@ -18,9 +18,9 @@ try{for(const k of JSON.parse(localStorage.getItem(savedKey)||'[]'))if(/^NCT\d{8
 const quiz=[
  ['How old are you?',[], 'Studies often set age limits. Enter your age in whole years, or choose “I’m not sure”.'],
  ['How has your care team described your breast cancer?',['DCIS (stage 0)','Early invasive','Locally advanced','Metastatic (stage 4)'],'Some studies require cancer that has spread, while others are for early disease. Use your current diagnosis. If these words don’t fit, choose “I’m not sure”.'],
- ['What is your HER2 status?',['HER2-positive','HER2-negative'],'HER2 is a protein that can affect which treatments a study tests. Check your latest pathology report or ask your care team.'],
- ['What is your hormone receptor status?',['Positive (ER+ or PR+)','Negative (ER− and PR−)'],'Some studies test medicines that target oestrogen or progesterone receptors. Your report may list these as ER or PR.'],
- ['Where are you based?',[], 'Sort trials by distance.'],
+ ['What is your HER2 status?',['HER2-positive','HER2-negative'],'HER2 is a protein that can affect which treatments a study tests.'],
+ ['What is your hormone receptor status?',['Positive (ER+ or PR+)','Negative (ER− and PR−)'],'Some studies test medicines that target oestrogen or progesterone receptors.'],
+ ['Where are you based?',[], 'Your postcode helps us show the nearest trials first.'],
  ['How far are you willing to travel?',['10 km','25 km','50 km','100 km','Anywhere in Australia'],'Distances are straight-line estimates from your postcode. Actual travel may be longer.']
 ]
 let all=[],reviews={},locationFilter='',term='',category=0,limit=9,answers={},book=false,mode='list',stamp='',ready=false,statusText='',live=false,scrollAt=0,seen=0,token=0,focused='',timer
@@ -209,7 +209,7 @@ function updateDistances(){
 function travelPrompt(continueQuiz=false){
  if(!originCode())return locationPrompt(!continueQuiz)
  popup(`<div class="kicker">${continueQuiz?choices[category]+' · 2 of 6':'Travel distance'}</div>
- <h2>${quiz[5][0]}</h2>
+ <h2>${quiz[5][0]}</h2>${questionGuide(5)}
  <p class="introNote">From <b>${originCode()}</b> · <button class="help" id="changeOrigin">Change postcode</button></p>
  <div id="rangeList">
  ${quiz[5][1].map((label,i)=>`<button class="option rangeChoice" aria-pressed="${answers[5]===i}" data-range="${i}"><span class="rangeName">${label}</span><span class="gain"></span><span class="total"></span>${icon(answers[5]===i?'check':'next',17)}<span class="meter" aria-hidden="true"></span></button>`).join('')}
@@ -234,8 +234,7 @@ function cardSites(s,maxKm=radius(),code=originCode()){
 }
 function locationPrompt(standalone=false){
  popup(`<div class="kicker">${standalone?'Search by location':choices[category]+' · 1 of 6'}</div>
- <h2>Where are you based?</h2>
- <p class="introNote">Enter your Australian postcode to see the closest trial sites first.</p>
+ <h2>Where are you based?</h2>${questionGuide(4)}
  <form id="postcodeForm"><label for="postcode">Postcode</label>
  <input type="text" id="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" placeholder="e.g. 2000" required value="${originCode()}">
  <div id="zipPreview" role="status"></div><div id="postalError" class="no" role="alert"></div>
@@ -343,7 +342,7 @@ function nextFilter(rows){
  const undo=lastInline&&lastInline.category===category&&answers[lastInline.i]===lastInline.value?
   '<button class="undoFilter" onclick="undoInline()">Undo last answer</button>':''
  if(next===undefined)return undo?`<div class="filterNext filterDone" tabindex="-1">${rows.length?'Results updated.':'No trials match these answers.'} ${undo}</div>`:''
- const [question,options,why]=quiz[next]
+ const [question,options]=quiz[next]
  const choice=(label,v)=>{
   const n=next===5?matching(distances[v]??Infinity).length:previewCount(next,v)
   return `<button type="button" class="inlineChoice" aria-pressed="${answers[next]===v}" onclick="answerInline(${next},${v})"><span>${esc(label)}</span><small>${trialTotal(n)}</small></button>`
@@ -359,7 +358,7 @@ function nextFilter(rows){
  <div class="inlineOptions">
  ${form||options.map(choice).join('')}
  ${next===4||next===5?'':choice('I’m not sure',-1)}</div>
- <details><summary>Why we ask</summary><p>${esc(why)}${next===4||next===5?'':' If you’re unsure, you can keep all your current results.'}</p></details>
+ ${questionGuide(next)}
  </section>`
 }
 function numberPreview(input,i){
@@ -441,7 +440,7 @@ function toggle(id){
  let stored=true
  try{localStorage.setItem(savedKey,JSON.stringify([...saved]))}catch{stored=false;toast('Storage unavailable. Saved for this page only.')}
  updateSaved()
- if(mode==='list')draw();else if($('#heart')){$('#heart').innerHTML=heart(id)+(saved.has(id)?' Saved':' Save');$('#heart').setAttribute('aria-pressed',saved.has(id))}
+ if(mode==='list')draw();else refreshSteps(0)
  if(stored&&saved.has(id)&&!account&&!invited&&!book){invited=true;accountForm(true)}
  else if(stored&&saved.has(id))toast('Saved to My trials')
 }
@@ -564,7 +563,7 @@ function refine(id='',i=null){
  popup(`<div class="kicker">${t?'Study check':i>5?'Edit answer':choices[category]} ${!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
  ${item?.[4]?'<p class="answerHint">Choose “I’m not sure” if you don’t know or haven’t been tested.</p>':''}
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
- <details><summary>Why we ask</summary><p>${explanation}</p></details>
+ ${questionGuide(i,explanation)}
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option answerChoice" onclick="pick(-1)"><span>I’m not sure</span><span class="answerTotal" data-question="${i}" data-answer="-1"></span>${icon('next')}</button>
  <p class="feedback">${t?'Counts reflect your search. Only the team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
