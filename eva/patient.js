@@ -112,7 +112,7 @@ function chooseSite(id,n){
  const s=findStudy(id)
  chosen.set(id,s.sites[n])
  openTrial(id)
- $('#contact').focus()
+ $('#contact').focus({preventScroll:true})
 }
 function compareButton(s){
  return `<button class="comparePick" aria-label="Compare ${esc(s.name)}" aria-pressed="${compareSet.has(s.id)}" onclick="pickCompare('${s.id}')">${compareSet.has(s.id)?'✓ Added':'+ Compare'}</button>`
@@ -173,15 +173,33 @@ function card(s){
  <div class="sources">${listingBadge(s.id)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
  </div></article>`
 }
+
 function sitePanel(s){
- const l=selected(s),id=s.id
- return `<div class="kicker">Your study site</div><h2>${esc(siteLabel(l))}</h2><div>${esc(l.city)} · ${esc(l.state)} ${distanceBadge(l)}</div>
- <details id="sites"><summary>Australian sites (${s.sites.length})</summary>
- <p>All listed sites, including those outside your filters. Distances are straight-line estimates.</p>
- ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${id}',${s.sites.indexOf(x)})">${x===l?'✓ ':''}${esc(siteText(x))}</button>`).join('')}</details>
- <button class="primary" id="contact" onclick="contacts('${id}')">Contact study team</button>
- <div aria-live="polite" id="info"></div><div class="official">${official(id,'Registry contacts ↗','#contacts-and-locations')}</div>
- <small>Confirm your group is open at this hospital before travelling.</small>`
+ const l=selected(s)
+ return `<div class="siteIdentity">${icon('pin',19)}<div><b>${esc(siteLabel(l))}</b><div>${esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div></div></div>
+ ${s.sites.length>1?`<details id="sites"><summary>Australian sites (${s.sites.length})</summary>
+ <p>Choose a hospital. This includes sites outside your filters. Distances are straight-line estimates.</p>
+ ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${x===l?'✓ ':''}${esc(siteText(x))}</button>`).join('')}</details>`:''}`
+}
+function enquiry(id){
+ const s=findStudy(id)
+ if(!s)return
+ const site=selected(s)
+ const place=[siteLabel(site),siteLabel(site).includes(site.city)?'':site.city,site.state].filter(Boolean).join(', ')
+ const message=`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? Could you tell me how to apply, whether I need a referral and how often I would need to visit?`
+ popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
+ <strong>${esc(place)}</strong>
+ <p>Call or email the study team and quote <b>${id}</b>. They’ll confirm whether places are available and discuss the next steps. Eva hasn’t sent any details.</p>
+ <div id="interestAction">${interestButton(s)}</div>
+ <h3>Contact the study team</h3><div id="info" role="status"></div>
+ <a class="official" href="${url(id)}#contacts-and-locations" target="_blank" rel="noopener noreferrer">View official contacts →</a>
+ <details><summary>What can I say?</summary><p>${esc(message)}</p><button class="pill" id="copyMessage">Copy enquiry</button></details></div>`)
+ $('#copyMessage').onclick=async e=>{
+ const button=e.currentTarget
+ try{await navigator.clipboard.writeText(message);button.textContent='Copied ✓'}
+ catch{const range=document.createRange();range.selectNodeContents(button.previousElementSibling);getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='Text selected · Copy to use'}
+ }
+ contacts(id)
 }
 function openTrial(id){
  const s=findStudy(id)
@@ -189,28 +207,51 @@ function openTrial(id){
  if(mode==='list'){scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
  mode='detail';focused=id
- main.innerHTML=`<section class="wide navigator"><div class="navline"><button class="help" onclick="history.back()">← Back to ${book?'My trials':'results'}</button><div class="flex"><button id="heart" class="pill" onclick="toggle('${id}')">${heart(id)}${saved.has(id)?' Saved':' Save'}</button><span id="detailCompare">${compareButton(s)}</span><button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div></div>
- <div class="layout"><div class="intro"><div class="kicker">${s.type} · ${esc(s.phase)}</div><h1>${esc(s.name)}</h1>
- <div class="sources">${listingBadge(id)} ${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · Updated ${date(s.updated)}</div><p>${esc(s.blurb)}</p>
- <div class="who"><b>Who it’s for</b> · ${esc(audience(s))}</div></div>
- <aside class="station"><div class="sheet">${sitePanel(s)}</div><div id="interestAction"></div></aside>
- <div class="sheet" id="check"></div>
- <div class="sheet"><h2>What participation involves</h2>${facts(s).slice(1).map(([k,v])=>`<div class="fact"><b>${k}</b><span>${esc(v)}</span></div>`).join('')}
+ const plan=facts(s),timing=plan.slice(2,4).filter(([,v])=>!v.startsWith('Ask ')),questions=plan.slice(2).filter(([,v])=>v.startsWith('Ask '))
+ main.innerHTML=`<section class="wide navigator">
+ <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button><button id="heart" class="pill" onclick="toggle('${id}')">${heart(id)}${saved.has(id)?' Saved':' Save'}</button></div>
+ <div class="layout">
+ <div class="intro"><div class="detailMeta"><div class="kicker">${s.type} · ${esc(s.phase)}</div>${listingBadge(id)}</div><h1>${esc(s.name)}</h1>
+ <p>${esc(s.shortPlan)}</p></div>
+ <section class="sheet" id="check" aria-live="polite"></section>
+ <aside class="station"><div class="sheet">${sitePanel(s)}
+ <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
+ <small id="contactHint"></small></div></div></aside>
+ <section class="sheet involvement"><h2>What’s involved</h2>
+ <div class="studyStep"><b>Who it’s for</b><span>${esc(audience(s))}</span></div>
+ ${timing.map(([k,v])=>`<div class="studyStep"><b>${k}</b><span>${esc(v)}</span></div>`).join('')}
+ ${!timing.length||plan[1][1]!==s.shortPlan?`<div class="studyStep"><b>Study plan</b><span>${esc(plan[1][1])}</span></div>`:''}
+ ${!timing.length?'<p class="unknown">Confirm the visit schedule and study length with the team.</p>':''}
+ <details><summary>Questions about visits, costs and treatment</summary><ul>${questions.map(([,v])=>`<li>${esc(v)}</li>`).join('')}</ul></details>
+ </section>
+ <section class="sheet registry"><div class="tools"><span id="detailCompare">${compareButton(s)}</span><button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div>
+ <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · Updated ${date(s.updated)}</div>
  <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
- <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria)}</div>${official(id)}</details></div></div></section>`
+ <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria)}</div>${official(id)}</details></section>
+ </div></section>`
  updateCheck(s);scrollTo(0,0)
 }
 function updateCheck(s){
- $('#interestAction').innerHTML=interestButton(s)
- const rows=tests(s),more=rows.some(([i])=>!(i in answers))
- $('#check').innerHTML=`<div class="kicker">Eligibility · Partial check</div><h2>${esc(evidence(s))}</h2>
- ${bad(s)?'<p>Removed from your results. You can review your answers or ask the team.</p>':''}
- ${rows.map(([i,label,req,ok])=>`<div class="fact"><b>${label}</b><span>${esc(req)}<br><span class="${answers[i]>=0&&!ok(answers[i])?'no':'subtle'}">${i in answers?esc(answerName(i))+(answers[i]===-1?' · Check with team':ok(answers[i])?' ✓':' · Outside criterion'):'Unanswered'}</span></span></div>`).join('')}
- <p>Only the study team can confirm eligibility. Ask about prior treatment, test results and other requirements.</p>
- ${more?'<button class="primary" onclick="refine(\''+s.id+'\')">Check eligibility →</button>':''}
- <button class="help" onclick="review('${s.id}')">Review answers</button>`
+ const rows=tests(s),missing=rows.filter(([i])=>!(i in answers))
+ const scored=rows.filter(([i])=>answers[i]>=0)
+ const failed=scored.filter(([i,,,ok])=>!ok(answers[i]))
+ const unsure=rows.filter(([i])=>answers[i]===-1)
+ const labels=['Age','Stage','HER2','Hormone receptors']
+ const clear=rows.length>0&&scored.length===rows.length&&!failed.length
+ const title=failed.length?`${labels[failed[0][0]]} requirement not met`:clear?`You meet ${rows.length===1?'the checked requirement':rows.length===2?'both checked requirements':'all '+rows.length+' checked requirements'}`:scored.length?`${scored.length} of ${rows.length} listed requirements met so far`:unsure.length?'The team needs to check':'Could this study suit you?'
+ const colour=failed.length?'outside':clear?'fits':'pending'
+ const summary=[...failed,...scored.filter(([i,,,ok])=>ok(answers[i])),...unsure].map(([i,,req,ok])=>{
+ const known=answers[i]!==-1,good=known&&ok(answers[i])
+ return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study · ${esc(req)}</small></div></li>`
+ }).join('')
+ const registered=registrationFor(s.id)&&/Kinghorn/i.test(selected(s).name)
+ $('#contact').textContent=registered?'View enquiry options →':failed.length?'Ask the study team →':'Register interest →'
+ $('#contactHint').textContent=registered?'Your demo registration and real contacts':failed.length?'Check the criteria with the team':canRegister(s)?'Study contacts and demo registration':'Get the team’s contact details'
+ $('#check').innerHTML=`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>
+ ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Compare your answers with the study’s "+new Intl.ListFormat("en-AU").format(rows.map(t=>readable(t[1])))+" requirements.":"Ask the team which requirements apply to you."}</p>`}
+ ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">Check eligibility · ${missing.length} ${missing.length===1?'question':'questions'} →</button>`:''}
+ <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}Only the study team can confirm eligibility. ${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
 }
-
 function emptyState(){
  const wide=matching(Infinity)
  if(isFinite(radius())&&wide.length){
@@ -222,16 +263,89 @@ function emptyState(){
  return '<div class="sheet"><h2>No studies found with these filters</h2><p>Try a wider search or switch study type. Your health answers will stay in place.</p><button class="primary" onclick="expandSearch()">Search across Australia</button> <button class="help" onclick="review()">Review answers</button></div>'
 }
 function expandSearch(){term=locationFilter='';limOnly=false;chosen.clear();if(originCode())answers[5]=4;persist();browse()}
+
+const accountKey='eva.trialAccount.v1'
+let account=null,invited=false
+function readAccount(){
+ try{
+ const a=JSON.parse(localStorage.getItem(accountKey))
+ account=a&&typeof a.name==='string'&&[0,1].includes(a.type)?a:null
+ }catch{account=null}
+}
+readAccount()
+function opportunities(){
+ const type=account?.type??category
+ const ranked=all.filter(s=>s.type===choices[type]&&!saved.has(s.id)&&!bad(s)&&s.sites.some(l=>siteKm(l)<=radius()))
+ const score=s=>flags(s).length+tests(s).filter(([i,,,ok])=>i>0&&answers[i]>=0&&ok(answers[i])).length
+ const distance=s=>Math.min(...s.sites.map(l=>siteKm(l)))
+ return ranked.sort((a,b)=>score(b)-score(a)||distance(a)-distance(b)||b.updated.localeCompare(a.updated))
+}
+function accountBanner(){
+ const total=opportunities().length
+ return `<section class="accountHero"><div class="orbit" aria-hidden="true">${icon('heart',32,'#f685a7')}</div>
+ <div class="eyebrow">${account?'My Eva · Demo account':'Free demo account'}</div>
+ <h2>${account?'Welcome, '+esc(account.name):'Keep your search in one place'}</h2>
+ <p>${account?`You’ve saved ${saved.size} ${saved.size===1?'study':'studies'}. Explore ${choices[account.type].toLowerCase()} based on your preferences.`:'Save studies, find opportunities based on your answers and take a shortlist to your oncologist.'}</p>
+ <div class="accountActions"><button onclick="${account?"section='recommended';limit=9;draw()":'accountForm()'}">${account?'For you'+(ready?' ('+total+')':'')+' →':'Create demo account →'}</button>
+ ${account?'<button class="settings" onclick="accountForm()">Account settings</button>':''}</div>
+ <small>This browser only · Use fictional details</small></section>`
+}
+function accountForm(savedNow=false){
+ const updating=!!account
+ popup(`<div class="accountForm"><div class="eyebrow">${savedNow?'✓ Study saved in this browser':'My Eva · Demo'}</div>
+ <h2>${updating?'Account settings':'Make your shortlist work for you'}</h2>
+ ${updating?'':`<div class="benefits"><div><b>♡</b><span><strong>Keep your shortlist</strong>Compare up to three studies and download a PDF.</span></div><div><b>✦</b><span><strong>Find targeted opportunities</strong>See other studies based on your interests, answers and travel range.</span></div></div>`}
+ <form id="createAccount"><label>Demo nickname<input name="nickname" required maxlength="32" autocomplete="off" value="${esc(account?.name||'Alex')}"></label>
+ <fieldset><legend>Show me opportunities for</legend>
+ ${choices.map((label,i)=>`<label><input type="radio" name="focus" value="${i}" ${(account?.type??category)===i?'checked':''}>${label}</label>`).join('')}</fieldset>
+ <label class="rememberChoice"><input name="remember" type="checkbox" ${remember?'checked':''}>Remember my postcode and health answers</label>
+ <small>Anyone using this browser can see saved data. Leave this off to keep answers for this visit only. Demo registrations have separate consent.</small>
+ <p id="accountError" role="alert"></p>
+ <button class="primary">${updating?'Save changes':'Create demo account →'}</button></form>
+ <button class="help" onclick="${updating?'deleteAccount()':'modal.close()'}">${updating?'Delete demo account':'Continue without an account'}</button></div>`)
+ $('#createAccount').onsubmit=e=>{
+ e.preventDefault()
+ const f=new FormData(e.target)
+ const a={name:f.get('nickname').trim(),type:Number(f.get('focus'))}
+ if(!a.name){$('#accountError').textContent='Choose a nickname.';return}
+ try{
+ localStorage.setItem(accountKey,JSON.stringify(a))
+ localStorage.setItem(savedKey,JSON.stringify([...saved]))
+ if(f.has('remember'))localStorage.setItem(profileKey,JSON.stringify(answers))
+ else localStorage.removeItem(profileKey)
+ }catch{$('#accountError').textContent='Unable to save in this browser.';return}
+ account=a;remember=f.has('remember')
+ modal.close();shortlist()
+ }
+}
+function deleteAccount(){
+ if(!confirm('Delete this demo profile, saved studies and remembered answers? Demo registrations and messages stay in My trials until deleted separately.'))return
+ try{for(const key of [profileKey,savedKey,accountKey])localStorage.removeItem(key)}
+ catch{toast('Clear site storage in your browser to finish deletion.');return}
+ account=null;remember=false;saved.clear();answers={};chosen.clear();compareSet.clear();modal.close();shortlist()
+}
+addEventListener('storage',e=>{
+ if(![accountKey,savedKey,null].includes(e.key))return
+ readAccount()
+ try{
+ const ids=JSON.parse(localStorage.getItem(savedKey)||'[]')
+ saved.clear();for(const id of ids)if(/^NCT\d{8}$/.test(id))saved.add(id)
+ }catch{}
+ if(mode==='list')draw()
+ else updateSaved()
+})
+
+
 function dashboard(){
  const regs=demoRows(),recommend=section==='recommended'
- const rows=recommend?all.filter(s=>!bad(s)&&s.sites.some(l=>siteKm(l)<=radius())).sort((a,b)=>flags(b).length-flags(a).length||siteKm(selected(a))-siteKm(selected(b))):all.filter(s=>saved.has(s.id))
+ const rows=recommend?opportunities():all.filter(s=>saved.has(s.id))
  const tabs=['Saved','Recommended','Enquiries','Messages']
  const isMessage=section==='messages'
  const unread=regs.filter(r=>r.patientUnread).length
- $('#hits').innerHTML=`<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
- ${memoryBox()}<button class="help" onclick="review()">Review or clear answers</button>
- ${recommend||section==='saved'?`<p>${recommend?'Based on your answers and distance. Confirm eligibility with the team.':'Saved on this browser. Anyone using this device may see these studies.'} ${live?'':' · '+esc(statusText)}</p>
- ${rows.length?`<div class="cards">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No nearby studies in your current range.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
+ $('#hits').innerHTML=`${accountBanner()}<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t==='Recommended'?'For you':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
+ ${recommend||section==='saved'?'<button class="help" onclick="review()">Review or clear answers</button>':''}
+ ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range, prioritised by relevant answers and distance. Confirm eligibility with the team.':'Saved on this browser. Anyone using this device may see these studies.'} ${live?'':' · '+esc(statusText)}</p>
+ ${rows.length?`<div class="cards">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
  ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<p>${official(id,id)} · Outside current results <button onclick="toggle('${id}')">Remove</button></p>`).join('')}`:
  `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(EvaDemo.directory[r.nct].name)}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+section+' yet.'}`}`
 }

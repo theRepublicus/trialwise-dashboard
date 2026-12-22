@@ -29,9 +29,9 @@ function updateSaved(){ $('#saved').innerHTML=icon('heart',17,saved.size?'#fda6b
 function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3500)}
 function popup(html){modal.innerHTML='<button aria-label="Close" class="close" onclick="modal.close()">'+icon('close')+'</button>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0;const heading=modal.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
 function about(){popup(`<h2>About this finder</h2><p>Eva checks <a href="${apiURL}" target="_blank" rel="noreferrer">ClinicalTrials.gov</a> when you open this page. The same Australia-wide search runs for everyone. The registry is maintained by the US National Library of Medicine. Study sponsors provide the records.</p><p>We include studies that list a breast-related condition, overall recruiting status and a recruiting Australian location. Studies covering several cancers may have different openings at each hospital. Confirm the breast cancer group directly with the team.</p>
- <p>A purple tick means the trial ID was also listed on <a href="${limDirectory}" target="_blank" rel="noreferrer">Professor Lim’s trials page</a> on 21 Dec 2026. A grey outline means no match on that page. The ticks describe listing sources only. The team must confirm openings and eligibility.</p><p>Eva summarises studies in plain language and keeps the original wording in each overview. Eva groups studies by purpose and checks published age ranges. Selected records also have limited stage and receptor filters. Changes to those records disable these extra filters pending review. Clinical staff have not validated this tool. It cannot determine eligibility.</p>
+ <p>A purple tick means the trial ID was also listed on <a href="${limDirectory}" target="_blank" rel="noreferrer">Professor Lim’s trials page</a> on 21 Dec 2026. An unverified study has no matching ID on that page. The ticks describe listing sources only. The team must confirm openings and eligibility.</p><p>Eva summarises studies in plain language and keeps the original wording in each overview. Eva groups studies by purpose and checks published age ranges. Selected records also have limited stage and receptor filters. Changes to those records disable these extra filters pending review. Clinical staff have not validated this tool. It cannot determine eligibility.</p>
  <p>New treatments includes trials testing treatment approaches. General research includes observation, diagnosis, prevention and other purposes. When you enter a postcode, we sort by the closest listed site. Distances are straight-line estimates using postcode and suburb coordinates derived from <a href="https://download.geonames.org/export/zip/" target="_blank" rel="noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and ClinicalTrials.gov. Otherwise we order by breast cancer relevance and site coverage.</p>
- <p>Quiz answers stay in memory unless you opt in to remembering them on this browser or register demo interest. Registration copies your answers, demo contact details and messages into browser storage, visible to both roles until deleted. Saved study IDs stay in this browser. Contact lookup requests the selected record from ClinicalTrials.gov. No quiz answers go with that request. Don’t save on shared devices.</p><p>${esc(statusText)}</p><a href="https://clinicaltrials.gov/about-site/terms-conditions" target="_blank" rel="noopener">Registry terms of use</a>`)}
+ <p>Quiz answers stay in memory unless you opt in to remembering them on this browser or register demo interest. Registration copies your answers, demo contact details and messages into browser storage, visible to both roles until deleted. Saved study IDs, demo nickname and preferences stay in this browser. You can remove your local profile in My trials. Contact lookup requests the selected record from ClinicalTrials.gov. No quiz answers go with that request. Don’t save on shared devices.</p><p>${esc(statusText)}</p><a href="https://clinicaltrials.gov/about-site/terms-conditions" target="_blank" rel="noopener">Registry terms of use</a>`)}
 // NCT identifiers listed by Professor Lim on 21 Dec 2026. This identifies a listing only.
 const limDirectory='https://therepublicus.github.io/drlim-homepage-v1/clinical-trials.html'
 const limIds=new Set(['NCT07173751','NCT04947189','NCT06926920','NCT06784193'])
@@ -40,29 +40,58 @@ function seal(verified){
  return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.8" stroke="currentColor" stroke-width="1.5" fill="${verified?'currentColor':'none'}"/><path d="m5.9 10.1 2.7 2.7 5.6-5.6" fill="none" stroke="${verified?'white':'currentColor'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
 function listingBadge(id){
- const yes=limIds.has(id),label=yes?'Listed by Kinghorn':'Registry only'
- const note=yes?'This trial ID appeared on Professor Elgene Lim’s Kinghorn Cancer Centre trials page on 21 Dec 2026. Ask the team about availability and eligibility.':'Listed on ClinicalTrials.gov. We found no matching ID on Professor Lim’s page on 21 Dec 2026. The outline only indicates where we found the listing.'
- return `<span class="listing ${yes?'confirmed':''}"><button class="statusTick" aria-label="${label}" aria-describedby="tip-${id}" aria-expanded="false" onclick="toggleTip(this)">${seal(yes)}${yes?'Listed by Kinghorn':''}</button>
- <span class="tickTip" id="tip-${id}"><strong>${label}</strong>${note}<a href="${limDirectory+(yes?'#'+id:'')}" target="_blank" rel="noreferrer">View Professor Lim’s ${yes?'listing':'trials'}</a></span></span>`
+ const yes=limIds.has(id),label=yes?'Listed by Kinghorn':'Unverified study'
+ const note=yes?'This trial ID appeared on Professor Elgene Lim’s Kinghorn Cancer Centre trials page on 21 Dec 2026. Ask the team about availability and eligibility.':'Listed on ClinicalTrials.gov. Eva couldn’t verify this study against Professor Lim’s Kinghorn list on 21 Dec 2026. Ask the study team about availability.'
+ return `<span class="listing ${yes?'confirmed':''}"><button class="statusTick" aria-label="${label}" aria-describedby="tip-${id}" aria-expanded="false" onclick="toggleTip(this)">${yes?seal(true):'<span aria-hidden="true">ⓘ</span>'}${label}</button>
+ <span popover="manual" class="tickTip" id="tip-${id}"><strong>${label}</strong>${note}<a href="${limDirectory+(yes?'#'+id:'')}" target="_blank" rel="noreferrer">View Professor Lim’s ${yes?'listing':'trials'}</a></span></span>`
+}
+function positionTip(tip){
+ const rect=tip.previousElementSibling.getBoundingClientRect()
+ const roomBelow=innerHeight-rect.bottom
+ const roomAbove=rect.top
+ tip.style.left=Math.max(12,Math.min(rect.left,innerWidth-tip.offsetWidth-12))+'px'
+ tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-8,roomBelow<tip.offsetHeight+10&&roomAbove>roomBelow?rect.top-tip.offsetHeight:rect.bottom))+'px'
+}
+function revealTip(b){
+ const tip=b.nextElementSibling
+ if(tip.showPopover){
+  if(!tip.matches(':popover-open'))tip.showPopover()
+  positionTip(tip)
+ }
 }
 function dismissTips(){
- document.querySelectorAll('.statusTick[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))
+ document.querySelectorAll('.statusTick').forEach(b=>{
+  b.setAttribute('aria-expanded','false')
+  b.nextElementSibling.hidePopover?.()
+ })
 }
 function toggleTip(btn){
  const open=btn.getAttribute('aria-expanded')==='true'
  dismissTips()
  btn.setAttribute('aria-expanded',String(!open))
  btn.parentElement.classList.toggle('dismissed',open)
+ if(!open)revealTip(btn)
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.listing'))dismissTips()})
-document.addEventListener('focusin',e=>{
- if(!e.target.closest('.listing'))dismissTips()
- else e.target.closest('.listing').classList.remove('dismissed')
-})
-document.addEventListener('pointerover',e=>{
+function previewBadge(e){
  const badge=e.target.closest('.listing')
- if(badge&&!badge.contains(e.relatedTarget))badge.classList.remove('dismissed')
+ if(!badge||badge.contains(e.relatedTarget))return
+ dismissTips()
+ badge.classList.remove('dismissed')
+ revealTip(badge.querySelector('button'))
+}
+document.addEventListener('focusin',e=>{if(e.target.closest('.listing'))previewBadge(e);else dismissTips()})
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')previewBadge(e)})
+document.addEventListener('pointerout',e=>{
+ const badge=e.target.closest('.listing')
+ if(!badge||badge.contains(e.relatedTarget)||badge.matches(':focus-within')||badge.querySelector('[aria-expanded=true]'))return
+ badge.querySelector('.tickTip').hidePopover?.()
 })
+for(const event of ['scroll','resize'])window.addEventListener(event,()=>{
+ document.querySelectorAll('.tickTip[popover]').forEach(tip=>{
+  if(tip.showPopover&&tip.matches(':popover-open'))positionTip(tip)
+ })
+},{passive:true})
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   dismissTips()
@@ -295,9 +324,12 @@ function draw(){
 function heart(id){return icon('heart',20,saved.has(id)?'#f48ca4':'none')}
 function toggle(id){
  if(saved.has(id))saved.delete(id);else saved.add(id)
- try{localStorage.setItem(savedKey,JSON.stringify([...saved]))}catch{toast('Storage unavailable. Saved for this page only.')}
+ let stored=true
+ try{localStorage.setItem(savedKey,JSON.stringify([...saved]))}catch{stored=false;toast('Storage unavailable. Saved for this page only.')}
  updateSaved()
  if(mode==='list')draw();else if($('#heart'))$('#heart').innerHTML=heart(id)+(saved.has(id)?' Saved':' Save')
+ if(stored&&saved.has(id)&&!account&&!invited&&!book){invited=true;accountForm(true)}
+ else if(stored&&saved.has(id))toast('Saved to My trials')
 }
 const demoStatuses=['New','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn']
 const sharedFields=['Age','Breast cancer stage','HER2 status','Hormone receptors','Postcode','Travel distance']
@@ -311,14 +343,17 @@ function canRegister(s){
 function interestButton(s){
  if(!s||!limIds.has(s.id))return ''
  const row=registrationFor(s.id)
- if(row)return `<button class="interest registered" onclick="openInterest('${s.id}')">Kinghorn demo · ${demoStatuses[row.stage]}${row.patientUnread?' · New reply':''}</button>`
+ if(row&&/Kinghorn/i.test(selected(s).name))return `<button class="interest registered" onclick="openInterest('${s.id}')">Kinghorn demo · ${demoStatuses[row.stage]}${row.patientUnread?' · New reply':''}</button>`
  if(!canRegister(s))return ''
  return `<button class="interest" onclick="openInterest('${s.id}')">Register interest · Demo only</button>`
 }
 function refreshInterest(){
  updateSaved()
  if(mode==='list')draw()
- else if($('#interestAction'))$('#interestAction').innerHTML=interestButton(all.find(s=>s.id===focused))
+ else if(findStudy(focused)){
+ updateCheck(findStudy(focused))
+ if($('#interestAction'))$('#interestAction').innerHTML=interestButton(findStudy(focused))
+ }
 }
 function openInterest(id){
  if(!limIds.has(id))return
@@ -334,12 +369,12 @@ function openInterest(id){
  <form id="interestForm">
  <label>Demo name<input required maxlength="70" name="person" autocomplete="off" value="${esc(previous?.name||'Alex Demo')}"></label>
  <label>Demo email<input required type="email" maxlength="120" name="email" autocomplete="off" value="${esc(previous?.email||'alex@example.com')}"></label>
- <h3>Your answers</h3>
+ <details class="sharedPreview"><summary>Review prefilled answers</summary>
  ${fields.map(([label,value])=>`<div class="shareLine"><span>${label}</span><b>${esc(value)}</b></div>`).join('')}
- <label>Message (optional)<textarea name="note" maxlength="1000" rows="2" placeholder="I’d like to discuss the study visits."></textarea></label>
- <label class="agree"><input type="checkbox" required name="consent"><span>These details are fictional. I agree to share them and the answers above with the demo co-ordinator on this browser.</span></label>
+ </details><label>Message (optional)<textarea name="note" maxlength="1000" rows="2" placeholder="I’d like to discuss the study visits."></textarea></label>
+ <label class="agree"><input type="checkbox" required name="consent"><span>These details are fictional. I agree to share them and the prefilled answers with the demo co-ordinator on this browser.</span></label>
  <p id="submitError" class="no" role="alert"></p>
- <button class="primary" type="submit">Register interest</button></form>`)
+ <button class="primary" type="submit">Save demo registration</button></form>`)
  $('#interestForm').onsubmit=e=>{
   e.preventDefault()
   const data=new FormData(e.target),person=data.get('person').trim(),email=data.get('email').trim()
@@ -432,7 +467,7 @@ async function contacts(id){
  const site=selected(findStudy(id)),info=$('#info');info.textContent='Checking the official record…'
  try{
  const p=(await retrieve('https://clinicaltrials.gov/api/v2/studies/'+id)).protocolSection
- if(!info.isConnected)return
+ if(!info.isConnected||!modal.open)return
  if(!study(p)){all=all.filter(s=>s.id!==id);if(focused===id){back();popup('<h2>Availability changed</h2><p>This study no longer lists a recruiting Australian site in this search.</p>'+official(id))}return}
  const c=p.contactsLocationsModule,group=(label,people)=>(people||[]).filter(x=>x.role==='CONTACT'&&(x.email||x.phone)).map(x=>{
  const mail=/^[\w.+-]+@[\w.-]+$/.test(x.email||'')?`<a href="mailto:${esc(x.email)}?subject=${id}%20-%20${esc(encodeURIComponent(siteLabel(site)))}">${esc(x.email)}</a>`:''
@@ -440,8 +475,8 @@ async function contacts(id){
  return `<div class="site"><b>${esc(label)}</b> · ${esc(x.name)}<div class="flex">${mail} ${tel}</div></div>`
  }).join('')
  const local=c.locations.find(l=>l.country==='Australia'&&l.status==='RECRUITING'&&l.facility===site.name&&l.city===site.city)
- info.innerHTML=local?(group(siteLabel(site),local.contacts)||'<p>No local contact listed. Ask the central team about '+esc(siteLabel(site))+'.</p>')+group('Central study team',c.centralContacts):'This site could not be confirmed. Review registry contacts before travelling.'
-  }catch{info.textContent='Contact lookup unavailable. Use the official contacts link above.'}
+ info.innerHTML=local?(group(siteLabel(site),local.contacts)||'<p>No direct site contact listed. Quote the hospital and study ID when you enquire.</p>')+group('Central study team',c.centralContacts):'This site could not be confirmed. Check the official contacts before travelling.'
+  }catch{info.textContent='Contact lookup unavailable. Use the official contacts link below.'}
 }
 let checking=false
 async function load(){
