@@ -525,3 +525,11 @@ body .trial .cardBottom .primary{background:linear-gradient(112deg,#252433,#3733
  .stepSymbol{transition:scale .2s var(--ease-out)}
  .stepControl:hover .stepSymbol{scale:1.07}
 }
+
+.studyProgress{margin-bottom:16px}
+.studyProgress>div{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-height:32px;margin-right:44px}
+#answeredLabel{font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:550}
+.studyProgress progress{display:block;appearance:none;width:100%;height:7px;margin-top:10px;border:0;border-radius:8px;background:#efebf0;overflow:hidden}
+.studyProgress progress::-webkit-progress-bar{background:#efebf0}
+.studyProgress progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.studyProgress progress::-moz-progress-bar{background:var(--accent);border-radius:8px}

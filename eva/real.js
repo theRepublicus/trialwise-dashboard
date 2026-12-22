@@ -118,7 +118,7 @@ function refreshOptions(){
    trialTotal(matching(10,answers,code).length)+' within 10 km · '+trialTotal(total)+' at any distance':''
  }
  const age=$('#ageAnswer')
- if(age){
+ if(age&&$('#ageCount')){
   const valid=age.value!==''&&age.validity.valid
   $('#ageCount').textContent=valid?trialTotal(previewCount(0,age.valueAsNumber)):''
  }
@@ -562,24 +562,31 @@ function refine(id='',i=null){
  if(i===5)return travelPrompt(true)
  const [q,opts]=quiz[i]
  const item=t&&tests(t).find(row=>row[0]===i)
- const progress=t?steps.filter(k=>k in answers&&k!==i).length+1:steps.indexOf(i)+1
- popup(`<div class="kicker">${t?'Study check':i>5?'Edit answer':choices[category]} ${!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
+ const answered=steps.filter(k=>k in answers).length
+ const header=t?`<div class="studyProgress">
+ <div><span class="kicker">Study check</span><span id="answeredLabel">${answered} of ${steps.length} answered</span></div>
+ <progress aria-label="Questions answered" value="${answered}" max="${steps.length}"></progress></div>`:
+ `<div class="kicker">${i>5?'Edit answer':choices[category]+' · '+(steps.indexOf(i)+1)+' of '+steps.length}</div>`
+ const choice=(label,value)=>`<button class="option answerChoice" onclick="pick(${value})"><span>${esc(label)}</span>${t?'':`<span class="answerTotal" data-question="${i}" data-answer="${value}"></span>`}${icon(answers[i]===value?'check':'next')}</button>`
+ popup(`${header}<h2 ${t?'aria-describedby="answeredLabel"':''}>${esc(q)}</h2>
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
  ${item?studyGuide(i,item):questionGuide(i)}
- ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
- <button class="option answerChoice" onclick="pick(-1)"><span>I’m not sure</span><span class="answerTotal" data-question="${i}" data-answer="-1"></span>${icon('next')}</button>
+ ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue ${t?'':'<span class="answerTotal" id="ageCount" aria-live="polite"></span>'} →</button></form>`:opts.map(choice).join('')}
+ ${choice('I’m not sure',-1)}
  <p class="feedback">${t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
  <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>
  ${t?`<div class="studyCriteria">${official(id,'Read the study criteria','#eligibility')}</div>`:''}`)
- if(i===0)$('#ageAnswer').oninput=refreshOptions
- refreshOptions()
+ if(!t){
+  if(i===0)$('#ageAnswer').oninput=refreshOptions
+  refreshOptions()
+ }
  window.pick=v=>{answers[i]=v;persist();limit=9;if(t)updateCheck(t);else{draw()}
  if((!t&&i>5)||(t&&bad(t))||steps.every(k=>k in answers)){modal.close();return}
  refine(id)}
  if(i===0)modal.querySelector('form').onsubmit=e=>{e.preventDefault();window.pick(+e.target.querySelector('input').value)}
 }
 function review(id=''){
- popup('<h2>Your answers</h2><p>“I’m not sure” keeps all options for that question.</p>'+memoryBox()+(id?tests(findStudy(id)).map(t=>t[0]):[4,5,0,1,2,3,...Object.keys(answers).map(Number).filter(i=>i>5)]).map(i=>id&&!tests(all.find(s=>s.id===id)).some(([k])=>i===k)?"":`<button class="edit" onclick="${!id&&i>5&&i<11?'extra('+i+')':"refine('"+id+"',"+i+")"}" >${quiz[i][0]}<span>${i in answers?esc(answerName(i)):'Unanswered'} · Edit</span></button>`).join('')+'<button class="pill" id="forget">Clear answers</button>')
+ popup('<h2>Your answers</h2><p>“I’m not sure” won’t rule out a study.</p>'+memoryBox()+(id?tests(findStudy(id)).map(t=>t[0]):[4,5,0,1,2,3,...Object.keys(answers).map(Number).filter(i=>i>5)]).map(i=>id&&!tests(all.find(s=>s.id===id)).some(([k])=>i===k)?"":`<button class="edit" onclick="${!id&&i>5&&i<11?'extra('+i+')':"refine('"+id+"',"+i+")"}" >${quiz[i][0]}<span>${i in answers?esc(answerName(i)):'Unanswered'} · Edit</span></button>`).join('')+'<button class="pill" id="forget">Clear all answers for every study</button>')
  $('#forget').onclick=()=>{answers={};chosen.clear();persist();modal.close();if(id)openTrial(id);else showList()}
 }
 function back(){showList();scrollTo(0,scrollAt)}

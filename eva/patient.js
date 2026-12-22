@@ -234,9 +234,11 @@ function scorePanel({rows,matches,failed}){
  if(!matches.length||failed.length)return ''
  const n=matches.length,total=rows.length,pending=total-n,percent=Math.round(n/total*100)
  if(total===1||n===1&&matches[0][0]===0)return ''
+ const unsure=rows.filter(([i])=>answers[i]===-1).length
+ const remaining=[pending>unsure?(pending-unsure)+' unanswered':'',unsure?unsure+' to confirm with your team':''].filter(Boolean).join(' · ')
  return `<div class="scorePanel"><div class="scoreTitle">${pending?`<b>${percent}%</b> of Eva’s checks matched`:'Preliminary checks complete'}</div>
  <div class="segments" aria-hidden="true">${rows.map((_,j)=>`<i class="${j<n?'met':''}"></i>`).join('')}</div>
- <div>${n} of ${total} match · ${pending?pending+' still to check':'Team review needed'}</div>
+ <div>${n} of ${total} match · ${remaining||'Team review needed'}</div>
  <button type="button" class="scoreHelp" onclick="explainScore()">How this works</button></div>`
 }
 function explainScore(){
