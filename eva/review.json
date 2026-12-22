@@ -1,7 +1,7 @@
 {
  "NCT07072728": {
   "date": "2026-10-29",
-  "title": "Support for anxiety after a cancer diagnosis",
+  "title": "Anxiety treatment after a cancer diagnosis",
   "desc": "Can talking therapy with psilocybin help people who are struggling to adjust to cancer? The team will also check for side effects.",
   "rule": "",
   "breastOnly": false,
@@ -52,7 +52,7 @@
  },
  "NCT07661641": {
   "date": "2026-09-04",
-  "title": "Using scans to guide radiation treatment",
+  "title": "Targeted radiation for advanced cancer",
   "desc": "For people whose tumours have a protein called GRPR, researchers are testing medicines that carry radiation to cancer cells.",
   "rule": "",
   "breastOnly": false,
@@ -102,7 +102,7 @@
  },
  "NCT05735080": {
   "date": "2026-04-01",
-  "title": "A tablet that may slow cancer cell growth",
+  "title": "New tablet for advanced breast cancer after CDK4/6 treatment",
   "desc": "This first study in people tests doses of INX-315, a tablet designed to block a protein that helps cancer cells divide.",
   "rule": "LM-h",
   "breastOnly": false,
@@ -145,7 +145,7 @@
  },
  "NCT05867251": {
   "date": "2026-09-28",
-  "title": "Finding a dose for a new cancer medicine",
+  "title": "New tablet for advanced hormone-sensitive breast cancer",
   "desc": "People with advanced cancer receive different doses of AVZO-021. Researchers track side effects and look for signs that tumours shrink.",
   "rule": "",
   "breastOnly": false,
@@ -188,7 +188,7 @@
  },
  "NCT07545122": {
   "date": "2026-11-16",
-  "title": "An antibody for cancer that has returned",
+  "title": "New antibody for triple-negative breast cancer",
   "desc": "Researchers are testing CT-202 in people for the first time. It targets a protein called Nectin-4 on some cancer cells.",
   "rule": "-n",
   "breastOnly": false,
@@ -239,7 +239,7 @@
  },
  "NCT05417516": {
   "date": "2026-12-02",
-  "title": "Radiation to part or all of the breast?",
+  "title": "Radiation after breast surgery",
   "desc": "After surgery to remove a breast lump, this study compares five radiation treatments to part of the breast with five to the whole breast.",
   "rule": "EL",
   "breastOnly": true,
@@ -290,7 +290,7 @@
  },
  "NCT06445738": {
   "date": "2026-01-15",
-  "title": "Could an MRI help some people skip radiation?",
+  "title": "MRI before surgery for early breast cancer",
   "desc": "After surgery for early breast cancer, researchers are checking whether MRI scans can identify people at low risk of the cancer returning without radiation.",
   "rule": "E",
   "breastOnly": true,
@@ -340,7 +340,7 @@
  },
  "NCT04947189": {
   "date": "2026-11-18",
-  "title": "Adding medicines to chemotherapy for triple-negative breast cancer",
+  "title": "Chemo combination for advanced triple-negative breast cancer",
   "desc": "This study tests two medicines alongside chemotherapy for cancer that has spread. The cancer cells must have a protein called the androgen receptor.",
   "rule": "",
   "breastOnly": true,
@@ -390,7 +390,7 @@
  },
  "NCT07339176": {
   "date": "2026-10-21",
-  "title": "Injecting medicine directly into a tumour",
+  "title": "Injections into advanced tumours",
   "desc": "Researchers are testing different doses of N17350 to see what side effects it causes and whether it can shrink advanced tumours.",
   "rule": "",
   "breastOnly": false,
@@ -433,7 +433,7 @@
  },
  "NCT06827236": {
   "date": "2026-11-10",
-  "title": "Finding the right dose for two breast cancer medicines",
+  "title": "Two new medicines for advanced breast cancer",
   "desc": "This study tests BNT323 with another medicine called pumitamig for advanced breast cancer. The team compares doses and side effects.",
   "rule": "LM",
   "breastOnly": true,
@@ -477,7 +477,7 @@
  },
  "NCT07222267": {
   "date": "2026-11-12",
-  "title": "A new medicine on its own or with other treatments",
+  "title": "New medicine for breast cancer that has spread",
   "desc": "Researchers are checking how the body handles BG-75202 and whether it slows advanced cancer growth.",
   "rule": "",
   "breastOnly": false,
@@ -520,7 +520,7 @@
  },
  "NCT07085767": {
   "date": "2026-12-08",
-  "title": "Comparing first treatments for advanced breast cancer",
+  "title": "First hormone treatment for advanced breast cancer",
   "desc": "For hormone-sensitive, HER2-negative cancer, researchers are comparing two hormone treatments. Both groups also take a medicine called ribociclib.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -571,7 +571,7 @@
  },
  "NCT07358377": {
   "date": "2026-08-11",
-  "title": "Combining medicines for hormone-sensitive cancer",
+  "title": "New medicine with fulvestrant for hormone-sensitive breast cancer",
   "desc": "This study checks how well people with HER2-negative cancer tolerate HRS-6209 with other medicines and whether their cancer responds.",
   "rule": "",
   "breastOnly": true,
@@ -614,7 +614,7 @@
  },
  "NCT05872295": {
   "date": "2026-09-28",
-  "title": "A medicine targeting the HER2 protein",
+  "title": "New HER2 treatment for advanced cancer",
   "desc": "This early study tests doses of IKS014 in people whose cancer cells carry HER2. Researchers look for side effects and signs of tumour shrinkage.",
   "rule": "",
   "breastOnly": false,
@@ -657,7 +657,7 @@
  },
  "NCT06435429": {
   "date": "2026-02-10",
-  "title": "What comes next after treatment for HER2-positive cancer?",
+  "title": "HER2 treatment for metastatic cancer after Enhertu",
   "desc": "For people whose breast cancer has spread and who could not continue a previous treatment, this study compares two HER2 medicines given with chemotherapy.",
   "rule": "LM+",
   "breastOnly": true,
@@ -708,7 +708,7 @@
  },
  "NCT07527819": {
   "date": "2026-12-08",
-  "title": "How does treatment affect the ovaries?",
+  "title": "Fertility during early breast cancer treatment",
   "desc": "Researchers follow people with early triple-negative breast cancer to see how their ovaries work during and after chemotherapy and immunotherapy.",
   "rule": "E-n",
   "breastOnly": true,
@@ -758,7 +758,7 @@
  },
  "NCT06926920": {
   "date": "2026-01-30",
-  "title": "Changing the dose and timing of treatment",
+  "title": "New dosing schedule for advanced triple-negative breast cancer",
   "desc": "For advanced triple-negative breast cancer, this study tests a different schedule and dose of a drug called sacituzumab govitecan.",
   "rule": "LM-n",
   "breastOnly": true,
@@ -801,7 +801,7 @@
  },
  "NCT06465069": {
   "date": "2026-12-04",
-  "title": "Testing a new drug for cancer that has spread",
+  "title": "New medicine for advanced triple-negative breast cancer",
   "desc": "People with several types of advanced cancer may join. The team checks for side effects of LY4052031 and whether tumours respond.",
   "rule": "-n",
   "breastOnly": false,
@@ -837,7 +837,7 @@
  },
  "NCT06926075": {
   "date": "2026-03-17",
-  "title": "Blocking a protein inside cancer cells",
+  "title": "New targeted medicine for advanced cancer",
   "desc": "This study tests increasing doses of kesonotide, a medicine designed to block a protein called vimentin. Researchers will check how people tolerate it.",
   "rule": "",
   "breastOnly": false,
@@ -873,7 +873,7 @@
  },
  "NCT05184790": {
   "date": "2026-05-19",
-  "title": "Tracking movement during radiation treatment",
+  "title": "Tumour movement during radiation",
   "desc": "Researchers are developing a way to use images to follow tumours and nearby organs as they move during treatment.",
   "rule": "",
   "breastOnly": false,
@@ -909,7 +909,7 @@
  },
  "NCT06393374": {
   "date": "2026-12-14",
-  "title": "When triple-negative cancer remains after initial treatment",
+  "title": "Treatment after surgery for triple-negative breast cancer",
   "desc": "After surgery, researchers compare a targeted drug plus immunotherapy with treatment chosen by the doctor. They want to see whether it lowers the risk of cancer returning.",
   "rule": "EL-n",
   "breastOnly": true,
@@ -953,7 +953,7 @@
  },
  "NCT04606446": {
   "date": "2026-10-21",
-  "title": "Early testing of a medicine for advanced cancer",
+  "title": "New medicine for advanced ER-positive breast cancer",
   "desc": "Researchers are testing PF-07248144 to learn how the body processes it, which doses people can tolerate and whether it slows cancer growth.",
   "rule": "LM-h",
   "breastOnly": false,
@@ -1003,7 +1003,7 @@
  },
  "NCT06841354": {
   "date": "2026-12-03",
-  "title": "A targeted treatment for advanced triple-negative cancer",
+  "title": "Targeted medicine for advanced triple-negative breast cancer",
   "desc": "This study compares chemotherapy with a targeted drug given with or without immunotherapy. Researchers measure how long people live and how long the cancer stays under control.",
   "rule": "LM-n",
   "breastOnly": true,
@@ -1047,7 +1047,7 @@
  },
  "NCT06966700": {
   "date": "2026-12-14",
-  "title": "Treatment for early breast cancer more likely to return",
+  "title": "Immunotherapy combination for high-risk early breast cancer",
   "desc": "Researchers are testing a targeted medicine for high-risk early breast cancer, including triple-negative cancer and some cancers with low levels of hormone receptors.",
   "rule": "EL-",
   "breastOnly": true,
@@ -1084,7 +1084,7 @@
  },
  "NCT06172478": {
   "date": "2026-11-24",
-  "title": "A drug that targets HER3 on cancer cells",
+  "title": "HER3 treatment after chemo for metastatic breast cancer",
   "desc": "Researchers are testing whether a single medicine called HER3-DXd can treat cancers that have spread or cannot be removed with surgery.",
   "rule": "M-h",
   "breastOnly": false,
@@ -1134,7 +1134,7 @@
  },
  "NCT05123482": {
   "date": "2026-12-03",
-  "title": "Testing one medicine alone or with other cancer drugs",
+  "title": "New medicine for advanced or returning breast cancer",
   "desc": "For people with advanced cancer, researchers are studying how well AZD8205 works by itself and when combined with other treatments.",
   "rule": "",
   "breastOnly": false,
@@ -1177,7 +1177,7 @@
  },
  "NCT06401304": {
   "date": "2024-05-06",
-  "title": "Life after breast surgery",
+  "title": "Recovery after breast surgery",
   "desc": "Researchers follow people after surgery to learn about cancer outcomes, changes in breast appearance and how patients feel about the results.",
   "rule": "",
   "breastOnly": true,
@@ -1213,7 +1213,7 @@
  },
  "NCT07413939": {
   "date": "2026-12-04",
-  "title": "Comparing two treatments for advanced HER2-positive cancer",
+  "title": "Treatment for advanced HER2-positive breast cancer",
   "desc": "This study compares a new medicine with tucatinib. Both groups also receive the same two other breast cancer medicines.",
   "rule": "LM+",
   "breastOnly": true,
@@ -1264,7 +1264,7 @@
  },
  "NCT04889924": {
   "date": "2026-12-04",
-  "title": "Surgery or radiation for lymph nodes under the arm?",
+  "title": "Surgery or radiation for underarm lymph nodes",
   "desc": "If a lymph node still contains cancer after treatment before surgery, this study compares removing more nodes with treating the area using radiation.",
   "rule": "",
   "breastOnly": true,
@@ -1301,7 +1301,7 @@
  },
  "NCT07369505": {
   "date": "2026-01-27",
-  "title": "Adding a new drug to hormone treatment",
+  "title": "New infusion with hormone therapy for advanced cancer",
   "desc": "Researchers test increasing doses of Sapu003 with the hormone medicine exemestane. They check for side effects in people with certain advanced cancers.",
   "rule": "LM-h",
   "breastOnly": false,
@@ -1344,7 +1344,7 @@
  },
  "NCT05706129": {
   "date": "2026-08-11",
-  "title": "Can a scan identify where a targeted drug goes?",
+  "title": "New scan for triple-negative breast cancer",
   "desc": "Researchers inject a small amount of a radioactive substance and use a scan to see how much reaches a tumour. They also monitor side effects.",
   "rule": "",
   "breastOnly": false,
@@ -1380,7 +1380,7 @@
  },
  "NCT04585750": {
   "date": "2026-12-10",
-  "title": "Treatment for a specific change in the TP53 gene",
+  "title": "New medicine for advanced cancer with a TP53 change",
   "desc": "For people whose advanced cancer has the Y220C change in the TP53 gene, researchers are studying whether rezatapopt helps control the cancer.",
   "rule": "",
   "breastOnly": false,
@@ -1423,7 +1423,7 @@
  },
  "NCT07492641": {
   "date": "2026-12-08",
-  "title": "Which medicine works best alongside letrozole?",
+  "title": "New medicine with letrozole for advanced breast cancer",
   "desc": "For advanced hormone-sensitive, HER2-negative breast cancer, this study compares BGB-43395 with an existing drug. Both groups take the hormone treatment letrozole.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -1460,7 +1460,7 @@
  },
  "NCT06790693": {
   "date": "2026-12-02",
-  "title": "Adding a third medicine to initial breast cancer treatment",
+  "title": "First treatment for advanced breast cancer with a PIK3CA change",
   "desc": "For advanced hormone-sensitive breast cancer with a change in the PIK3CA gene, researchers test whether adding inavolisib to two medicines helps control the cancer.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -1518,7 +1518,7 @@
  },
  "NCT07173751": {
   "date": "2026-10-30",
-  "title": "Adding a new drug to chemotherapy for triple-negative cancer",
+  "title": "New medicine with chemo for advanced breast cancer",
   "desc": "Everyone receives chemotherapy. By chance, participants also receive either pumitamig or a look-alike treatment with no active drug.",
   "rule": "LM-",
   "breastOnly": true,
@@ -1569,7 +1569,7 @@
  },
  "NCT06910657": {
   "date": "2026-08-05",
-  "title": "Using a virus to target cancer cells",
+  "title": "Virus treatment for advanced cancer",
   "desc": "Researchers are testing a virus designed to attack cancer cells in adults whose advanced cancer has not responded to standard treatments.",
   "rule": "",
   "breastOnly": false,
@@ -1619,7 +1619,7 @@
  },
  "NCT07060807": {
   "date": "2026-11-03",
-  "title": "A targeted drug for advanced hormone-sensitive breast cancer",
+  "title": "Targeted medicine for advanced breast cancer after CDK4/6 treatment",
   "desc": "Researchers are testing patritumab deruxtecan for HER2-negative breast cancer that has spread or cannot be removed with surgery.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -1670,7 +1670,7 @@
  },
  "NCT06784193": {
   "date": "2026-11-20",
-  "title": "First tests of a new drug in people with advanced cancer",
+  "title": "New medicine for advanced ER-positive cancer",
   "desc": "Researchers are studying how the body processes OP-3136, what side effects it causes and whether it affects tumour growth.",
   "rule": "LM-h",
   "breastOnly": false,
@@ -1707,7 +1707,7 @@
  },
  "NCT07623369": {
   "date": "2026-08-21",
-  "title": "A new medicine with or without other cancer drugs",
+  "title": "First test of a new medicine for advanced cancer",
   "desc": "Researchers are giving HH160 to people with advanced cancer for the first time to learn about side effects and look for signs it works.",
   "rule": "",
   "breastOnly": false,
@@ -1750,7 +1750,7 @@
  },
  "NCT07341737": {
   "date": "2026-09-15",
-  "title": "Testing a treatment made from donor cells",
+  "title": "Donor cell treatment for advanced cancer",
   "desc": "This study looks at whether cells from a donor can be used to treat advanced cancers. The treatment is called SL-28.",
   "rule": "",
   "breastOnly": false,
@@ -1793,7 +1793,7 @@
  },
  "NCT06757634": {
   "date": "2026-10-09",
-  "title": "A three-drug approach to advanced breast cancer",
+  "title": "Three medicines for advanced breast cancer",
   "desc": "Researchers are testing gedatolisib with two other medicines as a first treatment for advanced hormone-sensitive, HER2-negative breast cancer.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -1837,7 +1837,7 @@
  },
  "NCT05696626": {
   "date": "2026-11-13",
-  "title": "Choosing a hormone treatment after previous therapy",
+  "title": "Hormone treatment for advanced cancer that has grown",
   "desc": "People who have already taken ribociclib or palbociclib may be able to join. The team compares two hormone treatments given with abemaciclib.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -1888,7 +1888,7 @@
  },
  "NCT06726148": {
   "date": "2026-12-21",
-  "title": "Finding a dose for a new breast cancer drug",
+  "title": "New medicine for advanced breast cancer after CDK4/6 treatment",
   "desc": "The breast cancer group includes people with advanced hormone-sensitive, HER2-negative disease. Researchers test ECI830 alone or with two other medicines.",
   "rule": "LM-h",
   "breastOnly": false,
@@ -1932,7 +1932,7 @@
  },
  "NCT07524855": {
   "date": "2026-12-18",
-  "title": "Finding a dose for breast cancer that has spread",
+  "title": "New medicine for advanced breast cancer",
   "desc": "Researchers give different doses of JNJ-101684362 to find out which people can tolerate and which to study further.",
   "rule": "LM",
   "breastOnly": true,
@@ -1975,7 +1975,7 @@
  },
  "NCT07174336": {
   "date": "2026-12-04",
-  "title": "A drug combination for a change in the PIK3CA gene",
+  "title": "New drug combination for advanced cancer with a PIK3CA change",
   "desc": "Researchers are testing tersolisib with other treatments for people whose advanced breast cancer has this gene change.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -2019,7 +2019,7 @@
  },
  "NCT07115043": {
   "date": "2026-12-07",
-  "title": "Checking side effects of a new cancer treatment",
+  "title": "Safety of a new medicine for advanced cancer",
   "desc": "Adults with certain cancers that have grown or spread may join this early safety study of a medicine called AZD6750.",
   "rule": "LM-n",
   "breastOnly": false,
@@ -2076,7 +2076,7 @@
  },
  "NCT04895709": {
   "date": "2026-12-10",
-  "title": "How much of a new cancer drug can people tolerate?",
+  "title": "New medicine doses for advanced cancer",
   "desc": "The study tests different doses of BMS-986340 alone or with another treatment to guide future research in advanced cancer.",
   "rule": "",
   "breastOnly": false,
@@ -2127,7 +2127,7 @@
  },
  "NCT05072314": {
   "date": "2026-11-12",
-  "title": "Can pain relief during surgery reduce lasting pain?",
+  "title": "Pain relief during breast surgery",
   "desc": "Researchers are testing whether giving the numbing medicine lidocaine through a vein can reduce long-term pain after surgery, including breast surgery.",
   "rule": "",
   "breastOnly": false,
@@ -2171,7 +2171,7 @@
  },
  "NCT06533332": {
   "date": "2026-05-29",
-  "title": "Testing a medicine when earlier treatments haven’t worked",
+  "title": "New medicine for advanced cancer after earlier treatment",
   "desc": "This study checks the safety of ERX-315 in people with advanced cancer whose previous medicines have stopped working or did not help.",
   "rule": "",
   "breastOnly": false,
@@ -2221,7 +2221,7 @@
  },
  "NCT07368998": {
   "date": "2026-12-02",
-  "title": "Two medicines after previous breast cancer treatment",
+  "title": "Tablets and injections for advanced breast cancer with a PIK3CA change",
   "desc": "Researchers are studying inavolisib with a hormone treatment for advanced hormone-sensitive, HER2-negative breast cancer with a PIK3CA gene change.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -2279,7 +2279,7 @@
  },
  "NCT06380751": {
   "date": "2026-12-21",
-  "title": "Treatment for breast cancer linked to certain gene changes",
+  "title": "Targeted treatment for inherited forms of advanced breast cancer",
   "desc": "For advanced hormone-sensitive cancer with changes in BRCA1, BRCA2 or PALB2, researchers compare a new drug combination with an established treatment.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -2323,7 +2323,7 @@
  },
  "NCT07671092": {
   "date": "2026-10-13",
-  "title": "A new scan for cancer that has spread",
+  "title": "New scan for cancer that has spread",
   "desc": "Researchers track where a scanning substance travels in the body and how much radiation people receive. The study includes two breast cancer groups.",
   "rule": "M-",
   "breastOnly": false,
@@ -2359,7 +2359,7 @@
  },
  "NCT05592938": {
   "date": "2026-07-17",
-  "title": "A second course of radiation to part of the breast",
+  "title": "Repeat radiation for breast cancer",
   "desc": "People who have already had radiation and develop another cancer in the same breast may join. The study tests a short course aimed at a smaller area.",
   "rule": "DEL",
   "breastOnly": true,
@@ -2402,7 +2402,7 @@
  },
  "NCT07660055": {
   "date": "2026-12-21",
-  "title": "Scanning tumours and treating them with radiation",
+  "title": "Scan and radiation treatment for advanced cancer",
   "desc": "Researchers test two versions of a substance called DWJ155. One helps show tumours on a scan and the other delivers radiation to them.",
   "rule": "",
   "breastOnly": false,
@@ -2439,7 +2439,7 @@
  },
  "NCT03424005": {
   "date": "2026-12-07",
-  "title": "Comparing drug combinations for advanced breast cancer",
+  "title": "Medicine combinations for advanced breast cancer",
   "desc": "Several groups test different combinations for breast cancer that has spread or cannot be removed with surgery. The team tracks side effects and cancer growth.",
   "rule": "LM",
   "breastOnly": true,
@@ -2483,7 +2483,7 @@
  },
  "NCT07608848": {
   "date": "2026-06-10",
-  "title": "First tests of a pair of cancer scans",
+  "title": "Two new scans for advanced breast cancer",
   "desc": "Researchers are testing two radioactive substances in people with advanced cancer to see how clearly scans show tumours and what side effects occur.",
   "rule": "LM",
   "breastOnly": false,
@@ -2526,7 +2526,7 @@
  },
  "NCT06120283": {
   "date": "2026-12-02",
-  "title": "A new medicine with or without hormone therapy",
+  "title": "New medicine for hormone-sensitive breast cancer",
   "desc": "For hormone-sensitive, HER2-negative breast cancer, researchers are finding a dose of BGB-43395 that people can tolerate. Some take it alone and others take it with hormone therapy.",
   "rule": "",
   "breastOnly": false,
@@ -2569,7 +2569,7 @@
  },
  "NCT06982521": {
   "date": "2026-11-05",
-  "title": "Comparing two medicines after breast cancer grows again",
+  "title": "Targeted medicines for advanced breast cancer with a PIK3CA change",
   "desc": "For advanced breast cancer with a PIK3CA gene change, researchers compare two targeted drugs. Both groups receive the same hormone treatment.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -2620,7 +2620,7 @@
  },
  "NCT05563220": {
   "date": "2026-12-11",
-  "title": "Combining hormone therapy with other cancer medicines",
+  "title": "Hormone therapy combinations for metastatic breast cancer",
   "desc": "This study tests different medicines alongside elacestrant for people with hormone-sensitive breast cancer that has spread.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -2670,7 +2670,7 @@
  },
  "NCT07100106": {
   "date": "2026-12-17",
-  "title": "Testing a new drug alongside hormone treatment",
+  "title": "New medicine for advanced ER-positive breast cancer after CDK4/6 treatment",
   "desc": "For advanced hormone-sensitive breast cancer, researchers check side effects of GDC-4198 alone and with hormone therapy. They also compare two drug combinations.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -2721,7 +2721,7 @@
  },
  "NCT07801508": {
   "date": "2026-10-13",
-  "title": "Following a scanning substance through the body",
+  "title": "New scan for advanced cancer",
   "desc": "Researchers are studying where a substance called DWJ155 goes, how well it shows cancer on scans and whether it causes side effects.",
   "rule": "",
   "breastOnly": false,
@@ -2764,7 +2764,7 @@
  },
  "NCT06305962": {
   "date": "2026-11-02",
-  "title": "Delivering radiation with a targeted medicine",
+  "title": "Targeted radiation for advanced PD-L1-positive cancer",
   "desc": "This early study tests different doses of a radioactive drug that targets a protein called PD-L1 in people whose cancer has spread.",
   "rule": "",
   "breastOnly": false,
@@ -2814,7 +2814,7 @@
  },
  "NCT05866458": {
   "date": "2026-11-25",
-  "title": "Can some people skip radiation after a lumpectomy?",
+  "title": "Radiation after a lumpectomy",
   "desc": "Researchers follow women having a breast lump removed when there are no clinical signs of cancer in nearby lymph nodes. They study outcomes without radiation.",
   "rule": "EL",
   "breastOnly": true,
@@ -2864,7 +2864,7 @@
  },
  "NCT04802759": {
   "date": "2026-12-01",
-  "title": "Testing several new breast cancer treatments together",
+  "title": "Medicine combinations for breast cancer",
   "desc": "The study has several groups, each testing a different combination. Researchers compare side effects and how well the treatments control cancer.",
   "rule": "",
   "breastOnly": true,
@@ -2901,7 +2901,7 @@
  },
  "NCT06084481": {
   "date": "2026-10-14",
-  "title": "How does a new medicine affect advanced cancer?",
+  "title": "New medicine for advanced HER2-negative breast cancer",
   "desc": "Researchers track changes in tumours and side effects when ABBV-400 is given alone or with another medicine.",
   "rule": "LM-",
   "breastOnly": false,
@@ -2937,7 +2937,7 @@
  },
  "NCT06618287": {
   "date": "2026-12-17",
-  "title": "Combining a new drug with other cancer treatments",
+  "title": "New combination treatment for advanced triple-negative breast cancer",
   "desc": "In adults with advanced cancer, researchers measure levels of BMS-986507 in the body, check side effects and look for changes in tumours.",
   "rule": "",
   "breastOnly": false,
@@ -2981,7 +2981,7 @@
  },
  "NCT06242470": {
   "date": "2026-10-28",
-  "title": "A medicine for cancer that has come back",
+  "title": "New medicine for breast cancer that has returned",
   "desc": "Researchers are studying how the body responds to MGC026, including side effects and early signs of whether it controls tumour growth.",
   "rule": "",
   "breastOnly": false,
@@ -3017,7 +3017,7 @@
  },
  "NCT06400472": {
   "date": "2026-11-04",
-  "title": "Testing a new drug for several types of advanced cancer",
+  "title": "New medicine safety in advanced triple-negative breast cancer",
   "desc": "Researchers are checking how well people tolerate a medicine called Sofe-M and whether it helps control their cancer.",
   "rule": "-n",
   "breastOnly": false,
@@ -3054,7 +3054,7 @@
  },
  "NCT05633654": {
   "date": "2026-12-15",
-  "title": "Reducing the risk of triple-negative cancer returning",
+  "title": "Immunotherapy after surgery for triple-negative breast cancer",
   "desc": "When surgery shows cancer remains after initial treatment, this study compares a drug plus immunotherapy with the doctor’s choice of treatment.",
   "rule": "EL-",
   "breastOnly": true,
@@ -3091,7 +3091,7 @@
  },
  "NCT05216432": {
   "date": "2025-09-22",
-  "title": "Finding a dose for a drug that targets a gene change",
+  "title": "New medicine for advanced cancer with a PIK3CA change",
   "desc": "Researchers test RLY-2608 alone and in combinations for advanced cancers with a PIK3CA gene change, including breast cancer.",
   "rule": "",
   "breastOnly": false,
@@ -3134,7 +3134,7 @@
  },
  "NCT06103864": {
   "date": "2026-11-20",
-  "title": "Comparing treatments for advanced triple-negative cancer",
+  "title": "Treatment for advanced PD-L1-positive triple-negative breast cancer",
   "desc": "For cancer with a marker called PD-L1, researchers compare chemotherapy plus immunotherapy with a targeted drug given with or without immunotherapy.",
   "rule": "LM-n",
   "breastOnly": true,
@@ -3185,7 +3185,7 @@
  },
  "NCT07062965": {
   "date": "2026-11-20",
-  "title": "Adding a new drug to fulvestrant",
+  "title": "New tablet with hormone therapy after CDK4/6 treatment",
   "desc": "Researchers are studying whether adding PF-07248144 to hormone treatment helps control advanced hormone-sensitive, HER2-negative breast cancer.",
   "rule": "LM-h",
   "breastOnly": true,
@@ -3229,7 +3229,7 @@
  },
  "NCT06756932": {
   "date": "2026-09-14",
-  "title": "Testing a combination for breast cancer that has spread",
+  "title": "New medicine with hormone therapy for metastatic breast cancer",
   "desc": "Researchers are finding a dose of BGB-21447 to give with hormone therapy for people with hormone-sensitive, HER2-negative breast cancer.",
   "rule": "M-h",
   "breastOnly": true,
@@ -3272,7 +3272,7 @@
  },
  "NCT07861932": {
   "date": "2026-11-17",
-  "title": "First tests of a medicine alone or in combination",
+  "title": "New medicine for advanced solid tumours",
   "desc": "People with advanced cancer receive K-1728 alone or with other medicines. Researchers check side effects and look for signs of a response.",
   "rule": "LM",
   "breastOnly": false,

@@ -301,6 +301,20 @@ function showList(){
  <div class="registryStatus" ${book?'hidden':''}><span id="source" role="status"></span><button onclick="about()">How this works</button></div></section>`
  draw();scrollTo(0,0)
 }
+function nextFilter(rows){
+ const keys=[2,3,'cdk','pik','advancedRx','er','enhertu','fulv','chemoBefore','cps','brca','pdl','gene','tp','herLow','priorRT','trop','kat','cdk2','lineM','progressAI','plannedICI',1,0]
+ const counts=new Map()
+ for(const study of rows)for(const [i] of tests(study)){
+  if(!(i in answers))counts.set(i,(counts.get(i)||0)+1)
+ }
+ const candidates=keys.map(key=>typeof key==='number'?key:questionIndex.get(key)).filter(i=>counts.has(i))
+ const next=candidates[0]
+ if(next===undefined)return ''
+ const count=counts.get(next)
+ return `<button class="filterNext" onclick="refine('',${next},true)">
+ <span><b>Narrow your results</b><small>Next question · ${esc(sharedFields[next])} (${trialTotal(count)})</small></span>
+ <strong>Answer a question →</strong></button>`
+}
 function draw(){
  updateSaved()
  refreshOptions()
@@ -326,6 +340,7 @@ function draw(){
  updateHint()
  $('#hits').innerHTML=`<div class="sr" role="status">${countText()}</div>
  ${!checking&&!live&&ready?'<div class="notice">Live status unavailable. Results are from a dated snapshot and may have changed. Check the official record before making plans. <button class="help" onclick="load()">Retry</button></div>':''}
+ ${nextFilter(rows)}
  ${rows.length?`<div class="cards">${rows.slice(0,limit).map(card).join('')}</div>`:ready?emptyState():checking?'Loading studies…':'Unable to load studies.'}
   ${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies ↓</button>':''}
 `
@@ -443,10 +458,10 @@ function updateHint(){
  if(!hinted&&!modal.open&&!complete&&ready){hinted=true;btn.classList.add('prompt')}
 }
 modal.addEventListener('close',updateHint)
-function refine(id='',i=null){
+function refine(id='',i=null,quick=false){
  const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):originCode()||!(4 in answers)?[4,5,0,1,2,3]:[4,0,1,2,3]
  if(book&&!id)browse()
- if(!t&&i!==null&&i<4&&!(4 in answers)){answers[4]=-1;steps.splice(1,1)}
+ if(!quick&&!t&&i!==null&&i<4&&!(4 in answers)){answers[4]=-1;steps.splice(1,1)}
  if(i===null)i=steps.find(k=>!(k in answers)&&(t||k>3||!ready||filtered().some(s=>tests(s).some(r=>r[0]===k))))
  if(i===undefined&&!t&&modal.open&&$('#ageAnswer, .answerChoice')){modal.close();return}
  if(i===undefined){review(id);return}
@@ -456,18 +471,18 @@ function refine(id='',i=null){
  const item=t&&tests(t).find(row=>row[0]===i)
  const explanation=item?.[4]?`<b>${item[4]} check</b> · Study requirement · ${esc(item[2])}<br>${esc(why)} ${official(id,'Read the criteria','#eligibility')}`:esc(why)
  const progress=t?steps.filter(k=>k in answers&&k!==i).length+1:steps.indexOf(i)+1
- popup(`<div class="kicker">${t?'Study check':i>5?'Edit answer':choices[category]} ${!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
+ popup(`<div class="kicker">${quick?'Optional · '+esc(sharedFields[i]):t?'Study check':i>5?'Edit answer':choices[category]} ${quick||!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
  ${item?.[4]?'<p class="answerHint">Choose “I’m not sure” if you don’t know or haven’t been tested.</p>':''}
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
  <details><summary>Why we ask</summary><p>${explanation}</p></details>
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option answerChoice" onclick="pick(-1)"><span>I’m not sure</span><span class="answerTotal" data-question="${i}" data-answer="-1"></span>${icon('next')}</button>
- <p class="feedback">${t?'Counts reflect your search. Only the team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <p class="feedback">${t?'Counts reflect your search. Only the team can confirm eligibility.':quick?'Choose “I’m not sure” to keep all current results.':'<span id="studyCount">'+countText()+'</span>'}</p>
  <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
  if(i===0)$('#ageAnswer').oninput=refreshOptions
  refreshOptions()
  window.pick=v=>{answers[i]=v;persist();limit=9;if(t)updateCheck(t);else{draw()}
- if((!t&&i>5)||(t&&bad(t))||steps.every(k=>k in answers)){modal.close();return}
+ if(quick||(!t&&i>5)||(t&&bad(t))||steps.every(k=>k in answers)){modal.close();return}
  refine(id)}
  if(i===0)modal.querySelector('form').onsubmit=e=>{e.preventDefault();window.pick(+e.target.querySelector('input').value)}
 }

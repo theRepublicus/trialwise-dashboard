@@ -380,3 +380,25 @@ body .trial .copy .cardBrief+.cardBottom{margin-top:auto}
 .stepLinks .pill{min-height:44px;font-size:14px;padding:9px 13px;margin:0}
 .stepNote{font-size:15px;color:var(--muted);margin-top:3px}
 @media(max-height:760px){body .navigator .station{position:static}}
+.filterNext{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;text-align:left;flex-wrap:wrap;width:100%;margin:16px 0 0;background:#fff5f8;border:1px solid #efdae3;border-radius:16px;padding:14px 19px;color:#23232e;font-size:16px;line-height:1.35}
+.filterNext small{display:block;font-size:14px;color:#575563;margin-top:3px}
+.filterNext strong{font-size:15px;color:var(--accent)}
+.filterNext:hover{border-color:var(--accent)}
+body .filterNext+.cards{margin-top:16px}
+body .trial:hover{transform:none}
+@supports (grid-template-rows:subgrid){
+ @media(min-width:781px){
+  /* Share the tallest cell in each row while letting longer titles wrap. */
+  body .cards{row-gap:0}
+  body .cards>.trial,body .cards>.trial>.copy,body .cards .cardBrief{
+   display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);grid-row:span 9;row-gap:0;height:auto;min-width:0
+  }
+  body .cards>.trial{margin-bottom:18px}
+  body .cards .cardBrief{grid-row:span 4;row-gap:7px}
+  body .cards .trial .studyHeading h3,body .cards .trial .local{align-self:start}
+  body .cards .trial .fit{margin-top:0}
+  body .cards .trial .cardBottom{grid-row:8;margin-top:13px}
+  body .cards .trial .sources{grid-row:9}
+  body .cards .trial .saveAction{min-width:100px}
+ }
+}
