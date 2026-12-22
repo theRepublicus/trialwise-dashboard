@@ -105,7 +105,7 @@ function selected(s){
  return sites.find(l=>l===chosen.get(s.id))||sites[0]
 }
 function siteLabel(l){
- return /^(?:clinical trial site|research site|study site|.* recruiting site|.* investigative site)$/i.test(l.name.trim())?'Hospital name unavailable':l.name
+ return l.name.trim()||'Study site'
 }
 // Wikimedia Commons photo IDs and credits are paired in hospitals/index.html.
 // Only use known facility names. A nearby suburb alone cannot identify a site.
@@ -174,7 +174,7 @@ function scorePanel({rows,matches,failed}){
  <button type="button" class="scoreHelp" onclick="explainScore()">How this works</button></div>`
 }
 function explainScore(){
- popup(`<h2>How your match is calculated</h2><p>Eva counts the study requirements your answers meet and divides by the number Eva can check. Each one counts equally.</p><p>For example, if you meet two of four requirements, you’ll see 50%. Unanswered and unsure responses stay open. Your location doesn’t affect this score.</p><p>The questions vary by study. They can cover previous treatment, tumour tests and medical exclusions. Different study groups can have extra rules.</p><p><strong>This percentage does not predict your chance of joining.</strong> Even after all the questions, other requirements may apply. Only the study team can confirm eligibility.</p><button class="primary" onclick="modal.close()">Got it</button>`)
+ popup(`<h2>How your match is calculated</h2><p>Eva counts the study requirements your answers meet and divides by the number Eva can check. Each one counts equally.</p><p>Eva shows a percentage when at least one match goes beyond age and other checks remain. Age alone gets a tick. When every check matches, Eva shows that the preliminary checks are complete.</p><p>For example, if you meet two of four requirements, you’ll see 50%. Unanswered and unsure responses stay open. Your location doesn’t affect this score.</p><p>The questions vary by study. They can cover previous treatment, tumour tests and medical exclusions. Different study groups can have extra rules.</p><p><strong>This percentage does not predict your chance of joining.</strong> Even after all the questions, other requirements may apply. Only the study team can confirm eligibility.</p><button class="primary" onclick="modal.close()">Got it</button>`)
 }
 function saveAction(s,detail=false){
  const on=saved.has(s.id)
@@ -186,7 +186,8 @@ function relevance(s){
  const {matches}=result
  if(!matches.length){
   const relatedTopics=flags(s)
-  const context=relatedTopics.length?relatedTopics.map(t=>'Related to your answers · '+t):[audience(s)]
+  if(!relatedTopics.length)return ''
+  const context=relatedTopics.map(t=>'Related to your answers · '+t)
   return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`
  }
  const list=`<ul class="fitChecks" role="list">${matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`).join('')}</ul>`
@@ -201,7 +202,7 @@ function card(s){
  return `<article class="trial"><div class="copy">
  ${studyHeading(s,`<h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>`)}
  <div class="local">${hospitalImage(l)}<div><strong>${esc(siteLabel(l))}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
- <p>${esc(s.shortPlan)}</p>
+ ${cardBrief(s)}
  ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${saveAction(s)}</div>
  <div class="sources">${listingBadge(s.id)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
@@ -235,21 +236,33 @@ function enquiry(id){
  }
  contacts(id)
 }
-function recruitmentTiming(s){
+function recruitmentTiming(s,compact=false){
  const status=live?'Recruiting in Australia.':'Listed as recruiting in Australia in the saved snapshot.'
  const start=s.start
- if(!start||!/^\d{4}(-(?:0[1-9]|1[0-2])(-\d{2})?)?$/.test(start.date))return status+' The opening date is unavailable.'
+ if(!start||!/^\d{4}(-(?:0[1-9]|1[0-2])(-\d{2})?)?$/.test(start.date))return compact?'Start date unavailable':status+' The opening date is unavailable.'
  const [year,month]=start.date.split('-')
  const when=month?new Date(Date.UTC(+year,+month-1,1)).toLocaleDateString('en-AU',{month:'long',year:'numeric',timeZone:'UTC'}):year
+ if(compact&&start.type==='ACTUAL')return 'First participant enrolled · '+when
+ if(compact&&start.type==='ESTIMATED')return 'Estimated study start · '+when
  if(start.type==='ACTUAL')return status+' The study enrolled its first participant in '+when+'.'
  if(start.type==='ESTIMATED')return status+' Estimated study start · '+when+'.'
- return status+' The opening date is unavailable.'
+ return compact?'Start date unavailable':status+' The opening date is unavailable.'
+}
+const briefIcon='<svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4c1.2 5.9 2.4 7.1 8 8.5-5.6 1.2-6.8 2.5-8 8.5-1.3-6-2.4-7.3-8.5-8.5C7.1 11.1 8.2 9.9 9.5 4ZM18 0c.6 3.4 1.5 4.2 5 5-3.5.7-4.4 1.6-5 5-.7-3.4-1.5-4.3-5-5 3.5-.8 4.3-1.6 5-5ZM19 15c.6 2.7 1.3 3.4 4 4-2.7.6-3.4 1.3-4 4-.6-2.7-1.3-3.4-4-4 2.7-.6 3.4-1.3 4-4Z"/></svg>'
+function cardBrief(s){
+ const ai=s.takeaways?.what
+ return `<div class="cardBrief">
+ <div class="briefHeading">${briefIcon}${ai?'Eva AI':'Study overview'}</div>
+ <div><b>What it is</b> · ${esc(ai||s.shortPlan)}</div>
+ <div><b>Who it’s for</b> · ${esc(audience(s))}</div>
+ <div>${esc(recruitmentTiming(s,true))}</div>
+ </div>`
 }
 function takeaways(s){
  const t=s.takeaways
  if(!t?.what)return `<p>${esc(s.shortPlan)}</p><p>${esc(recruitmentTiming(s))}</p>`
  return `<details class="evaBrief" open>
- <summary><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4c1.2 5.9 2.4 7.1 8 8.5-5.6 1.2-6.8 2.5-8 8.5-1.3-6-2.4-7.3-8.5-8.5C7.1 11.1 8.2 9.9 9.5 4ZM18 0c.6 3.4 1.5 4.2 5 5-3.5.7-4.4 1.6-5 5-.7-3.4-1.5-4.3-5-5 3.5-.8 4.3-1.6 5-5ZM19 15c.6 2.7 1.3 3.4 4 4-2.7.6-3.4 1.3-4 4-.6-2.7-1.3-3.4-4-4 2.7-.6 3.4-1.3 4-4Z"/></svg>
+ <summary>${briefIcon}
  <span><b>Takeaways</b> by Eva AI</span><span class="fold"></span></summary>
  <ul><li><b>What it is</b> · ${esc(t.what)}</li>
  <li><b>Who it’s for</b> · ${esc(t.who)}.</li>

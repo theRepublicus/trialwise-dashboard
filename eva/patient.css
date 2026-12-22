@@ -356,3 +356,9 @@ body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margi
  body .navigator .intro .studyHeading h1{font-size:25px}
 }
 .fit.ageOnly .fitChecks{margin:0}
+.cardBrief{margin:14px 0;display:grid;gap:7px;font-size:15px;line-height:1.42;color:#51515f;overflow-wrap:anywhere}
+.cardBrief b,.briefHeading{font-weight:650;color:#242430}
+.briefHeading{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--edge);padding-bottom:6px}
+.briefHeading svg{color:var(--accent);width:18px;height:18px}
+.cardBrief>div:last-child{font-size:14px}
+body .trial .copy .cardBrief+.cardBottom{margin-top:auto}
