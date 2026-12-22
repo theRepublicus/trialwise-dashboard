@@ -352,7 +352,11 @@ body .evaBrief summary:after,body .evaBrief summary::-webkit-details-marker{disp
 .studyHeading .land{display:block;flex:none;width:78px;height:56px;border-radius:13px}
 body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margin:0;min-width:0;align-self:center;text-wrap:pretty}
 .navigator .studyHeading .land{width:108px;height:78px;border-radius:18px}
-.answerHint{font-size:14px;color:#555563;line-height:1.45}
+.studyGuide{margin:14px 0 20px;padding-left:20px;display:grid;gap:11px;font-size:15px;color:#535261;line-height:1.4}
+.studyGuide li::marker{color:var(--accent)}
+.studyGuide b{display:block;color:var(--ink);margin-bottom:2px}
+.studyCriteria{margin-top:13px;font-size:14px}
+.studyCriteria a{color:var(--muted);text-underline-offset:3px}
 @media(max-width:600px){
  .studyHeading{gap:11px}
  .studyHeading .land{width:60px;height:44px;border-radius:11px}

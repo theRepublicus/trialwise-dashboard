@@ -560,18 +560,17 @@ function refine(id='',i=null){
  if(i===undefined){review(id);return}
  if(i===4)return locationPrompt()
  if(i===5)return travelPrompt(true)
- const [q,opts,why]=quiz[i]
+ const [q,opts]=quiz[i]
  const item=t&&tests(t).find(row=>row[0]===i)
- const explanation=item?.[4]?`<b>${item[4]} check</b> · Study requirement · ${esc(item[2])}<br>${esc(why)} ${official(id,'Read the criteria','#eligibility')}`:esc(why)
  const progress=t?steps.filter(k=>k in answers&&k!==i).length+1:steps.indexOf(i)+1
  popup(`<div class="kicker">${t?'Study check':i>5?'Edit answer':choices[category]} ${!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
- ${item?.[4]?'<p class="answerHint">Choose “I’m not sure” if you don’t know or haven’t been tested.</p>':''}
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
- ${questionGuide(i,explanation)}
+ ${item?studyGuide(i,item):questionGuide(i)}
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option answerChoice" onclick="pick(-1)"><span>I’m not sure</span><span class="answerTotal" data-question="${i}" data-answer="-1"></span>${icon('next')}</button>
- <p class="feedback">${t?'Counts reflect your search. Only the team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
- <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
+ <p class="feedback">${t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>
+ ${t?`<div class="studyCriteria">${official(id,'Read the study criteria','#eligibility')}</div>`:''}`)
  if(i===0)$('#ageAnswer').oninput=refreshOptions
  refreshOptions()
  window.pick=v=>{answers[i]=v;persist();limit=9;if(t)updateCheck(t);else{draw()}

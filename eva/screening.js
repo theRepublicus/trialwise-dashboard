@@ -162,7 +162,7 @@ const screeningQuestions={
  ],
  "docetaxel": [
   "Docetaxel suitability",
-  "Has your doctor confirmed that docetaxel chemotherapy is an option for you?"
+  "Has your doctor said you can have docetaxel?"
  ],
  "priorRT": [
   "Previous breast radiation",
@@ -453,6 +453,7 @@ function answerSource(i){
   'Look for chemotherapy in your treatment summary or oncology letters.'
  ][i]
  const specific={
+  docetaxel:'Check your treatment plan or ask your doctor.',
   er:'Look for ER or oestrogen receptor in your breast pathology report.',
   cps:'Look for “combined positive score” (CPS) on a PD-L1 pathology report. Ask your team if only a percentage is shown.',
   pdl:'Look for PD-L1 on your pathology report or a separate biomarker report.',
@@ -477,10 +478,17 @@ function answerSource(i){
  if(/^(nodes|clearNodes|sentinel|response|size|meta|biopsyBC|multicentre)$/.test(key))return 'Check your biopsy or surgery pathology report. Your surgeon can explain the findings.'
  if(/^(bcs|sameSide|ovaries|surgery12|repeatSurgery|transplant)$/.test(key))return 'Check your operation report or hospital discharge summary.'
  if(/^(brain|lepto|activeBrain|activeLepto|metastatic|extraCranial|cttarget|progress|mri)$/.test(key))return 'Check your latest scan report and oncology letter. Ask your oncologist to confirm the findings.'
- if(/^(plannedICI|plannedGnRH|plannedSurgery|mastectomy|radiation|ctplan|conserve|docetaxel|noStandard)$/.test(key))return 'Check your treatment plan or ask your cancer specialist what’s planned.'
+ if(/^(plannedICI|plannedGnRH|plannedSurgery|mastectomy|radiation|ctplan|conserve|noStandard)$/.test(key))return 'Check your treatment plan or ask your cancer specialist what’s planned.'
  if(/^(type1|liver|ild|mds|lungGrade|skin|infections|diabetes|pneumonitis|cardiac|infection|neuropathy|severeLung|eye|priorBreast|inflammatory|lipa)$/.test(key))return 'Check your medical history or a specialist letter. Your GP or cancer team can help.'
  if(/^(adjust|anxiety|tissue|archived|inject|blood|biopsy)$/.test(key))return 'Ask the study team. They may need to check this with you during screening.'
  return 'Check your treatment summary or medicine list. Your oncology team can confirm the details.'
+}
+function studyGuide(i,item){
+ const reason=quiz[i][3]==='docetaxel'?'This study uses docetaxel, a chemotherapy drug.':item[2]
+ return `<ul class="studyGuide">
+ <li><b>${quiz[i][3]==='docetaxel'?'Why we ask':'Study requirement'}</b> ${esc(reason)}</li>
+ <li class="${i===2?'reportArea':''}"><b>Where to check</b> ${esc(answerSource(i))}${i===2?her2Example():''}</li>
+ </ul>`
 }
 function questionGuide(i,reason=esc(quiz[i][2])){
  return `<div class="questionGuide"><div><b>Why we ask</b> ${reason}</div>

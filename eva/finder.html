@@ -615,7 +615,11 @@ body .evaBrief summary:after,body .evaBrief summary::-webkit-details-marker{disp
 .studyHeading .land{display:block;flex:none;width:78px;height:56px;border-radius:13px}
 body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margin:0;min-width:0;align-self:center;text-wrap:pretty}
 .navigator .studyHeading .land{width:108px;height:78px;border-radius:18px}
-.answerHint{font-size:14px;color:#555563;line-height:1.45}
+.studyGuide{margin:14px 0 20px;padding-left:20px;display:grid;gap:11px;font-size:15px;color:#535261;line-height:1.4}
+.studyGuide li::marker{color:var(--accent)}
+.studyGuide b{display:block;color:var(--ink);margin-bottom:2px}
+.studyCriteria{margin-top:13px;font-size:14px}
+.studyCriteria a{color:var(--muted);text-underline-offset:3px}
 @media(max-width:600px){
  .studyHeading{gap:11px}
  .studyHeading .land{width:60px;height:44px;border-radius:11px}
@@ -1159,7 +1163,7 @@ const screeningQuestions={
  ],
  "docetaxel": [
   "Docetaxel suitability",
-  "Has your doctor confirmed that docetaxel chemotherapy is an option for you?"
+  "Has your doctor said you can have docetaxel?"
  ],
  "priorRT": [
   "Previous breast radiation",
@@ -1450,6 +1454,7 @@ function answerSource(i){
   'Look for chemotherapy in your treatment summary or oncology letters.'
  ][i]
  const specific={
+  docetaxel:'Check your treatment plan or ask your doctor.',
   er:'Look for ER or oestrogen receptor in your breast pathology report.',
   cps:'Look for “combined positive score” (CPS) on a PD-L1 pathology report. Ask your team if only a percentage is shown.',
   pdl:'Look for PD-L1 on your pathology report or a separate biomarker report.',
@@ -1474,10 +1479,17 @@ function answerSource(i){
  if(/^(nodes|clearNodes|sentinel|response|size|meta|biopsyBC|multicentre)$/.test(key))return 'Check your biopsy or surgery pathology report. Your surgeon can explain the findings.'
  if(/^(bcs|sameSide|ovaries|surgery12|repeatSurgery|transplant)$/.test(key))return 'Check your operation report or hospital discharge summary.'
  if(/^(brain|lepto|activeBrain|activeLepto|metastatic|extraCranial|cttarget|progress|mri)$/.test(key))return 'Check your latest scan report and oncology letter. Ask your oncologist to confirm the findings.'
- if(/^(plannedICI|plannedGnRH|plannedSurgery|mastectomy|radiation|ctplan|conserve|docetaxel|noStandard)$/.test(key))return 'Check your treatment plan or ask your cancer specialist what’s planned.'
+ if(/^(plannedICI|plannedGnRH|plannedSurgery|mastectomy|radiation|ctplan|conserve|noStandard)$/.test(key))return 'Check your treatment plan or ask your cancer specialist what’s planned.'
  if(/^(type1|liver|ild|mds|lungGrade|skin|infections|diabetes|pneumonitis|cardiac|infection|neuropathy|severeLung|eye|priorBreast|inflammatory|lipa)$/.test(key))return 'Check your medical history or a specialist letter. Your GP or cancer team can help.'
  if(/^(adjust|anxiety|tissue|archived|inject|blood|biopsy)$/.test(key))return 'Ask the study team. They may need to check this with you during screening.'
  return 'Check your treatment summary or medicine list. Your oncology team can confirm the details.'
+}
+function studyGuide(i,item){
+ const reason=quiz[i][3]==='docetaxel'?'This study uses docetaxel, a chemotherapy drug.':item[2]
+ return `<ul class="studyGuide">
+ <li><b>${quiz[i][3]==='docetaxel'?'Why we ask':'Study requirement'}</b> ${esc(reason)}</li>
+ <li class="${i===2?'reportArea':''}"><b>Where to check</b> ${esc(answerSource(i))}${i===2?her2Example():''}</li>
+ </ul>`
 }
 function questionGuide(i,reason=esc(quiz[i][2])){
  return `<div class="questionGuide"><div><b>Why we ask</b> ${reason}</div>
@@ -2749,18 +2761,17 @@ function refine(id='',i=null){
  if(i===undefined){review(id);return}
  if(i===4)return locationPrompt()
  if(i===5)return travelPrompt(true)
- const [q,opts,why]=quiz[i]
+ const [q,opts]=quiz[i]
  const item=t&&tests(t).find(row=>row[0]===i)
- const explanation=item?.[4]?`<b>${item[4]} check</b> · Study requirement · ${esc(item[2])}<br>${esc(why)} ${official(id,'Read the criteria','#eligibility')}`:esc(why)
  const progress=t?steps.filter(k=>k in answers&&k!==i).length+1:steps.indexOf(i)+1
  popup(`<div class="kicker">${t?'Study check':i>5?'Edit answer':choices[category]} ${!t&&i>5?'':'· '+progress+' of '+steps.length}</div><h2>${esc(q)}</h2>
- ${item?.[4]?'<p class="answerHint">Choose “I’m not sure” if you don’t know or haven’t been tested.</p>':''}
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
- ${questionGuide(i,explanation)}
+ ${item?studyGuide(i,item):questionGuide(i)}
  ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue <span class="answerTotal" id="ageCount" aria-live="polite"></span> →</button></form>`:opts.map((o,j)=>`<button class="option answerChoice" onclick="pick(${j})"><span>${o}</span><span class="answerTotal" data-question="${i}" data-answer="${j}"></span>${icon(answers[i]===j?'check':'next')}</button>`).join('')}
  <button class="option answerChoice" onclick="pick(-1)"><span>I’m not sure</span><span class="answerTotal" data-question="${i}" data-answer="-1"></span>${icon('next')}</button>
- <p class="feedback">${t?'Counts reflect your search. Only the team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
- <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>`)
+ <p class="feedback">${t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>
+ ${t?`<div class="studyCriteria">${official(id,'Read the study criteria','#eligibility')}</div>`:''}`)
  if(i===0)$('#ageAnswer').oninput=refreshOptions
  refreshOptions()
  window.pick=v=>{answers[i]=v;persist();limit=9;if(t)updateCheck(t);else{draw()}
