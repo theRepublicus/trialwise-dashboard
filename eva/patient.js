@@ -260,7 +260,7 @@ function relevance(s){
  }
  const list=`<ul class="fitChecks" role="list">${matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`).join('')}</ul>`
  if(matches.length===1&&matches[0][0]===0)return `<div class="fit ageOnly">${list}</div>`
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}</div></div>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}${matches.length>2?`<details class="matchReasons"><summary>Why this might fit (${matches.length})</summary>${list}</details>`:`<strong>Why this might fit</strong>${list}`}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`
@@ -519,8 +519,15 @@ function refreshSteps(step,id=focused){
  const compact=mode==='list'
  const panel=compact?$(`[data-progress="${id}"]`):$('.trialSteps')
  if(!panel)return
+ if(!compact){
+  const btn=$('.navline .saveAction')
+  if(btn){
+   btn.setAttribute('aria-pressed',String(saved.has(id)))
+   btn.innerHTML=heart(id)+(saved.has(id)?' Saved':' Save')
+  }
+ }
  panel.innerHTML=stepGraphic(id,compact)
- if(step!==undefined)panel.querySelectorAll('.stepControl')[step].focus({preventScroll:true})
+ if(step!==undefined&&!document.activeElement.closest('.navline'))panel.querySelectorAll('.stepControl')[step].focus({preventScroll:true})
 }
 function stepGraphic(id,compact=false){
  const flags=trialProgress[id]||0
@@ -559,17 +566,18 @@ async function fullRecord(s){
  return s
 }
 function openTrial(id){
+ $('#toast').textContent=''
  const s=findStudy(id)
  if(!s)return back()
  if(mode==='list'){const shown=visibleSite(s);if(shown)chosen.set(id,shown);scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
  mode='detail';focused=id
  main.innerHTML=`<section class="wide navigator">
- <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button></div>
+ <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button>${saveAction(s)}</div>
  <div class="layout">
  <div class="intro">${studyHeading(s,`<h1>${medicalText(s.name)}</h1>`)}
  ${takeaways(s)}</div>
- <section class="sheet" id="check" aria-live="polite"></section>
+ <section class="sheet" id="check" tabindex="-1" aria-live="polite"></section>
  <aside class="station"><div class="sheet"><h2>Where can I take part?</h2>${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
  <div id="interestAction"></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
@@ -601,31 +609,40 @@ function updateCheck(s){
  const known=answers[i]!==-1,good=known&&ok(answers[i])
  return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study requires · ${medicalText(req)}</small></div></li>`
  }).join('')
- const registered=registrationFor(s.id)&&verifiedSite(s,selected(s))
+ const registered=registrationFor(s.id)
  const direct=registered||canRegister(s)
- const verified=cardSites(s).find(site=>verifiedSite(s,site))
  const contact=$('#contact')
  contact.textContent=registered?'View demo registration →':direct?'Register interest · Demo →':'Contact study team →'
  contact.onclick=()=>direct?openInterest(s.id):enquiry(s.id)
- $('#contactHint').textContent=direct?'Saved in this browser only. Nothing goes to the hospital.':failed.length?'Ask the team about the requirement above.':'Get contact details for this site.'
- $('#interestAction').innerHTML=direct?`<button class="help realContact" onclick="enquiry('${s.id}')">Contact the real study team →</button>`:
- verified&&!failed.length?`<button class="help realContact" onclick="chooseSite('${s.id}',${s.sites.indexOf(verified)})">Switch to Kinghorn for demo registration →</button>`:''
+ $('#contactHint').textContent=direct?'Kinghorn only · No details sent to the hospital.':failed.length?'Ask the team about the requirement above.':'Get contact details for this site.'
+ $('#interestAction').innerHTML=direct?`<button class="help realContact" onclick="enquiry('${s.id}')">Contact the real team at this site →</button>`:''
  $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
  ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Answer a few questions to see which requirements you meet. Choose “I’m not sure” if you don’t know.":"Ask the team which requirements apply to you."}</p>`}
  ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">${scored.length||unsure.length?'Continue eligibility check':'Check eligibility'} <span>${missing.length} ${missing.length===1?'question':'questions'} →</span></button>`:''}
  <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}${!missing.length||failed.length?'Only the study team can confirm eligibility. ':''}${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
 }
 function emptyState(){
- const wide=matching(Infinity)
- if(isFinite(radius())&&wide.length){
- const unknown=wide.filter(s=>!cardSites(s,Infinity).some(l=>isFinite(siteKm(l)))).length
- return `<div class="sheet"><h2>No listed site within ${radius()} km of ${originCode()}</h2><p>Keep your health answers and see sites farther away, closest first. Ask which visits could happen closer to home.</p>
- <button class="primary" onclick="answers[5]=4;persist();chosen.clear();draw()">Show nearest sites farther away · ${trialTotal(wide.length)}</button>
- ${unknown?'<p>Distance unavailable for '+unknown+' studies. These appear last.</p>':''}</div>`
+ const other=pool().filter(s=>s.type===choices[1-category]).length
+ const alternate=other?`<button class="help" onclick="switchCat(1-category)">View ${choices[1-category].toLowerCase()} (${other}) →</button>`:''
+ let title='No trials match these answers',hint='You can change an answer above or review your answers.',action='<button class="primary" onclick="review()">Review answers</button>'
+ if(term.trim()){
+  title='No results for “'+term.trim()+'”'
+  hint='Try a different search or clear the words you entered. Your filters will stay.'
+  action='<button class="primary" onclick="resetWords()">Clear search</button>'
+ }else if(isFinite(radius())&&matching(Infinity).length){
+  title='No sites within '+radius()+' km of '+originCode()
+  hint='You can include farther sites and sites with unknown distances. Your other filters will stay.'
+  action=`<button class="primary" onclick="answerInlineDistance()">All distances · ${trialTotal(matching(Infinity).length)}</button>`
+ }else if(locationFilter||limOnly){
+  title='No trials match these sites'
+  hint='Try other sites without changing your distance or health answers.'
+  action='<button class="primary" onclick="resetSites()">Include other sites</button>'
  }
- return '<div class="sheet"><h2>No studies found with these filters</h2><p>Try a wider search or switch study type. Your health answers will stay in place.</p><button class="primary" onclick="expandSearch()">Search across Australia</button> <button class="help" onclick="review()">Review answers</button></div>'
+ return `<div class="sheet noTrials"><h2>${esc(title)}</h2><p>${hint}</p>${action}${alternate}</div>`
 }
-function expandSearch(){term=locationFilter='';limOnly=false;chosen.clear();if(originCode())answers[5]=4;persist();browse()}
+function resetWords(){term='';$('#query').value='';draw();$('#query').focus()}
+function answerInlineDistance(){answers[5]=4;chosen.clear();lastInline=null;persist();draw()}
+function resetSites(){locationFilter='';limOnly=false;chosen.clear();browse()}
 
 const accountKey='eva.trialAccount.v1'
 let account=null
@@ -643,29 +660,25 @@ function opportunities(){
  const distance=s=>Math.min(...s.sites.map(l=>siteKm(l)))
  return ranked.sort((a,b)=>verifiedFirst(a,b)||score(b)-score(a)||distance(a)-distance(b)||b.updated.localeCompare(a.updated))
 }
-function accountBanner(){
- const total=opportunities().length
- return `<section class="accountHero"><div class="orbit" aria-hidden="true">${icon('heart',32,'#f685a7')}</div>
- <div class="eyebrow">${account?'My Eva · Demo account':'Optional demo account'}</div>
- <h2>${account?'Welcome, '+esc(account.name):'Remember your preferences'}</h2>
- <p>${account?`You’ve saved ${saved.size} ${saved.size===1?'study':'studies'}. Explore ${choices[account.type].toLowerCase()} based on your preferences.`:'Your saved trials are already here. Add a profile for personalised suggestions.'}</p>
- <div class="accountActions"><button onclick="${account?"section='recommended';limit=9;draw()":'accountForm()'}">${account?'For you'+(ready?' ('+total+')':'')+' →':'Create demo account →'}</button>
- ${account?'<button class="settings" onclick="accountForm()">Account settings</button>':''}</div>
- <small>This browser only · Use fictional details</small></section>`
+function savedTools(){
+ return `<div class="savedTools">
+ <button class="help" onclick="review()">Review answers</button>
+ <button class="help" onclick="accountForm()">${account?'Profile settings':'Create demo profile'}</button>
+ </div><p class="deviceNote">Anyone using this browser can see your progress.</p>`
 }
 function accountForm(){
  const updating=!!account
  popup(`<div class="accountForm"><div class="eyebrow">My Eva · Demo</div>
- <h2>${updating?'Account settings':'Make your shortlist work for you'}</h2>
- ${updating?'':`<div class="benefits"><div><b>♡</b><span><strong>Keep your shortlist</strong>Revisit saved studies and download a PDF for your doctor.</span></div><div><b>✦</b><span><strong>Find targeted opportunities</strong>See other studies based on your interests, answers and travel range.</span></div></div>`}
+ <h2>${updating?'Profile settings':'Create a demo profile'}</h2>
+ ${updating?'':`<div class="benefits"><div><b>♡</b><span><strong>Remember your preferences</strong>Choose the type of studies you’d like to see.</span></div><div><b>✦</b><span><strong>Find targeted opportunities</strong>See other studies based on your interests, answers and travel range.</span></div></div>`}
  <form id="createAccount"><label>Demo nickname<input name="nickname" required maxlength="32" autocomplete="off" value="${esc(account?.name||'Alex')}"></label>
  <fieldset><legend>Show me opportunities for</legend>
  ${choices.map((label,i)=>`<label><input type="radio" name="focus" value="${i}" ${(account?.type??category)===i?'checked':''}>${label}</label>`).join('')}</fieldset>
  <label class="rememberChoice"><input name="remember" type="checkbox" ${remember?'checked':''}>Remember my postcode and health answers</label>
  <small>Anyone using this browser can see saved data. Leave this off to keep answers for this visit only. Demo registrations have separate consent.</small>
  <p id="accountError" role="alert"></p>
- <button class="primary">${updating?'Save changes':'Create demo account →'}</button></form>
- <button class="help" onclick="${updating?'deleteAccount()':'modal.close()'}">${updating?'Delete demo account':'Continue without an account'}</button></div>`)
+ <button class="primary">${updating?'Save changes':'Create demo profile →'}</button></form>
+ <button class="help" onclick="${updating?'deleteAccount()':'modal.close()'}">${updating?'Delete demo profile':'Cancel'}</button></div>`)
  $('#createAccount').onsubmit=e=>{
  e.preventDefault()
  const f=new FormData(e.target)
@@ -706,13 +719,12 @@ function dashboard(){
  const tabs=['Saved','Recommended','Enquiries','Messages']
  const isMessage=section==='messages'
  const unread=regs.filter(r=>r.patientUnread).length
- $('#hits').innerHTML=`<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t==='Recommended'?'For you':t==='Enquiries'?'Registrations':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
- ${recommend||section==='saved'?accountBanner():''}
- ${recommend||section==='saved'?'<button class="help" onclick="review()">Review or clear answers</button>':''}
- ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range.':'Anyone using this browser can see your progress.'} ${live?'':' · '+esc(statusText)}</p>
+ $('#hits').innerHTML=`<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="shortlist('${t.toLowerCase()}')">${t==='Recommended'?'For you':t==='Enquiries'?'Registrations':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
+ ${recommend||section==='saved'?savedTools():''}
+ ${recommend||section==='saved'?`
  ${rows.length?`<div class="cards${recommend?'':' savedCards'}">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
  ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<section class="sheet pastTrial"><strong>${esc(reviews[id]?.title||id)}</strong><p>${official(id,id)} · Outside current results. Check availability with the team.</p><div class="stepTrack" aria-hidden="true">${[true,trialProgress[id]&1,trialProgress[id]&2].map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div><p>${['Saved',trialProgress[id]&1?'Shared':'Sharing not marked',trialProgress[id]&2?'Referral discussed':'Referral not marked'].join(' · ')}</p><button class="help" onclick="toggle('${id}')">Remove</button></section>`).join('')}`:
- `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(registrationTitle(r))}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+(isMessage?'messages':'registrations')+' yet.'}`}`
+ `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(registrationTitle(r))}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?(r.chat.at(-1)?.out?'Team · ':'You · ')+esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+(isMessage?'messages':'registrations')+' yet.'}`}`
 }
 function brief(ids){
  const studies=ids.map(findStudy).filter(Boolean)

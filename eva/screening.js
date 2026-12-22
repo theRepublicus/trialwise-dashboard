@@ -442,7 +442,7 @@ function answerSource(i){
  if(i<=10)return [
   'Use your age today in whole years.',
   'Check the stage in your oncologist’s letter or cancer summary. Ask your team if the cancer has changed since diagnosis.',
-  'Look for HER2 in your breast biopsy or surgery pathology report. If it says 2+ or equivocal, ask your team for the final result.',
+  'Check your pathology report. For 2+ or equivocal, ask your team for the final result.',
   'Look for ER (oestrogen) and PR (progesterone) in your breast pathology report.',
   'Use the postcode you would travel from.',
   'Choose the distance you feel comfortable travelling for visits.',
@@ -492,7 +492,7 @@ function studyGuide(i,item){
 }
 function questionGuide(i,reason=medicalText(quiz[i][2])){
  return `<div class="questionGuide"><div><b>Why we ask</b> ${reason}</div>
- <div class="${i===2?'reportArea':''}"><b>Where can I find this?</b> ${esc(answerSource(i))}${i===2?her2Example():''}</div></div>`
+ <div class="${i===2?'reportArea':''}"><b>Where to look</b> ${esc(answerSource(i))}${i===2?her2Example():''}</div></div>`
 }
 
 function her2Example(){

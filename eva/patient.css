@@ -550,3 +550,42 @@ body .dashTabs button{white-space:normal}
 #interestForm label.agree{line-height:1.35}
 #interestForm .primary{margin-top:16px}
 body .navigator .applyDock #contactHint{line-height:1.35;display:block}
+
+/* Keep trial results and saved studies in reach. */
+.cacheNote{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;color:#74502c;font-size:13px;line-height:1.4}
+.cacheNote .help{font-size:inherit;min-height:30px}
+#resumeQuestions{display:block;margin:6px 0 10px;font-size:15px;min-height:38px}
+#check{scroll-margin-top:16px}
+.noTrials{overflow-wrap:anywhere;margin-top:16px}
+.noTrials .help{display:block;min-height:44px;margin-top:8px}
+.matchReasons summary{cursor:pointer;color:var(--mint);font-weight:600;min-height:36px}
+.savedTools{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px}
+.savedTools button.help{min-height:40px;font-size:14px}
+body .deviceNote{font-size:13px;line-height:1.4;color:var(--muted);margin:0 0 16px}
+body #toast:not(:empty){width:max-content;max-width:90vw;pointer-events:none;text-align:center}
+@media(max-width:740px){
+ body main:has(.results){padding-top:14px}
+ .results .categoryHeading{margin-bottom:10px}
+ .answerPills{margin:5px 0}
+ .filterNext{margin:10px 0 0;padding:12px}
+ .filterLabel .undoFilter{min-height:30px}
+ .shortOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .shortOptions .inlineChoice{flex-direction:column;justify-content:center;text-align:center;font-size:14px;gap:4px;padding:7px 2px}
+ .shortOptions .inlineChoice small{font-size:12px;padding:2px 6px}
+ .filterNext .questionGuide{margin-top:10px;padding-top:9px;line-height:1.38}
+ .filterNext .questionGuide b{font-weight:650}
+ .cardBrief{margin:10px 0}
+ body:has(.applyDock) #toast:not(:empty){bottom:calc(112px + env(safe-area-inset-bottom));z-index:22}
+}
+.myTrialsHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body .results .myTrialsHeading h1{margin:0}
+.myTrialsHeading button{min-height:42px}
+.filterLabel>span{margin-right:auto}
+.filterLabel{justify-content:flex-end;column-gap:16px}
+.filterLabel .undoFilter{min-height:32px}
+@media(max-width:360px){
+ .filterLabel{column-gap:10px}
+ .filterLabel .undoFilter,.filterLabel span{font-size:13px}
+ .shortOptions .inlineChoice{font-size:13px}
+ .shortOptions .inlineChoice small{padding-inline:3px}
+}
