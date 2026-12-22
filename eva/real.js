@@ -39,8 +39,10 @@ let limOnly=location.hash==='#verified'
 function seal(verified){
  return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.8" stroke="currentColor" stroke-width="1.5" fill="${verified?'currentColor':'none'}"/><path d="m5.9 10.1 2.7 2.7 5.6-5.6" fill="none" stroke="${verified?'white':'currentColor'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
-function listingBadge(id){
- const yes=limIds.has(id)&&/Kinghorn/i.test(selected(findStudy(id)).name),label=yes?'Verified':'Unverified'
+function listingBadge(id,onCard=false){
+ const study=findStudy(id)
+ const yes=onCard?cardSites(study).some(l=>verifiedSite(study,l)):verifiedSite(study,selected(study))
+ const label=yes?(onCard&&study.sites.length>1?'Verified at Kinghorn':'Verified'):'Unverified'
  const note=yes?'Kinghorn Cancer Centre lists this trial on Professor Lim’s trials page. Confirm current openings and eligibility with the team.':'This hospital’s participation needs confirmation. Contact the study team to check whether this site is recruiting.'
  return `<span class="listing ${yes?'confirmed':''}"><button class="statusTick" aria-label="${label}" aria-describedby="tip-${id}" aria-expanded="false" onclick="toggleTip(this)">${seal(yes)}${label}</button>
  <span popover="manual" class="tickTip" id="tip-${id}"><strong>${label}</strong>${note}<a href="${yes?limDirectory+'#'+id:'https://clinicaltrials.gov/study/'+id}" target="_blank" rel="noreferrer">${yes?'View Kinghorn listing':'View registry listing'}</a></span></span>`
@@ -162,7 +164,7 @@ function tests(s){
  return out.concat(s.checks||[])
 }
 function bad(s,a=answers){return tests(s).some(([i,,,ok])=>i in a&&a[i]!==-1&&!ok(a[i]))}
-function pool(maxKm=radius(),a=answers,code=originCode(),only=limOnly){return all.filter(s=>book?saved.has(s.id):(!only||limIds.has(s.id))&&!bad(s,a)&&cardSites(s,maxKm,code).length>0&&s.search.includes(term.trim().toLowerCase()))}
+function pool(maxKm=radius(),a=answers,code=originCode(),only=limOnly){return all.filter(s=>book?saved.has(s.id):(!only||cardSites(s,maxKm,code).some(l=>verifiedSite(s,l)))&&!bad(s,a)&&cardSites(s,maxKm,code).length>0&&s.search.includes(term.trim().toLowerCase()))}
 const originCode=()=>typeof answers[4]==='string'?answers[4]:''
 function siteKm(l,code=originCode()){
  if(!code)return Infinity
@@ -262,9 +264,9 @@ function locationPrompt(standalone=false){
 function matching(maxKm,a=answers,code=originCode(),only=limOnly){return pool(maxKm,a,code,only).filter(s=>book||s.type===choices[category])}
 function filtered(){
  const rows=matching(radius())
- if(!originCode())return rows
+ if(!originCode())return rows.sort(verifiedFirst)
  const closest=new Map(rows.map(s=>[s,siteKm(cardSites(s)[0])]))
- return rows.sort((a,b)=>closest.get(a)-closest.get(b))
+ return rows.sort((a,b)=>verifiedFirst(a,b)||closest.get(a)-closest.get(b))
 }
 function switchCat(i){editingAnswer=null;category=i;limit=9;draw()}
 function clearAll(){lastInline=null;chosen.clear();limOnly=false;term='';locationFilter='';answers={};persist();limit=9;browse()}
@@ -600,9 +602,17 @@ async function load(){
  if(checking)return
  checking=true;statusText='Checking ClinicalTrials.gov…';draw()
  const refresh=refreshRegistry().catch(()=>null)
- try{reviews=await retrieve('./review.json')}catch{}
- if(!ready)try{const snap=await retrieve('./au.json');stamp=snap.asOf;all=prepare(snap.studies);ready=true}catch{}
- draw()
+ const [editorial,snap]=await Promise.all([
+  retrieve('./review.json').catch(()=>null),
+  ready?null:retrieve('./au.json').catch(()=>null)
+ ])
+ if(editorial)reviews=editorial
+ if(snap?.studies){
+  stamp=snap.asOf;all=prepare(snap.studies);ready=true
+  draw()
+  const linked=location.hash.slice(1)
+  if(mode==='list'&&findStudy(linked)){history.replaceState(null,'',location.pathname);openTrial(linked)}
+ }
  const rows=await refresh
  checking=false;live=!!rows
  if(live){
@@ -627,7 +637,7 @@ if(/^#example-\d+$/.test(location.hash)){
  if(sample?.example)showInterest(sample)
 }
 if(location.hash.startsWith('#interest-')&&registrationFor(location.hash.slice(10)))openInterest(location.hash.slice(10))
-load().then(()=>{const id=location.hash.slice(1);if(all.some(s=>s.id===id)){history.replaceState(null,'',location.pathname);openTrial(id)}})
+load().then(()=>{const id=location.hash.slice(1);if(mode==='list'&&all.some(s=>s.id===id)){history.replaceState(null,'',location.pathname);openTrial(id)}})
 
 if(!location.hash){
  const key='eva.registry.intro.3'

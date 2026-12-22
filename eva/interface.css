@@ -139,3 +139,34 @@ body dialog .answerChoice{gap:9px;align-items:center}
 #interestForm input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:#a31d4f}
 #interestForm :is(input:not([type=checkbox]),textarea),#sendReply textarea{display:block;width:100%;padding:12px;font:400 16px var(--system);margin:6px 0 12px}
 #interestForm .primary,#sendReply .primary{width:100%;justify-content:center;padding:14px}
+
+/* Shared motion and depth across the role chooser, finder and dashboards. */
+body{--ease-out:cubic-bezier(.2,.75,.22,1);--lift:0 9px 28px #2d1a4f0e,0 2px 6px #31204406}
+body:has(main>.logo){
+ background:radial-gradient(ellipse at 24% 12%,#ffe7ee,transparent 54%),
+ radial-gradient(ellipse at 92% 85%,#e5e5ff,transparent 52%),#fbfbfe
+}
+body>main:has(>.logo) a{border:1px solid #fff;background:#ffffffeb;box-shadow:var(--lift)}
+body>main:has(>.logo) a:hover{border-color:#d39bb4;box-shadow:0 12px 30px #72345818}
+body:has(header){background:radial-gradient(ellipse 86% 420px at 4% 0,#fff1f6,transparent),radial-gradient(ellipse 74% 450px at 98% 0,#ebeaff,transparent),#f6f6fa}
+body :is(.registrationTable,.capacity) tbody tr:hover{background-color:#faf6fc}
+body :is(.registrationTable,.capacity) td{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes evaEnter{from{opacity:.52;translate:0 8px}to{opacity:1;translate:0 0}}
+ @keyframes evaBloom{from{rotate:-28deg;scale:.75}65%{scale:1.09}to{rotate:0deg;scale:1}}
+ @keyframes evaDrawer{from{translate:40px 0;opacity:.6}to{translate:0 0;opacity:1}}
+ @keyframes evaFade{from{opacity:0}to{opacity:1}}
+ body>main:has(>.logo)>*,body dialog[open],body #activeStudies,body #formPanel{animation:evaEnter .32s var(--ease-out) backwards}
+ body>main>.logo svg{animation:evaBloom .58s var(--ease-out)}
+ body>main>.logo~a:first-of-type{animation-delay:.07s}
+ body>main>.logo~a:nth-of-type(2){animation-delay:.14s}
+ body dialog[open]::backdrop{animation:evaFade .2s ease-out}
+ .registrations.detail #record{animation:evaDrawer .32s var(--ease-out)}
+ body :is(.registrationTable,.capacity) tbody tr{transition:background-color .18s}
+ body :is(button,.action,main>.logo~a){transition:scale .16s var(--ease-out),box-shadow .2s,border-color .2s,background-color .2s,color .2s}
+ body :is(button:enabled,.action,main>.logo~a):active{scale:.975}
+ @media(hover:hover){
+  body :is(main>.logo~a,.primary,.inlineChoice,.saveAction,.action):hover{translate:0 -2px;box-shadow:var(--lift)}
+  body :is(main>.logo~a,.primary,.inlineChoice,.saveAction,.action){transition:translate .2s var(--ease-out),scale .15s,box-shadow .2s,border-color .2s}
+ }
+}

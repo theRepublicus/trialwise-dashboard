@@ -24,7 +24,7 @@ function normalize(data){
  return Array.from(new Map(rows.map(r=>[r.id,r])).values())
 }
 async function retrieve(url){
- const res=await fetch(url,{signal:AbortSignal.timeout(16000),referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store'})
+ const res=await fetch(url,{signal:AbortSignal.timeout(16000),referrerPolicy:'no-referrer',...(url.startsWith('./')?{}:{credentials:'omit',cache:'no-store'})})
  if(!res.ok)throw Error('Registry unavailable')
  return res.json()
 }

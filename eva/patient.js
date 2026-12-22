@@ -101,6 +101,8 @@ function ordered(s){
  return [...s.sites].sort((a,b)=>Number(b.state===locationFilter)-Number(a.state===locationFilter)||(originCode()?siteKm(a)-siteKm(b):0))
 }
 function selected(s){
+ const visible=mode==='list'&&visibleSite(s)
+ if(visible)return visible
  const sites=ordered(s)
  return sites.find(l=>l===chosen.get(s.id))||sites[0]
 }
@@ -158,16 +160,13 @@ function applySiteSources(s){
   l.local=localSites[[s.id,l.name,l.city,l.zip].join('|')]
  }
  s.disputed=s.sites.filter(l=>l.local?.conflict)
- s.sites=s.sites.filter(l=>!l.local?.conflict)
+ s.sites=s.sites.filter(l=>!l.local?.conflict&&!unnamedSite(l))
 }
 function siteSource(l){
  return l.local?`<a href="${esc(l.local.url)}" target="_blank" rel="noopener noreferrer">Site source ↗</a>`:''
 }
 function unnamedSite(l){
  return !l.local&&(!l.name.trim()||/^(?:research facility|research site|study site|clinical trial site|.+ (?:investigative|recruiting|trial) site)$/i.test(l.name.trim()))
-}
-function locationAction(s,l){
- return unnamedSite(l)?`<button type="button" class="locationAction" onclick="enquiry('${s.id}',true)">Ask the team to confirm location</button>`:''
 }
 function siteLabel(l){
  if(unnamedSite(l))return [l.city,l.state].filter(Boolean).join(', ')||'Location to confirm'
@@ -193,11 +192,11 @@ const hospitalPhotos=[
  [/john of god (hospital )?murdoch/,53],[/st george hospital/,62],[/sydney adventist/,63],
  [/royal melbourne hospital/,64]
 ]
-function hospitalImage(l){
+function hospitalImage(l,deferPhoto=false){
  if(unnamedSite(l))return `<span class="locationPin" aria-hidden="true">${icon('pin',22)}</span>`
  const key=(l.name+' '+l.city).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
  const photo=l.local?[null,l.local.photo]:/moorabbin|east melbourne|mount kuring gai|mount druitt/.test(key)?null:hospitalPhotos.find(([pattern])=>pattern.test(key))
- return `<span class="hospitalThumb" aria-hidden="true"><svg viewBox="0 0 64 52" fill="none"><path fill="#d1e1f6" d="M0 0h64v52H0z"/><circle cx="51" cy="11" r="6" fill="#fff3c9"/><path fill="#7589ac" d="M6 23h52v23H6z"/><path fill="#fff" d="M20 10h24v36H20z"/><path stroke="#be3563" stroke-width="3" d="M32 14v10m-5-5h10"/><path stroke="#badef5" stroke-width="4" stroke-dasharray="5 3" d="M9 30h48M9 37h48"/><path fill="#455478" d="M27 38h10v9H27z"/><path stroke="#8296ab" stroke-width="2" d="M0 47h64"/></svg>${photo?`<img loading="lazy" alt="" src="./hospitals/${photo[1]}.jpg" onerror="this.remove()">`:''}</span>`
+ return `<span class="hospitalThumb" aria-hidden="true"><svg viewBox="0 0 64 52" fill="none"><path fill="#d1e1f6" d="M0 0h64v52H0z"/><circle cx="51" cy="11" r="6" fill="#fff3c9"/><path fill="#7589ac" d="M6 23h52v23H6z"/><path fill="#fff" d="M20 10h24v36H20z"/><path stroke="#be3563" stroke-width="3" d="M32 14v10m-5-5h10"/><path stroke="#badef5" stroke-width="4" stroke-dasharray="5 3" d="M9 30h48M9 37h48"/><path fill="#455478" d="M27 38h10v9H27z"/><path stroke="#8296ab" stroke-width="2" d="M0 47h64"/></svg>${photo?`<img loading="lazy" alt="" ${deferPhoto?'data-src':'src'}="./hospitals/${photo[1]}.jpg" onerror="this.remove()">`:''}</span>`
 }
 function siteText(l){return [siteLabel(l),...(unnamedSite(l)?[]:[l.city,l.state]),originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
 function chooseSite(id,n){
@@ -264,41 +263,85 @@ function relevance(s){
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`
 }
+function verifiedSite(s,l){
+ return limIds.has(s.id)&&/Kinghorn/i.test(l.name)
+}
+function verifiedFirst(a,b){
+ return Number(cardSites(b).some(l=>verifiedSite(b,l)))-Number(cardSites(a).some(l=>verifiedSite(a,l)))
+}
+function visibleSite(s){
+ const row=document.querySelector(`[data-rotation="${s.id}"] .siteSlide.active`)
+ return row&&s.sites[Number(row.dataset.site)]
+}
+const pausedSites=new Set()
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
+function locationStrip(s){
+ const sites=cardSites(s).filter(l=>book||!limOnly||verifiedSite(s,l))
+ const first=sites.find(l=>l===chosen.get(s.id))||sites.find(l=>verifiedSite(s,l))||sites[0]
+ const rest=sites.filter(l=>l!==first)
+ for(let i=rest.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[rest[i],rest[j]]=[rest[j],rest[i]]
+ }
+ const slides=[first,...rest].map((l,i)=>`<div class="local siteSlide${i?'':' active'}" data-site="${s.sites.indexOf(l)}">
+ ${hospitalImage(l,i>0)}<div><strong>${esc(siteLabel(l))}</strong>${unnamedSite(l)?'':'<br>'+esc(l.city)} ${distanceBadge(l)}</div></div>`).join('')
+ return `<div class="locationStrip" data-rotation="${s.id}"><div class="siteStack">${slides}</div>
+ ${rest.length?`<div class="siteNav">
+ <button type="button" aria-label="Show next trial location" onclick="advanceSite(this.closest('.locationStrip'))"><span>1</span> of ${sites.length} sites ${icon('next',13)}</button>
+ ${motionPreference.matches?'':`<button class="pauseSites" type="button" onclick="pauseSites(this)" aria-label="${pausedSites.has(s.id)?'Resume':'Pause'} location rotation">${pausedSites.has(s.id)?'▶':'Ⅱ'}</button>`}</div>`:''}</div>`
+}
+function advanceSite(strip){
+ const slides=strip.querySelectorAll('.siteSlide')
+ const current=strip.querySelector('.active')
+ const next=current.nextElementSibling||slides[0]
+ current.classList.remove('active')
+ const photo=next.querySelector('img[data-src]')
+ if(photo){photo.src=photo.dataset.src;delete photo.dataset.src}
+ next.classList.add('active')
+ strip.querySelector('.siteNav span').textContent=Array.from(slides).indexOf(next)+1
+}
+function pauseSites(btn){
+ const id=btn.closest('.locationStrip').dataset.rotation
+ if(pausedSites.has(id))pausedSites.delete(id)
+ else pausedSites.add(id)
+ btn.textContent=pausedSites.has(id)?'▶':'Ⅱ'
+ btn.setAttribute('aria-label',(pausedSites.has(id)?'Resume':'Pause')+' location rotation')
+}
+setInterval(()=>{
+ if(document.hidden||modal.open||motionPreference.matches||mode!=='list')return
+ document.querySelectorAll('.locationStrip:has(.siteNav)').forEach(strip=>{
+  if(pausedSites.has(strip.dataset.rotation)||strip.closest('.trial').matches(':hover,:has(:focus-visible)')||strip.querySelector('.siteSlide:focus-within'))return
+  const rect=strip.getBoundingClientRect()
+  if(rect.bottom>0&&rect.top<innerHeight)advanceSite(strip)
+ })
+},5500)
 function card(s){
- const l=selected(s),near=cardSites(s),more=near.includes(l)?near.length-1:near.length
  return `<article class="trial"><div class="copy">
  ${studyHeading(s,`<h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>`)}
- <div class="local">${hospitalImage(l)}<div><strong>${esc(siteLabel(l))}</strong>${unnamedSite(l)?'':'<br>'+esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}${locationAction(s,l)}</div></div>
+ ${locationStrip(s)}
  ${book&&section==='saved'?savedTracker(s):''}
  ${cardBrief(s)}
  ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${saveAction(s)}</div>
- <div class="sources">${listingBadge(s.id)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
+ <div class="sources">${listingBadge(s.id,true)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
  </div></article>`
 }
 
 function sitePanel(s){
  const l=selected(s)
- return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${unnamedSite(l)?'':esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div>${locationAction(s,l)}${siteSource(l)}</div></div>
+ return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${unnamedSite(l)?'':esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div>${siteSource(l)}</div></div>
  ${s.disputed.map(x=>`<div class="siteConflict">${hospitalImage(x)}<div><b>${esc(siteLabel(x))}, ${esc(x.city)}</b><br>Cancer Council Victoria lists this site as closed. ClinicalTrials.gov lists it as recruiting. Check with the team before travelling. ${siteSource(x)}</div></div>`).join('')}
  ${s.sites.length>1?`<details id="sites"><summary>Australian sites (${s.sites.length})</summary>
  <p>Choose a location. This includes sites outside your filters. Distances are straight-line estimates.</p>
  ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${hospitalImage(x)}<span>${x===l?'✓ ':''}${esc(siteText(x))}</span></button>`).join('')}</details>`:''}`
 }
-function enquiry(id,confirmLocation=false){
+function enquiry(id){
  const s=findStudy(id)
  if(!s)return
  const site=selected(s)
  const place=unnamedSite(site)?siteLabel(site):[siteLabel(site),siteLabel(site).includes(site.city)?'':site.city,site.state].filter(Boolean).join(', ')
- const question=`Could you confirm the hospital name and street address for study ${id} in ${place}, and whether this site is still recruiting?`
- const message=confirmLocation?'Hello, '+question.replace('Could','could'):`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? ${s.takeaways?.ask||'Could you tell me how often I would need to visit?'} How can I apply and do I need a referral?`
- if(confirmLocation){
- popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>Confirm the location</h2>
- <strong>${esc(place)}</strong>
- <p>${esc(message)}</p><button class="pill" id="copyMessage">Copy message</button>
- <h3>Contact the trial team</h3><div id="info" role="status"></div>
- <a class="official" href="${url(id)}#contacts-and-locations" target="_blank" rel="noopener noreferrer">View official contacts →</a></div>`)
- }else popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
+ const message=`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? ${s.takeaways?.ask||'Could you tell me how often I would need to visit?'} How can I apply and do I need a referral?`
+ popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
  <strong>${esc(place)}</strong>
  <p>Call or email the study team and quote <b>${id}</b>. They’ll confirm whether places are available and discuss the next steps. Eva hasn’t sent any details.</p>
  <div id="interestAction">${interestButton(s)}</div>
@@ -310,7 +353,7 @@ function enquiry(id,confirmLocation=false){
  try{await navigator.clipboard.writeText(message);button.textContent='Copied ✓'}
  catch{const range=document.createRange();range.selectNodeContents(button.previousElementSibling);getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='Text selected · Copy to use'}
  }
- contacts(id,confirmLocation?message:"")
+ contacts(id)
 }
 function recruitmentTiming(s,compact=false){
  const status=live?'Recruiting in Australia.':'Listed as recruiting in Australia in the saved snapshot.'
@@ -405,8 +448,7 @@ function stepGraphic(id,compact=false){
  <span><small>${done[i]?'Done':current===i?'Next step':'Step '+(i+1)}</small>${done[i]?complete[i]:title}</span>
  <span class="stepCheck" aria-hidden="true">${done[i]?'✓':''}</span></button>
  ${i===1?`<div class="stepLinks"><button onclick="copyTrialLink('${id}')">Copy link</button><button onclick="brief(['${id}'])">Download PDF ↓</button></div>`:''}
- </li>`).join('')}</ol>
- ${compact?'':'<div class="stepNote">Tick each step as you go. Only the trial team can confirm eligibility.</div>'}`
+ </li>`).join('')}</ol>`
 }
 async function copyTrialLink(id){
  const link=location.origin+location.pathname+'#'+id
@@ -421,7 +463,7 @@ async function copyTrialLink(id){
 function openTrial(id){
  const s=findStudy(id)
  if(!s)return back()
- if(mode==='list'){scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
+ if(mode==='list'){const shown=visibleSite(s);if(shown)chosen.set(id,shown);scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
  mode='detail';focused=id
  main.innerHTML=`<section class="wide navigator">
@@ -460,8 +502,8 @@ function updateCheck(s){
  $('#contactHint').textContent=registered?'Your demo registration and real contacts':failed.length?'Check the criteria with the team':canRegister(s)?'Study contacts and demo registration':'Get the team’s contact details'
  $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
  ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Check the study’s "+new Intl.ListFormat("en-AU").format(rows.slice(0,3).map(t=>readable(t[1])))+(rows.length>3?" and other requirements.":" requirements."):"Ask the team which requirements apply to you."}</p>`}
- ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">${scored.length||unsure.length?'Continue check':'Check eligibility'} · ${missing.length} ${missing.length===1?'question':'questions'} →</button>`:''}
- <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}Only the study team can confirm eligibility. ${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
+ ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">${scored.length||unsure.length?'Continue eligibility check':'Check eligibility'} <span>${missing.length} ${missing.length===1?'question':'questions'} →</span></button>`:''}
+ <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}${!missing.length||failed.length?'Only the study team can confirm eligibility. ':''}${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
 }
 function emptyState(){
  const wide=matching(Infinity)
@@ -489,7 +531,7 @@ function opportunities(){
  const ranked=all.filter(s=>s.type===choices[type]&&!saved.has(s.id)&&!bad(s)&&s.sites.some(l=>siteKm(l)<=radius()))
  const score=s=>flags(s).length+tests(s).filter(([i,,,ok])=>i>0&&answers[i]>=0&&ok(answers[i])).length
  const distance=s=>Math.min(...s.sites.map(l=>siteKm(l)))
- return ranked.sort((a,b)=>score(b)-score(a)||distance(a)-distance(b)||b.updated.localeCompare(a.updated))
+ return ranked.sort((a,b)=>verifiedFirst(a,b)||score(b)-score(a)||distance(a)-distance(b)||b.updated.localeCompare(a.updated))
 }
 function accountBanner(){
  const total=opportunities().length
@@ -550,13 +592,13 @@ addEventListener('storage',e=>{
 
 function dashboard(){
  const regs=demoRows(),recommend=section==='recommended'
- const rows=recommend?opportunities():all.filter(s=>saved.has(s.id))
+ const rows=recommend?opportunities():all.filter(s=>saved.has(s.id)).sort(verifiedFirst)
  const tabs=['Saved','Recommended','Enquiries','Messages']
  const isMessage=section==='messages'
  const unread=regs.filter(r=>r.patientUnread).length
  $('#hits').innerHTML=`${accountBanner()}<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="section='${t.toLowerCase()}';limit=9;draw()">${t==='Recommended'?'For you':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
  ${recommend||section==='saved'?'<button class="help" onclick="review()">Review or clear answers</button>':''}
- ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range, prioritised by relevant answers and distance. Confirm eligibility with the team.':'Tick each step as you go. Your progress is visible to anyone using this browser. Only the trial team can confirm eligibility.'} ${live?'':' · '+esc(statusText)}</p>
+ ${recommend||section==='saved'?`<p>${recommend?'Other studies in your range.':'Anyone using this browser can see your progress.'} ${live?'':' · '+esc(statusText)}</p>
  ${rows.length?`<div class="cards${recommend?'':' savedCards'}">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
  ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<section class="sheet pastTrial"><strong>${esc(reviews[id]?.title||id)}</strong><p>${official(id,id)} · Outside current results. Check availability with the team.</p><div class="stepTrack" aria-hidden="true">${[true,trialProgress[id]&1,trialProgress[id]&2].map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div><p>${['Saved',trialProgress[id]&1?'Shared':'Sharing not marked',trialProgress[id]&2?'Referral requested':'Referral not marked'].join(' · ')}</p><button class="help" onclick="toggle('${id}')">Remove</button></section>`).join('')}`:
  `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(EvaDemo.directory[r.nct].name)}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+section+' yet.'}`}`

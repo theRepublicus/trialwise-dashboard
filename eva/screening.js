@@ -484,5 +484,65 @@ function answerSource(i){
 }
 function questionGuide(i,reason=esc(quiz[i][2])){
  return `<div class="questionGuide"><div><b>Why we ask</b> ${reason}</div>
- <div><b>Where can I find this?</b> ${esc(answerSource(i))}</div></div>`
+ <div class="${i===2?'reportArea':''}"><b>Where can I find this?</b> ${esc(answerSource(i))}${i===2?her2Example():''}</div></div>`
 }
+
+function her2Example(){
+ return `<span class="reportExample">
+ <button type="button" class="reportTrigger" aria-expanded="false" onclick="toggleReport(this)">${icon('why',16)} See a sample report</button>
+ <span class="sampleReport" popover="manual" role="tooltip">
+ <span class="sampleCaption">Example only · Reports vary</span>
+ <strong>Breast pathology report</strong>
+ <span class="sampleSubtitle">Biopsy · Biomarker results</span>
+ <span class="sampleLine">Oestrogen receptor (ER)<span>Positive</span></span>
+ <span class="sampleLine">Progesterone receptor (PR)<span>Positive</span></span>
+ <span class="sampleLine her2Line">HER2 (IHC)<span>3+ · Positive</span></span>
+ <span class="sampleHint">↑ Look for the HER2 row on your own report. If it says 2+, ask your team for the final result.</span>
+ </span></span>`
+}
+function showReport(button,show){
+ const report=button.nextElementSibling
+ if(show){
+  if(report.showPopover){
+   if(!report.matches(':popover-open'))report.showPopover()
+   positionTip(report)
+  }else report.classList.add('inlineReport')
+ }else{
+  report.hidePopover?.()
+  report.classList.remove('inlineReport')
+  delete button.dataset.pinned
+ }
+ button.setAttribute('aria-expanded',String(show))
+}
+function toggleReport(button){
+ if(button.dataset.pinned)return showReport(button,false)
+ button.dataset.pinned='yes'
+ showReport(button,true)
+}
+function closeReports(){
+ document.querySelectorAll('.reportTrigger[aria-expanded=true]').forEach(b=>showReport(b,false))
+}
+document.addEventListener('pointerover',e=>{
+ const area=e.target.closest('.reportArea')
+ if(area&&e.pointerType==='mouse'&&!area.contains(e.relatedTarget))showReport(area.querySelector('.reportTrigger'),true)
+})
+document.addEventListener('pointerout',e=>{
+ const area=e.target.closest('.reportArea')
+ if(!area||area.contains(e.relatedTarget))return
+ const b=area.querySelector('.reportTrigger')
+ if(!b.dataset.pinned&&!b.matches(':focus-visible'))showReport(b,false)
+})
+document.addEventListener('focusin',e=>{
+ if(e.target.matches('.reportTrigger'))showReport(e.target,true)
+ else closeReports()
+})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.reportExample'))closeReports()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReports()})
+for(const event of ['scroll','resize'])window.addEventListener(event,()=>{
+ document.querySelectorAll('.reportTrigger[aria-expanded=true]').forEach(b=>{
+  if(!b.nextElementSibling.showPopover)return
+  const r=b.getBoundingClientRect()
+  if(r.bottom<0||r.top>innerHeight)showReport(b,false)
+  else positionTip(b.nextElementSibling)
+ })
+},{capture:true,passive:true})
