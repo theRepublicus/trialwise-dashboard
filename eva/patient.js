@@ -72,7 +72,7 @@ const detailsById={
 }
 function audience(s){
  const stages=tests(s).find(t=>t[0]===1)
- return (s.current&&detailsById[s.id]?.[0])||stages?.[2]||(s.focused?'Breast cancer · confirm the subtype with the team':'Several cancer types · confirm the breast cancer group is open')
+ return s.takeaways?.who||(s.current&&detailsById[s.id]?.[0])||stages?.[2]||(s.focused?'Breast cancer · confirm the subtype with the team':'Several cancer types · confirm the breast cancer group is open')
 }
 const schedule={
  NCT05417516:['Five radiation treatments, once a day over one week.'],
@@ -87,7 +87,7 @@ const schedule={
 function facts(s){
  const timing=s.current&&schedule[s.id]||[]
  const data=s.current&&detailsById[s.id]||[]
- return [['Who it’s for',audience(s)],['Study plan',s.blurb+(data[1]&&s.id!=='NCT05417516'?' '+data[1]:'')],['Visits',timing[0]||'Ask how often you would attend and which visits can happen closer to home.'],['Duration',timing[1]||data[2]||'Ask about the study length and follow-up schedule.'],['Costs','Ask about out-of-pocket costs and travel reimbursement.'],['Current treatment','Ask your oncologist whether your treatment would need to change.']]
+ return [['Who it’s for',audience(s)],['Study plan',s.takeaways?.participation||s.blurb+(data[1]&&s.id!=='NCT05417516'?' '+data[1]:'')],['Visits',timing[0]||'Ask how often you would attend and which visits can happen closer to home.'],['Duration',timing[1]||data[2]||'Ask about the study length and follow-up schedule.'],['Costs','Ask about out-of-pocket costs and travel reimbursement.'],['Current treatment','Ask your oncologist whether your treatment would need to change.']]
 }
 function readable(x){return x==='HER2'?x:x==='Disease extent'?'stage':x.toLowerCase()}
 function evidence(s){
@@ -208,7 +208,7 @@ function enquiry(id){
  if(!s)return
  const site=selected(s)
  const place=[siteLabel(site),siteLabel(site).includes(site.city)?'':site.city,site.state].filter(Boolean).join(', ')
- const message=`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? Could you tell me how to apply, whether I need a referral and how often I would need to visit?`
+ const message=`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? ${s.takeaways?.ask||'Could you tell me how often I would need to visit?'} How can I apply and do I need a referral?`
  popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
  <strong>${esc(place)}</strong>
  <p>Call or email the study team and quote <b>${id}</b>. They’ll confirm whether places are available and discuss the next steps. Eva hasn’t sent any details.</p>
@@ -223,6 +223,36 @@ function enquiry(id){
  }
  contacts(id)
 }
+function takeaways(s){
+ const t=s.takeaways
+ if(!t)return `<p>${esc(s.shortPlan)}</p>`
+ return `<details class="evaBrief" open>
+ <summary><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4c1.2 5.9 2.4 7.1 8 8.5-5.6 1.2-6.8 2.5-8 8.5-1.3-6-2.4-7.3-8.5-8.5C7.1 11.1 8.2 9.9 9.5 4ZM18 0c.6 3.4 1.5 4.2 5 5-3.5.7-4.4 1.6-5 5-.7-3.4-1.5-4.3-5-5 3.5-.8 4.3-1.6 5-5ZM19 15c.6 2.7 1.3 3.4 4 4-2.7.6-3.4 1.3-4 4-.6-2.7-1.3-3.4-4-4 2.7-.6 3.4-1.3 4-4Z"/></svg>
+ <span><b>Takeaways</b> by Eva AI</span><span class="fold"></span></summary>
+ <ul><li><b>Who it’s for</b> · ${esc(t.who)}.</li><li><b>Study question</b> · ${esc(t.goal)}</li><li>${esc(t.detail)}</li></ul>
+ <div class="briefSource">AI summary of the ${official(s.id,'registry record')} · Check details with the team.</div></details>`
+}
+const patientTerms=[
+ [/PD-L1/i,'PD-L1','A protein that can help cancer cells avoid the immune system. The level on a tumour sample can affect which treatments a study offers.'],
+ [/infusion/i,'Infusion','A medicine given slowly, often through a small tube in a vein.'],
+ [/cycle/i,'Treatment cycle','A block of time in a treatment plan. It may include days on treatment and days off.'],
+ [/placebo/i,'Placebo','A look-alike treatment without the active study medicine. Other treatments may still be given.'],
+ [/HER2/i,'HER2','A protein involved in cell growth. A lab test on the cancer helps determine which treatments may be suitable.'],
+ [/ER-positive|hormone-sensitive|low-ER/i,'Hormone receptors','These proteins can let hormones help cancer cells grow. ER refers to oestrogen receptors and PR to progesterone receptors.'],
+ [/triple-negative/i,'Triple-negative','The cancer tests negative for oestrogen receptors, progesterone receptors and HER2.'],
+ [/PIK3CA/i,'PIK3CA','A gene that helps control cell growth. A tumour or blood test may show a change that a study drug targets.'],
+ [/DCIS/,'DCIS','Abnormal cells inside a milk duct that have not spread into surrounding breast tissue.'],
+ [/metastatic|advanced|spread/i,'Advanced and metastatic','Locally advanced cancer has grown into nearby tissues or lymph nodes. Metastatic cancer has spread to distant parts of the body.'],
+ [/lymph nodes/i,'Lymph nodes','Small parts of the immune system. Doctors often check nodes under the arm for breast cancer cells.'],
+ [/CDK4\/6/i,'CDK4/6 inhibitors','Medicines that block proteins cancer cells use to divide, such as ribociclib and palbociclib.'],
+ [/immunotherapy/i,'Immunotherapy','Treatment that helps the immune system recognise or attack cancer cells.'],
+ [/radiation/i,'Radiation therapy','Treatment using high-energy radiation to damage cancer cells. Imaging scans can also use radiation for a different purpose.']
+]
+function explainTerms(s){
+ const text=[s.name,s.blurb,...Object.values(s.takeaways||{})].join(' ')
+ const terms=patientTerms.filter(([pattern])=>pattern.test(text))
+ return terms.length?`<details class="terms"><summary>Medical terms explained</summary><dl>${terms.map(([,term,meaning])=>`<dt>${term}</dt><dd>${meaning}</dd>`).join('')}</dl></details>`:''
+}
 function openTrial(id){
  const s=findStudy(id)
  if(!s)return back()
@@ -234,17 +264,19 @@ function openTrial(id){
  <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button></div>
  <div class="layout">
  <div class="intro"><h1>${esc(s.name)}</h1>
- <p>${esc(s.shortPlan)}</p></div>
+ ${takeaways(s)}</div>
  <section class="sheet" id="check" aria-live="polite"></section>
- <aside class="station"><div class="sheet">${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
+ <aside class="station"><div class="sheet"><h2>Where can I take part?</h2>${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
  <small id="contactHint"></small></div></div></aside>
- <section class="sheet involvement"><h2>What’s involved</h2>
- <div class="studyStep"><b>Who it’s for</b><span>${esc(audience(s))}</span></div>
+ <section class="sheet involvement"><h2>What would I do?</h2>
+ <p>${esc(plan[1][1])}</p>
+ ${s.takeaways?.random?'<div class="studyStep"><b>Groups</b><span>The study uses chance to assign treatment groups. Ask which groups are open at this hospital.</span></div>':''}
  ${timing.map(([k,v])=>`<div class="studyStep"><b>${k}</b><span>${esc(v)}</span></div>`).join('')}
- ${!timing.length||plan[1][1]!==s.shortPlan?`<div class="studyStep"><b>Study plan</b><span>${esc(plan[1][1])}</span></div>`:''}
+ ${explainTerms(s)}
+ ${s.takeaways?`<div class="askStudy"><b>A question for the team</b><p>${esc(s.takeaways.ask)}</p><button class="help" onclick="enquiry('${id}');document.querySelector('.enquiry details').open=true;document.getElementById('copyMessage').scrollIntoView({block:'center'})">Use this in an enquiry →</button></div>`:''}
  </section>
- <section class="sheet registry"><div class="tools">${saveAction(s,true)}<button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div>
+ <section class="sheet registry"><h2>Keep the study details</h2><div class="tools">${saveAction(s,true)}<button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div>
  <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
  <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
  <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria)}</div>${official(id)}</details></section>
@@ -267,7 +299,7 @@ function updateCheck(s){
  const registered=registrationFor(s.id)&&/Kinghorn/i.test(selected(s).name)
  $('#contact').textContent=registered?'View enquiry options →':failed.length?'Ask the study team →':'Register interest →'
  $('#contactHint').textContent=registered?'Your demo registration and real contacts':failed.length?'Check the criteria with the team':canRegister(s)?'Study contacts and demo registration':'Get the team’s contact details'
- $('#check').innerHTML=`${matches.length&&!failed.length?scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
+ $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
  ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Compare your answers with the study’s "+new Intl.ListFormat("en-AU").format(rows.map(t=>readable(t[1])))+" requirements.":"Ask the team which requirements apply to you."}</p>`}
  ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">Check eligibility · ${missing.length} ${missing.length===1?'question':'questions'} →</button>`:''}
  <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}Only the study team can confirm eligibility. ${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`

@@ -137,6 +137,7 @@ function prepare(rows){
  s.blurb=review?.desc||'The registry lists breast cancer among the conditions studied. Open the original study overview for details and ask the team which groups are open.'
  s.shortPlan=review?.card||s.blurb
  s.current=!!review
+ s.takeaways=review?.takeaways
  s.rule=review?.rule||''
  s.focused=review?.breastOnly??s.conditions.every(c=>/breast|tnbc|dcis/i.test(c))
  s.rank=ranked.includes(s.id)?1000-ranked.indexOf(s.id):(s.focused?100:0)+s.sites.length

@@ -314,3 +314,32 @@ body .confirmed .statusTick:hover{background:#d4f0df;color:#055e38}
 #check .scorePanel{margin-bottom:12px}
 .navigator .navline{min-height:0}
 @media(max-width:365px){body .saveAction{padding:8px 10px}.navigator .tools{gap:5px}}
+body .intro .evaBrief{padding:0 20px;margin:16px 0 0;background:white;border:1px solid #dcdce4;border-radius:18px}
+body .evaBrief summary{display:flex;align-items:center;gap:9px;list-style:none;padding:15px 0;font-size:17px;line-height:1.35;letter-spacing:-.02em;font-weight:400;color:#575763;cursor:pointer}
+body .evaBrief summary:after,body .evaBrief summary::-webkit-details-marker{display:none}
+.evaBrief summary svg{color:var(--accent);flex:none}
+.evaBrief summary b{color:#20202b;font-weight:700}
+.evaBrief .fold{margin-left:auto;font-size:14px;white-space:nowrap}
+.evaBrief .fold:before{content:'Show'}
+.evaBrief[open] .fold:before{content:'Hide'}
+.evaBrief .fold:after{content:'';display:inline-block;margin:0 3px 3px 9px;width:7px;height:7px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg)}
+.evaBrief[open] .fold:after{transform:rotate(225deg);margin-bottom:0}
+.evaBrief ul{margin:0;padding:13px 0 12px 19px;list-style:disc;line-height:1.46;font-size:16px;border-top:1px solid var(--edge)}
+.evaBrief li{padding-left:3px}
+.evaBrief li+li{margin-top:9px}
+.evaBrief li::marker{color:#545462}
+.briefSource{color:#636370;font-size:13px;line-height:1.45;padding-bottom:15px}
+.briefSource a{text-decoration:underline;text-underline-offset:2px;color:inherit}
+.navigator .involvement .terms{margin-top:15px}
+.terms dl{margin:0 0 12px;font-size:15px}
+.terms dt{font-weight:650}
+.terms dd{margin:2px 0 10px;color:#50505f}
+.askStudy{margin-top:12px;padding:16px 18px 8px;border-radius:14px;background:#f6f4fa}
+.navigator .sheet .askStudy p{margin:4px 0}
+.navigator .station h2,.navigator .registry h2{margin-bottom:16px}
+@media(max-width:600px){
+ body .intro .evaBrief{padding:0 14px;margin-top:14px}
+ body .evaBrief summary{padding:13px 0;gap:6px;font-size:16px}
+ .evaBrief ul{font-size:15px;padding:11px 0 10px 16px}
+ .briefSource{font-size:12px;padding-bottom:12px}
+}
