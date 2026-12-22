@@ -1,5 +1,5 @@
 // Local preferences are opt-in. The demo registration store has separate consent.
-const profileKey='eva.finder.preferences.v1',compareSet=new Set(),chosen=new Map()
+const profileKey='eva.finder.preferences.v1',chosen=new Map()
 let remember=false,section='saved',hinted=false
 const findStudy=id=>all.find(s=>s.id===id)
 function restoreProfile(){
@@ -107,6 +107,31 @@ function selected(s){
 function siteLabel(l){
  return /^(?:clinical trial site|research site|study site|.* recruiting site|.* investigative site)$/i.test(l.name.trim())?'Hospital name unavailable':l.name
 }
+// Wikimedia Commons photo IDs and credits are paired in hospitals/index.html.
+// Only use known facility names. A nearby suburb alone cannot identify a site.
+const hospitalPhotos=[
+ [/kinghorn cancer/,66],[/peter maccallum/,0],[/westmead hospital|westmead breast cancer institute/,2],
+ [/blacktown (hospital|cancer)/,3],[/princess alexandra hospital/,4],[/liverpool hospital/,5],
+ [/flinders medical cent/,7],[/calvary mater/,8],[/john of god (hospital )?subiaco/,9],
+ [/monash medical cent|monash health.*clayton/,10],[/the alfred|bayside health alfred/,11],
+ [/st vincent s? ?(public )?hospital.*(sydney|darlinghurst)|st vincents hospital.*sydney/,12],
+ [/sir charles gairdner/,17],[/wollongong hospital/,18],[/townsville (university )?hospital/,19],
+ [/fiona stanley hospital/,20],[/concord repatriation/,21],[/macquarie university hospital/,22],
+ [/nepean hospital/,23],[/royal perth hospital/,24],[/ballarat base hospital/,26],
+ [/bendigo (health|hospital|cancer centre)/,27],[/box hill hospital/,28],[/cairns (base )?hospital/,30],
+ [/hollywood private hospital/,32],[/gold coast university hospital/,33],[/maroondah hospital/,35],
+ [/orange health service/,36],[/prince of wales hospital/,37],[/royal brisbane and women/,38],
+ [/royal hobart hospital/,39],[/royal north shore hospital/,41],[/st vincent ?s? hospital.*(melbourne|fitzroy)/,43],
+ [/sydney children s hospital.*randwick/,45],[/prince charles hospital/,46],[/queen elizabeth hospital/,47],
+ [/austin (hospital|health)|olivia newton john cancer/,50],[/campbelltown hospital/,51],
+ [/john of god (hospital )?murdoch/,53],[/st george hospital/,62],[/sydney adventist/,63],
+ [/royal melbourne hospital/,64]
+]
+function hospitalImage(l){
+ const key=(l.name+' '+l.city).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+ const photo=/moorabbin|east melbourne|mount kuring gai|mount druitt/.test(key)?null:hospitalPhotos.find(([pattern])=>pattern.test(key))
+ return `<span class="hospitalThumb" aria-hidden="true"><svg viewBox="0 0 64 52" fill="none"><path fill="#d1e1f6" d="M0 0h64v52H0z"/><circle cx="51" cy="11" r="6" fill="#fff3c9"/><path fill="#7589ac" d="M6 23h52v23H6z"/><path fill="#fff" d="M20 10h24v36H20z"/><path stroke="#be3563" stroke-width="3" d="M32 14v10m-5-5h10"/><path stroke="#badef5" stroke-width="4" stroke-dasharray="5 3" d="M9 30h48M9 37h48"/><path fill="#455478" d="M27 38h10v9H27z"/><path stroke="#8296ab" stroke-width="2" d="M0 47h64"/></svg>${photo?`<img loading="lazy" alt="" src="./hospitals/${photo[1]}.jpg" onerror="this.remove()">`:''}</span>`
+}
 function siteText(l){return [siteLabel(l),l.city,l.state,originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
 function chooseSite(id,n){
  const s=findStudy(id)
@@ -114,58 +139,69 @@ function chooseSite(id,n){
  openTrial(id)
  $('#contact').focus({preventScroll:true})
 }
-function compareButton(s){
- return `<button class="comparePick" aria-label="Compare ${esc(s.name)}" aria-pressed="${compareSet.has(s.id)}" onclick="pickCompare('${s.id}')">${compareSet.has(s.id)?'✓ Added':'+ Compare'}</button>`
+function matchText(s,i){
+ const value=answers[i]
+ if(i===0){
+  const [min,max]=s.age
+  if(min!=null&&max!=null)return `Your age of ${value} is within the ${min}–${max} age range.`
+  return `At ${value}, you meet the ${min!=null?'minimum':'maximum'} age requirement of ${min??max}.`
+ }
+ if(i===1)return `This study includes ${['DCIS (stage 0)','early invasive breast cancer','locally advanced breast cancer','metastatic breast cancer (stage 4)'][value]}.`
+ if(i===2)return `Your ${quiz[2][1][value]} result matches the study’s requirement.`
+ return `Your ${value===0?'positive (ER+ or PR+)':'negative (ER− and PR−)'} hormone receptor status matches the study’s requirement.`
 }
-function pickCompare(id){
- if(compareSet.has(id))compareSet.delete(id)
- else if(compareSet.size<3)compareSet.add(id)
- else return toast('Choose up to three. Remove one to add another.')
- if(mode==='detail')$('#detailCompare').innerHTML=compareButton(findStudy(id))
- else draw()
- compareBar()
+function checkResults(s){
+ const rows=tests(s)
+ const scored=rows.filter(([i])=>answers[i]>=0)
+ const matches=scored.filter(([i,,,ok])=>ok(answers[i]))
+ const failed=scored.filter(([i,,,ok])=>!ok(answers[i]))
+ return {rows,scored,matches,failed}
 }
-function compareBar(){
- for(const id of compareSet)if(!findStudy(id))compareSet.delete(id)
- $('#compareBar').hidden=!compareSet.size
- document.body.classList.toggle('comparing',!!compareSet.size)
- $('#compareBar').innerHTML=`<button onclick="compareView()">Compare studies (${compareSet.size}/3) →</button><button aria-label="Clear comparison" onclick="compareSet.clear();compareBar();if(mode==='detail')openTrial(focused);else draw()">✕</button>`
+function scorePanel({rows,matches,failed}){
+ if(!matches.length||failed.length)return ''
+ const n=matches.length,total=rows.length,pending=total-n,percent=Math.round(n/total*100)
+ return `<div class="scorePanel"><div class="scoreTitle"><b>${percent}%</b> of Eva’s criteria matched</div>
+ <div class="segments" aria-hidden="true">${rows.map((_,j)=>`<i class="${j<n?'met':''}"></i>`).join('')}</div>
+ <div>${total===1?'1 of 1 · '+rows[0][1]+' only':n+' of '+total+' match'}${pending?' · '+pending+' still to check':''}</div>
+ <button type="button" class="scoreHelp" onclick="explainScore()">How this works</button></div>`
 }
-function compareView(){
- const rows=[...compareSet].map(findStudy).filter(Boolean)
- if(!rows.length)return modal.close()
- const table=[['Study',s=>`<button class="help" onclick="modal.close();openTrial('${s.id}')">${esc(s.name)}</button><br><button class="removePick" onclick="pickCompare('${s.id}');compareView()">Remove</button>`],['Hospital',s=>esc(siteText(selected(s)))],['Eligibility',s=>esc(evidence(s))+'<br>'+tests(s).map(t=>esc(t[1]+' · '+t[2])).join('<br>')],...facts(rows[0]).map(([key],i)=>[key,s=>esc(facts(s)[i][1])])]
- popup(`<div class="matrix"><h2>Compare studies</h2><p>${rows.length===1?'Choose up to two more studies from your results.':'Swipe across on mobile. Confirm eligibility and local openings with each team.'}</p><div class="scrollTable" tabindex="0"><table>${table.map(([key,fn])=>`<tr><th scope="row">${key}</th>${rows.map(s=>'<td>'+fn(s)+'</td>').join('')}</tr>`).join('')}</table></div><button class="primary" onclick="brief([...compareSet])">Share with my oncologist ↓</button> <button class="help" onclick="modal.close()">Keep browsing</button></div>`)
+function explainScore(){
+ popup(`<h2>How your match is calculated</h2><p>Eva counts the study requirements your answers meet and divides by the number Eva can check. Each one counts equally.</p><p>For example, if you meet two of four requirements, you’ll see 50%. Unanswered and unsure responses stay open. Your location doesn’t affect this score.</p><p>Eva can check age, stage, HER2 and hormone receptors when structured details are available. A study may list only one of these.</p><p><strong>This percentage does not predict your chance of joining.</strong> Even with 100%, other requirements may apply. Only the study team can confirm eligibility.</p><button class="primary" onclick="modal.close()">Got it</button>`)
+}
+function saveAction(s,detail=false){
+ const on=saved.has(s.id)
+ return `<button ${detail?'id="heart"':''} class="pill saveAction" aria-pressed="${on}" onclick="toggle('${s.id}')">${heart(s.id)}${on?' Saved':' Save'}</button>`
 }
 function relevance(s){
- if(bad(s))return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
- const matches=tests(s).filter(([i,,,ok])=>answers[i]>=0&&ok(answers[i]))
- const labels=['You’re in the study’s age range.','Your cancer stage matches.','Your HER2 status matches.','Your hormone receptor status matches.']
- const reasons=[1,2,3,0].filter(i=>matches.some(([key])=>key===i)).map(i=>labels[i])
- for(const topic of flags(s))reasons.push(`Related to your answers · ${topic}`)
- if(!reasons.length)reasons.push(audience(s))
- const list=`<ul>${reasons.map(reason=>`<li>${esc(reason)}</li>`).join('')}</ul>`
- if(!matches.length)return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong>${list}</div></div>`
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div><strong>Why this might fit</strong>${list}</div></div>`
+ const result=checkResults(s)
+ if(result.failed.length)return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
+ const {matches}=result
+ if(!matches.length){
+  const relatedTopics=flags(s)
+  const context=relatedTopics.length?relatedTopics.map(t=>'Related to your answers · '+t):[audience(s)]
+  return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`
+ }
+ const list=`<ul class="fitChecks" role="list">${matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`).join('')}</ul>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}</div></div>`
 }
 function card(s){
  const l=selected(s),near=cardSites(s),more=near.includes(l)?near.length-1:near.length
- return `<article class="trial"><div class="copy"><div class="cardTop"><div class="kicker">${book?s.type+' · ':''}${esc(s.phase)}</div><button class="save" aria-label="Save ${esc(s.name)}" aria-pressed="${saved.has(s.id)}" onclick="toggle('${s.id}')">${heart(s.id)}</button></div>
+ return `<article class="trial"><div class="copy">
  <h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>
- <div class="local">${icon('pin',18)}<div><strong>${esc(siteLabel(l))}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
+ <div class="local">${hospitalImage(l)}<div><strong>${esc(siteLabel(l))}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
  <p>${esc(s.shortPlan)}</p>
  ${relevance(s)}
- <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${compareButton(s)}</div>
+ <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${saveAction(s)}</div>
  <div class="sources">${listingBadge(s.id)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
  </div></article>`
 }
 
 function sitePanel(s){
  const l=selected(s)
- return `<div class="siteIdentity">${icon('pin',19)}<div><b>${esc(siteLabel(l))}</b><div>${esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div></div></div>
+ return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div></div></div>
  ${s.sites.length>1?`<details id="sites"><summary>Australian sites (${s.sites.length})</summary>
  <p>Choose a hospital. This includes sites outside your filters. Distances are straight-line estimates.</p>
- ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${x===l?'✓ ':''}${esc(siteText(x))}</button>`).join('')}</details>`:''}`
+ ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${hospitalImage(x)}<span>${x===l?'✓ ':''}${esc(siteText(x))}</span></button>`).join('')}</details>`:''}`
 }
 function enquiry(id){
  const s=findStudy(id)
@@ -193,47 +229,45 @@ function openTrial(id){
  if(mode==='list'){scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
  mode='detail';focused=id
- const plan=facts(s),timing=plan.slice(2,4).filter(([,v])=>!v.startsWith('Ask ')),questions=plan.slice(2).filter(([,v])=>v.startsWith('Ask '))
+ const plan=facts(s),timing=plan.slice(2,4).filter(([,v])=>!v.startsWith('Ask '))
  main.innerHTML=`<section class="wide navigator">
- <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button><button id="heart" class="pill" onclick="toggle('${id}')">${heart(id)}${saved.has(id)?' Saved':' Save'}</button></div>
+ <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button></div>
  <div class="layout">
- <div class="intro"><div class="detailMeta"><div class="kicker">${s.type} · ${esc(s.phase)}</div>${listingBadge(id)}</div><h1>${esc(s.name)}</h1>
+ <div class="intro"><h1>${esc(s.name)}</h1>
  <p>${esc(s.shortPlan)}</p></div>
  <section class="sheet" id="check" aria-live="polite"></section>
- <aside class="station"><div class="sheet">${sitePanel(s)}
+ <aside class="station"><div class="sheet">${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
  <small id="contactHint"></small></div></div></aside>
  <section class="sheet involvement"><h2>What’s involved</h2>
  <div class="studyStep"><b>Who it’s for</b><span>${esc(audience(s))}</span></div>
  ${timing.map(([k,v])=>`<div class="studyStep"><b>${k}</b><span>${esc(v)}</span></div>`).join('')}
  ${!timing.length||plan[1][1]!==s.shortPlan?`<div class="studyStep"><b>Study plan</b><span>${esc(plan[1][1])}</span></div>`:''}
- ${!timing.length?'<p class="unknown">Confirm the visit schedule and study length with the team.</p>':''}
- <details><summary>Questions about visits, costs and treatment</summary><ul>${questions.map(([,v])=>`<li>${esc(v)}</li>`).join('')}</ul></details>
  </section>
- <section class="sheet registry"><div class="tools"><span id="detailCompare">${compareButton(s)}</span><button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div>
- <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · Updated ${date(s.updated)}</div>
+ <section class="sheet registry"><div class="tools">${saveAction(s,true)}<button class="pill" onclick="brief(['${id}'])">Download PDF ↓</button></div>
+ <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
  <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${esc(s.summary)}</div></details>
  <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${esc(s.criteria)}</div>${official(id)}</details></section>
  </div></section>`
  updateCheck(s);scrollTo(0,0)
 }
 function updateCheck(s){
- const rows=tests(s),missing=rows.filter(([i])=>!(i in answers))
- const scored=rows.filter(([i])=>answers[i]>=0)
- const failed=scored.filter(([i,,,ok])=>!ok(answers[i]))
+ const result=checkResults(s)
+ const {rows,scored,failed,matches}=result
+ const missing=rows.filter(([i])=>!(i in answers))
  const unsure=rows.filter(([i])=>answers[i]===-1)
  const labels=['Age','Stage','HER2','Hormone receptors']
  const clear=rows.length>0&&scored.length===rows.length&&!failed.length
  const title=failed.length?`${labels[failed[0][0]]} requirement not met`:clear?`You meet ${rows.length===1?'the checked requirement':rows.length===2?'both checked requirements':'all '+rows.length+' checked requirements'}`:scored.length?`${scored.length} of ${rows.length} listed requirements met so far`:unsure.length?'The team needs to check':'Could this study suit you?'
  const colour=failed.length?'outside':clear?'fits':'pending'
- const summary=[...failed,...scored.filter(([i,,,ok])=>ok(answers[i])),...unsure].map(([i,,req,ok])=>{
+ const summary=[...failed,...matches,...unsure].map(([i,,req,ok])=>{
  const known=answers[i]!==-1,good=known&&ok(answers[i])
  return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study · ${esc(req)}</small></div></li>`
  }).join('')
  const registered=registrationFor(s.id)&&/Kinghorn/i.test(selected(s).name)
  $('#contact').textContent=registered?'View enquiry options →':failed.length?'Ask the study team →':'Register interest →'
  $('#contactHint').textContent=registered?'Your demo registration and real contacts':failed.length?'Check the criteria with the team':canRegister(s)?'Study contacts and demo registration':'Get the team’s contact details'
- $('#check').innerHTML=`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>
+ $('#check').innerHTML=`${matches.length&&!failed.length?scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
  ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Compare your answers with the study’s "+new Intl.ListFormat("en-AU").format(rows.map(t=>readable(t[1])))+" requirements.":"Ask the team which requirements apply to you."}</p>`}
  ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">Check eligibility · ${missing.length} ${missing.length===1?'question':'questions'} →</button>`:''}
  <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}Only the study team can confirm eligibility. ${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
@@ -280,7 +314,7 @@ function accountForm(savedNow=false){
  const updating=!!account
  popup(`<div class="accountForm"><div class="eyebrow">${savedNow?'✓ Study saved in this browser':'My Eva · Demo'}</div>
  <h2>${updating?'Account settings':'Make your shortlist work for you'}</h2>
- ${updating?'':`<div class="benefits"><div><b>♡</b><span><strong>Keep your shortlist</strong>Compare up to three studies and download a PDF.</span></div><div><b>✦</b><span><strong>Find targeted opportunities</strong>See other studies based on your interests, answers and travel range.</span></div></div>`}
+ ${updating?'':`<div class="benefits"><div><b>♡</b><span><strong>Keep your shortlist</strong>Revisit saved studies and download a PDF for your doctor.</span></div><div><b>✦</b><span><strong>Find targeted opportunities</strong>See other studies based on your interests, answers and travel range.</span></div></div>`}
  <form id="createAccount"><label>Demo nickname<input name="nickname" required maxlength="32" autocomplete="off" value="${esc(account?.name||'Alex')}"></label>
  <fieldset><legend>Show me opportunities for</legend>
  ${choices.map((label,i)=>`<label><input type="radio" name="focus" value="${i}" ${(account?.type??category)===i?'checked':''}>${label}</label>`).join('')}</fieldset>
@@ -308,7 +342,7 @@ function deleteAccount(){
  if(!confirm('Delete this demo profile, saved studies and remembered answers? Demo registrations and messages stay in My trials until deleted separately.'))return
  try{for(const key of [profileKey,savedKey,accountKey])localStorage.removeItem(key)}
  catch{toast('Clear site storage in your browser to finish deletion.');return}
- account=null;remember=false;saved.clear();answers={};chosen.clear();compareSet.clear();modal.close();shortlist()
+ account=null;remember=false;saved.clear();answers={};chosen.clear();modal.close();shortlist()
 }
 addEventListener('storage',e=>{
  if(![accountKey,savedKey,null].includes(e.key))return

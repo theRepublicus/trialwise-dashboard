@@ -40,10 +40,10 @@ function seal(verified){
  return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.8" stroke="currentColor" stroke-width="1.5" fill="${verified?'currentColor':'none'}"/><path d="m5.9 10.1 2.7 2.7 5.6-5.6" fill="none" stroke="${verified?'white':'currentColor'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
 function listingBadge(id){
- const yes=limIds.has(id),label=yes?'Listed by Kinghorn':'Unverified study'
- const note=yes?'This trial ID appeared on Professor Elgene Lim’s Kinghorn Cancer Centre trials page on 21 Dec 2026. Ask the team about availability and eligibility.':'Listed on ClinicalTrials.gov. Eva couldn’t verify this study against Professor Lim’s Kinghorn list on 21 Dec 2026. Ask the study team about availability.'
- return `<span class="listing ${yes?'confirmed':''}"><button class="statusTick" aria-label="${label}" aria-describedby="tip-${id}" aria-expanded="false" onclick="toggleTip(this)">${yes?seal(true):'<span aria-hidden="true">ⓘ</span>'}${label}</button>
- <span popover="manual" class="tickTip" id="tip-${id}"><strong>${label}</strong>${note}<a href="${limDirectory+(yes?'#'+id:'')}" target="_blank" rel="noreferrer">View Professor Lim’s ${yes?'listing':'trials'}</a></span></span>`
+ const yes=limIds.has(id)&&/Kinghorn/i.test(selected(findStudy(id)).name),label=yes?'Verified':'Unverified'
+ const note=yes?'Kinghorn Cancer Centre lists this trial on Professor Lim’s trials page. Confirm current openings and eligibility with the team.':'This hospital’s participation needs confirmation. Contact the study team to check whether this site is recruiting.'
+ return `<span class="listing ${yes?'confirmed':''}"><button class="statusTick" aria-label="${label}" aria-describedby="tip-${id}" aria-expanded="false" onclick="toggleTip(this)">${seal(yes)}${label}</button>
+ <span popover="manual" class="tickTip" id="tip-${id}"><strong>${label}</strong>${note}<a href="${yes?limDirectory+'#'+id:'https://clinicaltrials.gov/study/'+id}" target="_blank" rel="noreferrer">${yes?'View Kinghorn listing':'View registry listing'}</a></span></span>`
 }
 function positionTip(tip){
  const rect=tip.previousElementSibling.getBoundingClientRect()
@@ -293,7 +293,7 @@ function showList(){
  draw();scrollTo(0,0)
 }
 function draw(){
- updateSaved();compareBar()
+ updateSaved()
  refreshOptions()
  updateDistances()
  if(mode!=='list')return
@@ -327,7 +327,7 @@ function toggle(id){
  let stored=true
  try{localStorage.setItem(savedKey,JSON.stringify([...saved]))}catch{stored=false;toast('Storage unavailable. Saved for this page only.')}
  updateSaved()
- if(mode==='list')draw();else if($('#heart'))$('#heart').innerHTML=heart(id)+(saved.has(id)?' Saved':' Save')
+ if(mode==='list')draw();else if($('#heart')){$('#heart').innerHTML=heart(id)+(saved.has(id)?' Saved':' Save');$('#heart').setAttribute('aria-pressed',saved.has(id))}
  if(stored&&saved.has(id)&&!account&&!invited&&!book){invited=true;accountForm(true)}
  else if(stored&&saved.has(id))toast('Saved to My trials')
 }
