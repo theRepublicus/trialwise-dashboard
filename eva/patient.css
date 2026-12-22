@@ -364,3 +364,5 @@ body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margi
 body .trial .copy .cardBrief+.cardBottom{margin-top:auto}
 .siteIdentity a,.siteConflict a{font-size:14px;color:var(--accent);text-decoration:underline}
 .siteConflict{display:flex;gap:10px;padding:12px;background:#fff4df;color:#5b401d;font-size:14px;border-radius:12px;margin:12px 0}
+.locationPin{display:grid;place-items:center;flex:none;width:42px;height:42px;background:#f5f3fa;color:#615875;border-radius:12px}
+.locationAction{display:block;position:relative;z-index:1;color:var(--accent);font-size:14px;font-weight:550;line-height:1.4;text-align:left;padding:5px 0;text-decoration:underline;text-underline-offset:3px}

@@ -163,7 +163,14 @@ function applySiteSources(s){
 function siteSource(l){
  return l.local?`<a href="${esc(l.local.url)}" target="_blank" rel="noopener noreferrer">Site source ↗</a>`:''
 }
+function unnamedSite(l){
+ return !l.local&&(!l.name.trim()||/^(?:research facility|research site|study site|clinical trial site|.+ (?:investigative|recruiting|trial) site)$/i.test(l.name.trim()))
+}
+function locationAction(s,l){
+ return unnamedSite(l)?`<button type="button" class="locationAction" onclick="enquiry('${s.id}',true)">Ask the team to confirm location</button>`:''
+}
 function siteLabel(l){
+ if(unnamedSite(l))return [l.city,l.state].filter(Boolean).join(', ')||'Location to confirm'
  return l.local?.label||l.name.trim()||'Study site'
 }
 // Wikimedia Commons photo IDs and credits are paired in hospitals/index.html.
@@ -187,11 +194,12 @@ const hospitalPhotos=[
  [/royal melbourne hospital/,64]
 ]
 function hospitalImage(l){
+ if(unnamedSite(l))return `<span class="locationPin" aria-hidden="true">${icon('pin',22)}</span>`
  const key=(l.name+' '+l.city).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
  const photo=l.local?[null,l.local.photo]:/moorabbin|east melbourne|mount kuring gai|mount druitt/.test(key)?null:hospitalPhotos.find(([pattern])=>pattern.test(key))
  return `<span class="hospitalThumb" aria-hidden="true"><svg viewBox="0 0 64 52" fill="none"><path fill="#d1e1f6" d="M0 0h64v52H0z"/><circle cx="51" cy="11" r="6" fill="#fff3c9"/><path fill="#7589ac" d="M6 23h52v23H6z"/><path fill="#fff" d="M20 10h24v36H20z"/><path stroke="#be3563" stroke-width="3" d="M32 14v10m-5-5h10"/><path stroke="#badef5" stroke-width="4" stroke-dasharray="5 3" d="M9 30h48M9 37h48"/><path fill="#455478" d="M27 38h10v9H27z"/><path stroke="#8296ab" stroke-width="2" d="M0 47h64"/></svg>${photo?`<img loading="lazy" alt="" src="./hospitals/${photo[1]}.jpg" onerror="this.remove()">`:''}</span>`
 }
-function siteText(l){return [siteLabel(l),l.city,l.state,originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
+function siteText(l){return [siteLabel(l),...(unnamedSite(l)?[]:[l.city,l.state]),originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
 function chooseSite(id,n){
  const s=findStudy(id)
  chosen.set(id,s.sites[n])
@@ -260,7 +268,7 @@ function card(s){
  const l=selected(s),near=cardSites(s),more=near.includes(l)?near.length-1:near.length
  return `<article class="trial"><div class="copy">
  ${studyHeading(s,`<h3><button onclick="openTrial('${s.id}')">${esc(s.name)}</button></h3>`)}
- <div class="local">${hospitalImage(l)}<div><strong>${esc(siteLabel(l))}</strong><br>${esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}</div></div>
+ <div class="local">${hospitalImage(l)}<div><strong>${esc(siteLabel(l))}</strong>${unnamedSite(l)?'':'<br>'+esc(l.city)} ${distanceBadge(l)} ${!near.includes(l)?' · Selected outside filters':more>0?' · +'+more+' more':''}${locationAction(s,l)}</div></div>
  ${cardBrief(s)}
  ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${saveAction(s)}</div>
@@ -270,19 +278,26 @@ function card(s){
 
 function sitePanel(s){
  const l=selected(s)
- return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div>${siteSource(l)}</div></div>
+ return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${unnamedSite(l)?'':esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div>${locationAction(s,l)}${siteSource(l)}</div></div>
  ${s.disputed.map(x=>`<div class="siteConflict">${hospitalImage(x)}<div><b>${esc(siteLabel(x))}, ${esc(x.city)}</b><br>Cancer Council Victoria lists this site as closed. ClinicalTrials.gov lists it as recruiting. Check with the team before travelling. ${siteSource(x)}</div></div>`).join('')}
  ${s.sites.length>1?`<details id="sites"><summary>Australian sites (${s.sites.length})</summary>
- <p>Choose a hospital. This includes sites outside your filters. Distances are straight-line estimates.</p>
+ <p>Choose a location. This includes sites outside your filters. Distances are straight-line estimates.</p>
  ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${hospitalImage(x)}<span>${x===l?'✓ ':''}${esc(siteText(x))}</span></button>`).join('')}</details>`:''}`
 }
-function enquiry(id){
+function enquiry(id,confirmLocation=false){
  const s=findStudy(id)
  if(!s)return
  const site=selected(s)
- const place=[siteLabel(site),siteLabel(site).includes(site.city)?'':site.city,site.state].filter(Boolean).join(', ')
- const message=`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? ${s.takeaways?.ask||'Could you tell me how often I would need to visit?'} How can I apply and do I need a referral?`
- popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
+ const place=unnamedSite(site)?siteLabel(site):[siteLabel(site),siteLabel(site).includes(site.city)?'':site.city,site.state].filter(Boolean).join(', ')
+ const question=`Could you confirm the hospital name and street address for study ${id} in ${place}, and whether this site is still recruiting?`
+ const message=confirmLocation?'Hello, '+question.replace('Could','could'):`Hello, I’m interested in study ${id} at ${place}. Is the breast cancer group open here? ${s.takeaways?.ask||'Could you tell me how often I would need to visit?'} How can I apply and do I need a referral?`
+ if(confirmLocation){
+ popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>Confirm the location</h2>
+ <strong>${esc(place)}</strong>
+ <p>${esc(message)}</p><button class="pill" id="copyMessage">Copy message</button>
+ <h3>Contact the trial team</h3><div id="info" role="status"></div>
+ <a class="official" href="${url(id)}#contacts-and-locations" target="_blank" rel="noopener noreferrer">View official contacts →</a></div>`)
+ }else popup(`<div class="enquiry"><div class="kicker">Study ${id}</div><h2>${bad(s)?'Ask about eligibility':'Register your interest'}</h2>
  <strong>${esc(place)}</strong>
  <p>Call or email the study team and quote <b>${id}</b>. They’ll confirm whether places are available and discuss the next steps. Eva hasn’t sent any details.</p>
  <div id="interestAction">${interestButton(s)}</div>
@@ -294,7 +309,7 @@ function enquiry(id){
  try{await navigator.clipboard.writeText(message);button.textContent='Copied ✓'}
  catch{const range=document.createRange();range.selectNodeContents(button.previousElementSibling);getSelection().removeAllRanges();getSelection().addRange(range);button.textContent='Text selected · Copy to use'}
  }
- contacts(id)
+ contacts(id,confirmLocation?message:"")
 }
 function recruitmentTiming(s,compact=false){
  const status=live?'Recruiting in Australia.':'Listed as recruiting in Australia in the saved snapshot.'

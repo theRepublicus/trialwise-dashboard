@@ -476,19 +476,19 @@ function review(id=''){
  $('#forget').onclick=()=>{answers={};chosen.clear();persist();modal.close();if(id)openTrial(id);else showList()}
 }
 function back(){showList();scrollTo(0,scrollAt)}
-async function contacts(id){
+async function contacts(id,message=''){
  const site=selected(findStudy(id)),info=$('#info');info.textContent='Checking the official record…'
  try{
  const p=(await retrieve('https://clinicaltrials.gov/api/v2/studies/'+id)).protocolSection
  if(!info.isConnected||!modal.open)return
  if(!study(p)){all=all.filter(s=>s.id!==id);if(focused===id){back();popup('<h2>Availability changed</h2><p>This study no longer lists a recruiting Australian site in this search.</p>'+official(id))}return}
  const c=p.contactsLocationsModule,group=(label,people)=>(people||[]).filter(x=>x.role==='CONTACT'&&(x.email||x.phone)).map(x=>{
- const mail=/^[\w.+-]+@[\w.-]+$/.test(x.email||'')?`<a href="mailto:${esc(x.email)}?subject=${id}%20-%20${esc(encodeURIComponent(siteLabel(site)))}">${esc(x.email)}</a>`:''
+ const mail=/^[\w.+-]+@[\w.-]+$/.test(x.email||'')?`<a href="mailto:${esc(x.email)}?subject=${id}%20-%20${esc(encodeURIComponent(siteLabel(site)))}${message?'&amp;body='+esc(encodeURIComponent(message)):''}">${esc(x.email)}</a>`:''
  const tel=x.phone?`<a href="tel:${x.phone.replace(/[^+0-9]/g,'')}">${esc(x.phone)}</a> ${x.phoneExt?' ext. '+esc(x.phoneExt):''}`:''
  return `<div class="site"><b>${esc(label)}</b> · ${esc(x.name)}<div class="flex">${mail} ${tel}</div></div>`
  }).join('')
  const local=c.locations.find(l=>l.country==='Australia'&&l.status==='RECRUITING'&&l.facility===site.name&&l.city===site.city)
- info.innerHTML=local?(group(siteLabel(site),local.contacts)||'<p>No direct site contact listed. Quote the hospital and study ID when you enquire.</p>')+group('Central study team',c.centralContacts):'This site could not be confirmed. Check the official contacts before travelling.'
+ info.innerHTML=local?(group(siteLabel(site),local.contacts)||'<p>No direct site contact listed. Quote the location and study ID when you enquire.</p>')+group('Central study team',c.centralContacts):'This site could not be confirmed. Check the official contacts before travelling.'
   }catch{info.textContent='Contact lookup unavailable. Use the official contacts link below.'}
 }
 let checking=false
