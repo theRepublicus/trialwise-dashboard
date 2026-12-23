@@ -7,7 +7,9 @@ import json,re
 root=Path(__file__).resolve().parent
 def read(name):
     return (root/name).read_text()
-html=read('finder.template.html').replace('<body>','<body><template id="homeTemplate">'+read('landing.html')+'</template>')
+import subprocess
+subprocess.run(['node','build_guides.cjs'],cwd=root,check=True)
+html=read('finder.template.html').replace('<body>','<body><template id="homeTemplate">'+read('landing.html').replace('<!--GUIDES-->',read('guide-links.html'))+'</template>')
 html=re.sub('<link rel="preload"[^>]+>', '',html)
 html=re.sub(r'<link rel="stylesheet" href="./([^"]+)">',lambda m:'<style>'+read(m[1])+'</style>',html)
 def embed(m):
