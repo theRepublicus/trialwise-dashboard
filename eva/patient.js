@@ -310,16 +310,15 @@ function checkResults(s){
 function scorePanel({rows,matches,failed}){
  if(!matches.length||failed.length)return ''
  const n=matches.length,total=rows.length,pending=total-n,percent=Math.round(n/total*100)
- if(total===1||n===1&&matches[0][0]===0)return ''
  const unsure=rows.filter(([i])=>answers[i]===-1).length
  const remaining=[pending>unsure?(pending-unsure)+' unanswered':'',unsure?unsure+' to confirm with your team':''].filter(Boolean).join(' · ')
- return `<div class="scorePanel"><div class="scoreTitle">${pending?`<b>${percent}%</b> of Eva’s checks matched`:'Preliminary checks complete'}</div>
+ return `<div class="scorePanel"><div class="scoreTitle">${total===1?'<b>1 check met</b>':`<b>${percent}%</b> of Eva’s checks matched`}</div>
  <div class="segments" aria-hidden="true">${rows.map((_,j)=>`<i class="${j<n?'met':''}"></i>`).join('')}</div>
- <div>${n} of ${total} match · ${remaining||'Team review needed'}</div>
+ <div>${total===1?'Only one check available':n+' of '+total+' met'} · ${remaining||'Team review needed'}</div>
  <button type="button" class="scoreHelp" onclick="explainScore()">How this works</button></div>`
 }
 function explainScore(){
- popup(`<h2>How your match is calculated</h2><p>Eva counts the study requirements your answers meet and divides by the number Eva can check. Each one counts equally.</p><p>Eva shows a percentage when at least one match goes beyond age and other checks remain. Age alone gets a tick. When every check matches, Eva shows that the preliminary checks are complete.</p><p>For example, if you meet two of four requirements, you’ll see 50%. Unanswered and unsure responses stay open. Your location doesn’t affect this score.</p><p>The questions vary by study. They can cover previous treatment, tumour tests and medical exclusions. Different study groups can have extra rules.</p><p><strong>This percentage does not predict your chance of joining.</strong> Even after all the questions, other requirements may apply. Only the study team can confirm eligibility.</p><button class="primary" onclick="modal.close()">Got it</button>`)
+ popup(`<h2>How your match is calculated</h2><p>Eva counts how many of this study’s checks your answers meet. Each check counts equally.</p><p>If you meet the age requirement and three other checks are still open, you’ll see 1 of 4 met (25%). If Eva can check only one requirement, you’ll see the count alone.</p><p>Unanswered questions and “I’m not sure” stay open. Your location doesn’t affect the score.</p><p><strong>Only the study team can confirm eligibility.</strong> Even 100% means you meet just the requirements Eva checked. Other criteria may apply.</p><button class="primary" onclick="modal.close()">Got it</button>`)
 }
 function saveAction(s,detail=false){
  const on=saved.has(s.id)
@@ -335,9 +334,15 @@ function relevance(s){
   const context=relatedTopics.map(t=>'Related to your answers · '+t)
   return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`
  }
- const list=`<ul class="fitChecks" role="list">${matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`).join('')}</ul>`
- if(matches.length===1&&matches[0][0]===0)return `<div class="fit ageOnly">${list}</div>`
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}${matches.length>2?`<details class="matchReasons"><summary>Why this might fit (${matches.length})</summary>${list}</details>`:`<strong>Why this might fit</strong>${list}`}</div></div>`
+ const reasons=matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`)
+ const next=result.rows.find(([i])=>!(i in answers))||result.rows.find(([i])=>answers[i]===-1)
+ if(matches.length===1&&next){
+  const label=sharedFields[next[0]]||next[1]
+  reasons.push(`<li class="pendingCheck"><span aria-hidden="true">?</span>${answers[next[0]]===-1?'To confirm':'Next check'} · ${esc(label)}</li>`)
+ }
+ const list=`<ul class="fitChecks" role="list">${reasons.slice(0,2).join('')}</ul>`
+ const more=matches.length>2?`<details class="matchReasons"><summary>Show ${matches.length-2} more</summary><ul class="fitChecks" role="list">${reasons.slice(2).join('')}</ul></details>`:''
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`

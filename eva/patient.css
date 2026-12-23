@@ -364,7 +364,10 @@ body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margi
  body .trial .copy .studyHeading h3{font-size:20px}
  body .navigator .intro .studyHeading h1{font-size:25px}
 }
-.fit.ageOnly .fitChecks{margin:0}
+.fitChecks .pendingCheck{color:#495b57}
+.fitChecks .pendingCheck span{background:transparent;color:#495b57;border:1px solid currentColor}
+.fit .matchReasons{margin-top:6px}
+.fit .matchReasons summary{min-height:28px;font-size:14px;padding:4px 0}
 .cardBrief{margin:14px 0;display:grid;gap:7px;font-size:15px;line-height:1.42;color:#51515f;overflow-wrap:anywhere}
 .cardBrief b,.briefHeading{font-weight:650;color:#242430}
 .briefHeading{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--edge);padding-bottom:6px}
