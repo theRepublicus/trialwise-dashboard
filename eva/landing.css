@@ -18,3 +18,9 @@ body footer .teamAccess{margin-left:auto;font-weight:600}
 body.home{--mast:82px}
 body.home header{height:var(--mast)}
 @media(max-width:750px){body.home{--mast:68px}}
+body.home header nav button.homeNav:not(.faqNav):not(#saved):not([hidden]){display:inline-flex}
+@media(max-width:370px){
+ body.home header{padding-inline:3%}
+ body.home header nav button.homeNav{font-size:13px}
+ body.home header nav #saved{padding-inline:8px}
+}

@@ -1008,6 +1008,12 @@ body footer .teamAccess{margin-left:auto;font-weight:600}
 body.home{--mast:82px}
 body.home header{height:var(--mast)}
 @media(max-width:750px){body.home{--mast:68px}}
+body.home header nav button.homeNav:not(.faqNav):not(#saved):not([hidden]){display:inline-flex}
+@media(max-width:370px){
+ body.home header{padding-inline:3%}
+ body.home header nav button.homeNav{font-size:13px}
+ body.home header nav #saved{padding-inline:8px}
+}
 </style><style>/* The same paper, ink, type and controls throughout the patient journey. */
 body {
  --ink:#351c32; --accent:#a51f50; --berry:var(--accent);
@@ -1129,9 +1135,9 @@ body .navigator .intro .evaBrief{margin-top:0;border-color:var(--edge);border-ra
 *{box-sizing:border-box}:host{display:block;margin:0;font:17px/1.5 var(--system),Arial,sans-serif;color:#351c32;background:#fffdf9}a,button,summary{color:inherit;font-weight:650;text-decoration:none;cursor:pointer}button,input{font:inherit;border:0;background:none;padding:0;color:inherit}button{font-weight:650}a:hover,summary:hover,button:hover{text-decoration:underline;text-underline-offset:4px}:focus-visible{outline:3px solid #6349ae;outline-offset:4px}h1,h2,h3,p{margin:0}h1,h2{font:400 clamp(51px,5.55vw,88px)/1.01 EvaSerif,Georgia,serif;letter-spacing:-.058em}h2{font-size:clamp(34px,3.5vw,56px);line-height:1.1}h3{font-size:22px;line-height:1.23;letter-spacing:-.03em}
 .wrap{width:min(88%,1320px);margin:auto}header,nav,.brand,.flex,.pill,.cta,.toggle{display:flex;align-items:center}header,.flex{justify-content:space-between}header{height:84px}nav{gap:36px;font-size:16px}.brand{font-size:48px;line-height:1;letter-spacing:-.085em;gap:5px}.brand svg{width:42px;height:42px}.pill,.cta{justify-content:center;gap:9px;border:1px solid #d6c2c7;border-radius:60px;padding:11px 21px}.hero{background:#fff1e8;position:relative;isolation:isolate;overflow:hidden}.art{position:absolute;right:0;bottom:0;width:54%;height:100%;z-index:-2}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff1e8 46%,transparent 62%);z-index:-1}.intro{padding:clamp(56px,5vw,85px) 0;width:55%}em{font-style:normal;color:#a32450}.intro p{max-width:490px;width:93%;margin:24px 0 30px;font-size:clamp(18px,1.45vw,22px);line-height:1.45;color:#57404d}
 form{display:flex;gap:10px;align-items:center;padding:7px 7px 7px 20px;border:1px solid #dfc7c1;background:white;width:min(512px,94%);border-radius:50px;box-shadow:0 6px 24px #6e21460b}input{width:100%;min-width:0;font-size:18px}input::placeholder{color:#71616a}form svg{flex:none;color:#a32450}.cta{color:white;background:#a51f50;white-space:nowrap;border:none;padding:15px 25px}.cta:hover{background:#81143a;text-decoration:none}.browse{font-size:16px;color:#921c48;margin:16px 0 0 4px;text-decoration:underline;text-underline-offset:4px}.note{font-size:14px;color:#68535d}.intro .note{display:block;margin:16px 0 0 4px}.radii{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.radii button{padding:10px 14px;border-radius:14px;background:white;border:1px solid #dfc7c1}.radii small{display:block;font-weight:400}
-section.wrap{padding:58px 0}.toggle{border:1px solid #eadeda;border-radius:40px;padding:4px;background:#f8f3ef;gap:2px}.toggle button{padding:11px 18px;border-radius:32px;font-size:15px}.toggle [aria-pressed=true]{background:#381c34;color:white}.flex{gap:22px;flex-wrap:wrap}.sub{color:#614f57;margin:14px 0 25px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article{display:flex;flex-direction:column;align-items:flex-start;background:white;border:1px solid #ebded9;border-radius:22px;padding:24px;gap:15px}article p{font-size:16px;color:#5d5058}article a,.link{color:#a51f50}article a{margin-top:auto}article svg{width:74px;height:50px;border-radius:10px}article small{color:#695462;font-size:15px}.more{margin:26px auto 0}.source{margin-top:24px;text-align:center}.source a,footer a{text-decoration:underline}.how{background:#f8edef;padding:60px 0}.how .grid{margin-top:32px;gap:44px}.how h3{margin:10px 0}.how b{color:#a51f50;font:32px EvaSerif}details{border-bottom:1px solid #e3d9d4;padding:20px 0}summary{font-size:20px}details p{margin:14px 0;max-width:780px}footer{padding:26px 6%;background:#381c34;color:#fff1eb;font-size:14px}footer .wrap{width:100%}
-@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}nav{gap:20px}.intro{width:61%}.hero:after{background:linear-gradient(90deg,#fff1e8 46%,transparent 72%)}.art{right:-6%}.how .grid{grid-template-columns:1fr;gap:18px}.intro p{max-width:390px}}
-@media(max-width:750px){header{height:68px}.brand{font-size:40px}.brand svg{width:34px}.wrap{width:90%}nav{font-size:14px;gap:15px}nav a:nth-child(2){display:none}.pill{padding:9px 13px}.intro{width:100%;padding:34px 0 0}.hero{padding-bottom:clamp(185px,58vw,340px)}.art{width:100%;height:clamp(212px,59vw,350px);right:0}.hero:after{background:linear-gradient(0deg,transparent clamp(148px,43vw,265px),#fff1e8 clamp(213px,60vw,351px))}h1{font-size:clamp(40px,10.9vw,66px)}.intro p{width:100%;margin:17px 0 22px;font-size:17px}.cta{padding:13px 16px;font-size:16px}form{width:100%;padding:5px 5px 5px 13px;gap:6px}input{font-size:16px}form svg{width:18px}.browse,.intro .note{margin:13px 0 0}.intro .note{font-size:13px}section.wrap,.how{padding:36px 0}.grid{grid-template-columns:1fr}.toggle{width:100%}.toggle button{flex:1;padding:11px 3px;font-size:14px}.sub{font-size:16px}.flex{gap:16px}article{padding:20px}summary{font-size:18px}}
+section.wrap{padding:58px 0}.toggle{border:1px solid #eadeda;border-radius:40px;padding:4px;background:#f8f3ef;gap:2px}.toggle button{padding:11px 18px;border-radius:32px;font-size:15px}.toggle [aria-pressed=true]{background:#381c34;color:white}.flex{gap:22px;flex-wrap:wrap}.sub{color:#614f57;margin:14px 0 25px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article{display:flex;flex-direction:column;align-items:flex-start;background:white;border:1px solid #ebded9;border-radius:22px;padding:24px;gap:15px}article p{font-size:16px;color:#5d5058}article a,.link{color:#a51f50}article a{margin-top:auto}article svg{width:74px;height:50px;border-radius:10px}article small{color:#695462;font-size:15px}.more{margin:26px auto 0}.source{margin-top:24px;text-align:center}.source a,footer a{text-decoration:underline}details{border-bottom:1px solid #e3d9d4;padding:20px 0}summary{font-size:20px}details p{margin:14px 0;max-width:780px}footer{padding:26px 6%;background:#381c34;color:#fff1eb;font-size:14px}footer .wrap{width:100%}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}nav{gap:20px}.intro{width:61%}.hero:after{background:linear-gradient(90deg,#fff1e8 46%,transparent 72%)}.art{right:-6%}.intro p{max-width:390px}}
+@media(max-width:750px){header{height:68px}.brand{font-size:40px}.brand svg{width:34px}.wrap{width:90%}nav{font-size:14px;gap:15px}nav a:nth-child(2){display:none}.pill{padding:9px 13px}.intro{width:100%;padding:34px 0 0}.hero{padding-bottom:clamp(185px,58vw,340px)}.art{width:100%;height:clamp(212px,59vw,350px);right:0}.hero:after{background:linear-gradient(0deg,transparent clamp(148px,43vw,265px),#fff1e8 clamp(213px,60vw,351px))}h1{font-size:clamp(40px,10.9vw,66px)}.intro p{width:100%;margin:17px 0 22px;font-size:17px}.cta{padding:13px 16px;font-size:16px}form{width:100%;padding:5px 5px 5px 13px;gap:6px}input{font-size:16px}form svg{width:18px}.browse,.intro .note{margin:13px 0 0}.intro .note{font-size:13px}section.wrap{padding:36px 0}.grid{grid-template-columns:1fr}.toggle{width:100%}.toggle button{flex:1;padding:11px 3px;font-size:14px}.sub{font-size:16px}.flex{gap:16px}article{padding:20px}summary{font-size:18px}}
 @media(max-width:385px){nav a:first-child{display:none}.cta{padding:12px}.intro h1{font-size:10.7vw}}
 
 [hidden]{display:none!important}button{font-family:inherit}.cta{font-weight:650}.hero:after{pointer-events:none}.radii{gap:10px}.radii button{min-height:62px}.radii button:hover,.radii button:focus-visible{border-color:#a51f50}.radii small{font-size:14px}.intro input:focus{outline-offset:0}.art{pointer-events:none}article svg{width:84px;height:60px}.more{min-height:48px}.link{font-size:16px}#error{color:#951438;margin-top:10px;font-weight:600}#error:empty{display:none}#heading:focus,#ask:focus{outline:none}
@@ -1208,8 +1214,67 @@ form:focus-within{box-shadow:0 0 0 4px #a51f5022,0 12px 28px #6e214619}
   .hero{view-timeline-name:--sceneScroll}
   .portrait,.landscape{animation:drift linear both;animation-timeline:--sceneScroll;animation-range:exit 0% exit 100%}
   .landscape{animation-range:exit 0% exit 180%}
-  #cards article,.how .grid>div,#questions{animation:surface linear both;animation-timeline:view();animation-range:entry 0% entry 24%}
+  #cards article,#questions{animation:surface linear both;animation-timeline:view();animation-range:entry 0% entry 24%}
  }
+}
+#how{overflow-anchor:none;background:#fff1e9;position:relative;--travel:125svh}
+#how:not([hidden]){display:block}
+.pin{padding:40px 0}
+.tourLayout{display:grid;grid-template-columns:39% 56%;gap:28px 5%;align-items:center;max-width:1160px}
+.guide{align-self:end}
+.steps{margin:26px 0 18px;display:grid;gap:8px}
+.steps button{display:flex;align-items:center;gap:16px;text-align:left;font-size:clamp(18px,1.65vw,25px);color:#785965;padding:8px 0}
+.steps span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid #c8a8ac;font-size:17px}
+.steps [aria-pressed=true]{color:#a51f50}
+.steps [aria-pressed=true] span{color:white;background:#a51f50;border-color:transparent}
+#tourHint{color:#614550;min-height:4.5em;max-width:360px}
+#tourStart{justify-self:start;align-self:start}
+.canvas{grid-area:1/2/3/3;background:radial-gradient(ellipse at 90% 8%,#ffe0a8,transparent 64%),linear-gradient(152deg,#f6c8ce,#e6daf9);border-radius:36px;display:grid;place-items:center;padding:32px;min-height:555px}
+.sample{width:min(100%,425px);background:#fff;border-radius:23px;box-shadow:0 18px 48px #58204323;overflow:hidden}
+.sampleTop{display:flex;align-items:center;justify-content:space-between;padding:16px 22px}
+.sampleTop small{color:#80465a}
+#tourArt svg{display:block;width:100%;height:115px}
+.sampleBody{padding:22px}
+.screen{font-size:16px;color:#634959}
+.screen p{margin-top:14px}
+.screen button{margin-top:18px;min-height:44px}
+.screen .cta,.screen .pill{width:100%;padding:12px}
+.nearby{color:#a51f50;font-weight:600}
+#tryAnswers{display:flex;gap:8px}
+#tryAnswers button{flex:auto;padding:6px 8px;border-radius:14px;border:1px solid #dac6cf;margin-top:10px}
+#tryAnswers button[aria-pressed=true]{background:#381c34;color:white}
+#tryResult:not(:empty),#savedNote{padding:12px;background:#ebf7ef;color:#155c48;border-radius:14px}
+#trySave[aria-pressed=true]{background:#fff1f5;color:#a51f50}
+@media(max-width:800px){
+ .tourLayout{display:flex;flex-direction:column;gap:14px;max-width:490px}
+ .guide{width:100%}
+ .steps{display:flex;justify-content:space-between;gap:4px;margin:14px 0 10px}
+ .steps button{font-size:14px;flex:1;flex-direction:column;text-align:center;gap:6px;padding:0;line-height:1.25}
+ .steps span{height:30px;width:30px;font-size:14px}
+ #tourHint{font-size:15px;min-height:3em;max-width:none}
+ .canvas{min-height:0;padding:12px;width:100%;border-radius:26px}
+ .sample{border-radius:17px}
+ .sampleBody,.sampleTop{padding:12px 16px}
+ #tourArt svg{height:76px}
+ .sample h3{font-size:19px}
+ .screen p,.screen button{margin-top:9px}
+ #tourStart{align-self:center;font-size:16px;padding:10px 22px}
+}
+@media(max-width:800px) and (max-height:760px){
+ .pin{padding:16px 0}
+ .tourLayout{gap:10px}
+ #tourArt svg{height:54px}
+ .sample:has(.screen:not([hidden]) #tryAnswers) #tourArt{display:none}
+ .screen #tryResult:not(:empty){padding:7px 10px}
+ .screen #toSave{margin-top:3px}
+ .steps{margin:8px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #how.tracking:after{content:"";display:block;height:var(--travel)}
+ .tracking .pin{position:sticky;top:0;display:grid;align-items:center;min-height:100svh;padding:16px 0}
+ .screen{animation:arrive .32s ease-out}
+ .steps span{transition:background .3s,color .3s}
+ #trySave[aria-pressed=true] svg{animation:cue .35s}
 }
 </style>
 <div class=hero><svg class="art" viewBox="0 0 760 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -1232,7 +1297,7 @@ form:focus-within{box-shadow:0 0 0 4px #a51f5022,0 12px 28px #6e214619}
 <path fill="#401d39" d="M760 364Q505 408 248 540H760Z"/>
 </g><defs><clipPath id="portrait"><rect x="235" y="53" width="346" height="530" rx="173"/></clipPath></defs>
 <g class="portrait"><rect x="227" y="45" width="362" height="546" rx="181" fill="#fff6de"/>
-<image href="./eva-sunlight.webp" x="235" y="53" width="346" height="540" clip-path="url(#portrait)" preserveAspectRatio="xMidYMid slice"/>
+<image href="./eva-rooftop.webp" x="-62" y="53" width="680" height="448" clip-path="url(#portrait)" preserveAspectRatio="xMidYMid slice"/>
 </g><path fill="#5c2042" d="M190 443Q405 532 660 435L760 550H150Z"/>
 <g color="#9e3657"><use href="#stem" transform="translate(168 527) rotate(-27) scale(.89)"/><use href="#stem" transform="translate(696 434) rotate(-29) scale(.8)"/></g>
 <g color="#50213e"><use href="#stem" transform="translate(103 527) rotate(-19)"/><use href="#stem" transform="translate(713 427) rotate(-9) scale(1.22)"/><use href="#stem" transform="translate(510 540) rotate(-49) scale(.6)"/></g>
@@ -1247,11 +1312,46 @@ form:focus-within{box-shadow:0 0 0 4px #a51f5022,0 12px 28px #6e214619}
 <button id=explore><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span>Explore studies</button>
 </div>
 <section class=wrap id=results><div class=flex><h2 tabindex="-1" id=heading>Explore studies</h2><div class=toggle><button id=tx aria-pressed=true>New treatments</button><button id=rs aria-pressed=false>General research</button></div></div><p class=sub id=scope aria-live="polite"></p><div class=grid id=cards></div><button class="pill more" id=more></button></section>
-<div class=how id=how tabindex="-1"><div class=wrap><h2>From a search to a conversation</h2><div class=grid>
-<div><b>01</b><h3>See what’s nearby</h3>Choose how far you can travel, or explore studies across Australia.</div>
-<div><b>02</b><h3>Check the study requirements</h3>Open a study and answer what you know. Choosing “I’m not sure” keeps your options open.</div>
-<div><b>03</b><h3>Talk to your oncologist</h3>Save a study or download its PDF. Ask your oncologist if a referral would help.</div>
-</div></div></div>
+<section id="how" tabindex="-1" aria-labelledby="tourHeading">
+ <div class="pin">
+  <div class="wrap tourLayout">
+   <div class="guide">
+    <h2 id="tourHeading">How it works</h2>
+    <div class="steps">
+     <button aria-pressed="true"><span>1</span>Find nearby trials</button>
+     <button aria-pressed="false"><span>2</span>Check eligibility</button>
+     <button aria-pressed="false"><span>3</span>Save a study</button>
+    </div>
+    <p id="tourHint"></p>
+   </div>
+   <div class="canvas">
+    <div class="sample">
+     <div class="sampleTop"><strong id="tourTitle" aria-live="polite"></strong><small>Example only</small></div>
+     <div id="tourArt"></div>
+     <div class="sampleBody">
+      <h3 id="tourName"></h3>
+      <div class="screen">
+       <p class="nearby">Postcode 2000 &nbsp; · &nbsp; Within 25 km</p>
+       <p id="tourSite"></p>
+       <button class="cta" id="tryCheck">Check eligibility →</button>
+      </div>
+      <div class="screen" hidden>
+       <p id="questionText"></p>
+       <div id="tryAnswers"></div>
+       <p id="tryResult" role="status"></p>
+       <button id="toSave" class="link">Next · Save a study →</button>
+      </div>
+      <div class="screen" hidden>
+       <p id="savedNote" role="status"></p>
+       <button id="trySave" class="pill" aria-pressed="false"></button>
+      </div>
+     </div>
+    </div>
+   </div>
+   <button class="cta" id="tourStart">Find trials near me →</button>
+  </div>
+ </div>
+</section>
 <section class=wrap id=questions tabindex="-1"><h2>Common questions</h2>
 <details><summary>Do I need my pathology report?</summary><p>You can start without it. Your report may help later with questions about your cancer type or test results. You can skip questions or ask your care team.</p></details>
 <details><summary>What’s the difference between the two categories?</summary><p>New treatments includes studies testing a new cancer treatment or combination. General research includes scans, support, changes to doses or schedules and comparisons of existing treatments.</p></details>
@@ -2959,7 +3059,7 @@ function onHomeRoute(){
 function jumpHome(id){
  const target=homeEl(id)
  target.focus({preventScroll:true})
- target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ target.scrollIntoView({block:id==='postcode'||id==='ask'?'center':'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 function homePage(push=true){
  if(mode==='home'&&push){scrollTo(0,0);return}
@@ -3015,6 +3115,7 @@ function homeSearch(code,range,type){
  $('.categoryHeading h1').focus({preventScroll:true})
 }
 function refreshHome(){
+ if(mode==='home'&&ready)setupTour()
  if(mode!=='home')return
  const candidates=all.filter(s=>!bad(s,answers))
  if(homeCode){
@@ -3064,6 +3165,82 @@ function refreshHome(){
  }
  if(!active.length)cards.textContent=ready?'No studies match these answers. Open the finder to review your filters.':checking?'Loading studies…':'Studies are temporarily unavailable.'
  homeEl('more').textContent=active.length?'See all '+active.length+' '+(active.length===1?'study':'studies')+' →':'Open trial finder →'
+}
+
+// The tour reads registry data but never writes patient answers or saved studies.
+function setupTour(){
+ const root=homeRoot, el=id=>root.getElementById(id), area=el('how')
+ if(area.dataset.ready)return
+ const nearby=all.filter(s=>s.type===choices[0]&&s.sites.some(l=>siteKm(l,'2000')<=25)&&tests(s).some(t=>t[0]===0&&t[3](44)))
+ const study=nearby.find(s=>s.id==='NCT07173751')||nearby[0]
+ if(!study){area.hidden=true;document.querySelector('.homeNav').hidden=true;return}
+ document.querySelector('.homeNav').hidden=false
+ area.hidden=false
+ area.dataset.ready='true'
+ const site=study.sites.slice().sort((a,b)=>siteKm(a,'2000')-siteKm(b,'2000'))[0]
+ const age=tests(study).find(t=>t[0]===0)
+ const buttons=[...area.querySelectorAll('.steps button')], screens=area.querySelectorAll('.screen')
+ const hints=['Enter your postcode and choose how far you can travel. Here’s one study near Sydney.','Answer what you know. Only the study team can confirm if you can join.','Find saved studies in My trials. Saving a study doesn’t sign you up.']
+ el('tourArt').innerHTML=studyIllustration(study.art)
+ el('tourName').textContent=study.name
+ el('tourSite').textContent=siteLabel(site)+' · '+kmLabel(siteKm(site,'2000'))
+ el('questionText').textContent='Try an example age'
+ for(const value of [44,-1]){
+  const b=document.createElement('button')
+  b.textContent=value===44?'44 years':'I’m not sure'
+  b.setAttribute('aria-pressed','false')
+  b.onclick=()=>{
+   for(const item of el('tryAnswers').children)item.setAttribute('aria-pressed',item===b)
+   el('tryResult').textContent=value===-1?'This study stays in your results.':age[3](value)?'✓ Age fits · '+age[2]+'. More checks are needed.':'Age is outside the study range.'
+  }
+  el('tryAnswers').append(b)
+ }
+ let active=-1,exampleSaved=false
+ function savedState(){
+  el('trySave').setAttribute('aria-pressed',exampleSaved)
+  el('trySave').innerHTML=icon('heart',21,exampleSaved?'#f48ca4':'none')+(exampleSaved?'Saved · Undo':'Save example')
+  el('savedNote').textContent=exampleSaved?'✓ Saved in this example. Your own list is unchanged.':'Try the heart to save this study in the example.'
+  if(active===2)el('tourTitle').textContent=exampleSaved?'My trials (1)':'Study details'
+ }
+ el('trySave').onclick=()=>{exampleSaved=!exampleSaved;savedState()}
+ function show(i){
+  if(active===i)return
+  active=i
+  el('tourTitle').textContent=['New treatments','Study check','Study details'][i]
+  el('tourHint').textContent=hints[i]
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);screens[j].hidden=i!==j})
+  if(i===2)savedState()
+ }
+ const pin=area.querySelector('.pin'),layout=area.querySelector('.tourLayout')
+ function distance(){return area.offsetHeight-pin.offsetHeight}
+ function follow(){
+  if(!area.classList.contains('tracking'))return
+  const d=distance()
+  if(d>0)show(Math.max(0,Math.min(2,Math.round(-area.getBoundingClientRect().top*2/d))))
+ }
+ function go(i){
+  show(i)
+  if(area.classList.contains('tracking'))scrollBy({top:area.getBoundingClientRect().top+distance()*i/2,behavior:'instant'})
+  else if(layout.getBoundingClientRect().top<0)layout.scrollIntoView({block:'start'})
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>go(i))
+ el('tryCheck').onclick=()=>{go(1);el('tryAnswers').firstChild.focus({preventScroll:true})}
+ el('toSave').onclick=()=>{go(2);el('trySave').focus({preventScroll:true})}
+ el('tourStart').onclick=()=>jumpHome(el('travel').hidden?'postcode':'ask')
+ show(0)
+ const controller=new AbortController(),options={signal:controller.signal,passive:true}
+ function resize(){
+  area.classList.toggle('tracking',!motionPreference.matches&&innerHeight>=(innerWidth<360?740:innerWidth<=800?650:620))
+  follow()
+ }
+ addEventListener('scroll',follow,options)
+ addEventListener('resize',resize,options)
+ motionPreference.addEventListener('change',resize,options)
+ const watch=new MutationObserver(()=>{
+  if(!root.host.isConnected){controller.abort();watch.disconnect()}
+ })
+ watch.observe(main,{childList:true})
+ resize()
 }
 
 </script><script>
