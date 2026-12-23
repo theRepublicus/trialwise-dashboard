@@ -314,8 +314,15 @@ function facilities(rows){
  return [...sites.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'en'))
 }
 const totalText=n=>n+(n===1?' study':' studies')
+function hospitalSlug(name){
+ return name.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+}
 function siteButtons(rows){
- return facilities(rows).map(l=>`<button class="facility" value="${safe(l.name)}" aria-pressed="false">${l.image}<span>${safe(l.name)}<small>${totalText(l.count)} →</small></span></button>`).join('')
+ return facilities(rows).map(l=>{
+  const name=safe(l.name)
+  const link=typeof sitePages==="undefined"||sitePages.includes(l.name)?`<a href="../../hospitals/${hospitalSlug(l.name)}/">${name} ↗</a>`:name
+  return `<div class="facility">${l.image}<span>${link}<button value="${name}" aria-pressed="false">Filter · ${totalText(l.count)} ↓</button></span></div>`
+ }).join('')
 }
 function cityCard(s,i,facility){
  const sites=facility?s.sites.filter(l=>l.name===facility):s.sites
@@ -326,6 +333,7 @@ function cityLinks(groups,prefix,exclude){
  return areas.filter(a=>a.slug!==exclude).map(a=>`<a href="${prefix}${a.slug}/">${a.name} <small>${totalText(groups[a.slug].length)}</small></a>`).join('')
 }
 
+const sitePages=["The Kinghorn Cancer Centre","Liverpool Hospital","Macquarie University Clinical Trials Unit","Westmead Hospital","Blacktown Hospital","Royal North Shore Hospital","Chris O’Brien Lifehouse","Macquarie University","Concord Repatriation General Hospital","UNSW Sydney, St Vincent's Hospital Sydney","Macarthur Cancer Therapy Centre, Campbelltown Hospital","Mater Hospital Sydney","Sydney Adventist Hospital","Crown Princess Mary Cancer Centre Westmead Hospital","St Vincent’s Hospital Sydney","Macquarie University Health","Scientia Clinical Research","GenesisCare St Leonards","GenesisCare Frenchs Forest","St George Private Hospital","South Western Sydney Local Health District","Southside Cancer Centre","Nepean Hospital","Blacktown Mount Druitt Hospital","St George Hospital","Prince of Wales Hospital","GenesisCare Darlinghurst","GenesisCare Hurstville","GenesisCare Mater Hospital","Westmead Breast Cancer Institute","GenesisCare North Shore","GenesisCare Norwest","Macquarie University-MQ Health Clinical Trials Unit","Macquarie University Hospital","Mind Medicine Australia Clinic","Neurocentrix","Ramsay Northside Clinic","Paratus Clinical Research Melbourne","Eastern Health","Peter MacCallum Cancer Centre","Monash Health","Maroondah Hospital","Box Hill Hospital","Peninsula & South Eastern Haematology and Oncology Group","Monash Medical Centre","Frankston Hospital","Monash Medical Centre – Moorabbin","Royal Melbourne Hospital","Olivia Newton John Cancer Centre","The Alfred","Cabrini Hospital - Malvern","St Vincent’s Hospital Melbourne","Western Health-Sunshine & Footscray Hospitals","Austin Health","Sunshine Hospital","Victorian Breast & Oncology Care (VBOC)","Melbourne Theranostic Innovation Center","Icon Cancer Centre Chermside","Mater Misericordiae Ltd, South Brisbane","Princess Alexandra Hospital","The Prince Charles Hospital","Mater Cancer Care Centre","ICON Cancer Centre Wesley","Icon Cancer Centre South Brisbane","Mater Hospital","Royal Brisbane and Women’s Hospital","Empax Centre","Sir Charles Gairdner Hospital","Breast Cancer Research Centre WA","St John of God Subiaco Hospital","Fiona Stanley Hospital","Linear Clinical Research","One Clinical Research","Bentley Health Service","Royal Perth Hospital","GenesisCare Wembley","GenesisCare Fiona Stanley Hospital","GenesisCare Hollywood","GenesisCare St John of God Hospital Murdoch","GenesisCare St John of God Hospital","Icon Cancer Centre Hollywood","Southern Oncology Clinical Research Unit (SOCRU)","Lyell McEwin Hospital","HPS Pharmacies - Adelaide","Cancer Research SA","Flinders Medical Centre","Icon Cancer Centre Adelaide","Icon Cancer Centre Kurralta Park","GenesisCare St Andrew’s · 337 South Terrace","GenesisCare St Andrew’s · 321 South Terrace","GenesisCare Bedford Park","The Queen Elizabeth Hospital","Icon Cancer Centre Hobart","Royal Hobart Hospital","John Flynn Private Hospital","Tasman Health Care","Tasman Oncology Research","GenesisCare Southport","GenesisCare Tugun","Gold Coast University Hospital","Icon Cancer Centre Southport","Calvary Mater Newcastle","Lake Macquarie Private Hospital","Wollongong Hospital","Sunshine Coast University Private Hospital","Barwon Health","Icon Cancer Centre Townsville","Townsville University Hospital","Cairns Hospital","Ballarat Health Services","Ballarat Base Hospital","Ballarat Oncology & Haematology Clinical Research Fund","Bendigo Cancer Centre","Bendigo Health","GenesisCare Bundaberg","GenesisCare Hervey Bay","Coffs Harbour Health Campus","Port Macquarie Base Hospital","Orange Health Services","Southern Highlands Private Hospital","Tweed Valley Hospital","Goulburn Valley Health","Latrobe Regional Health"]
 const byId=id=>document.getElementById(id)
 const {slug,notes,initial,counts}=JSON.parse(byId('city-data').textContent)
 let rows=initial,filter='',limit=6
@@ -334,7 +342,7 @@ function showResults(){
  const selected=rows.filter(s=>!filter||s.sites.some(l=>l.name===filter))
  byId('count').textContent=totalText(selected.length)+(filter?' at '+filter:'')
  byId('clear').hidden=!filter
- for(const button of byId('sites').children)button.setAttribute('aria-pressed',button.value===filter)
+ for(const button of byId('sites').querySelectorAll('button'))button.setAttribute('aria-pressed',button.value===filter)
  byId('cards').innerHTML=selected.slice(0,limit).map((s,i)=>cityCard(s,i,filter)).join('')
  byId('expand').hidden=limit>=selected.length
  byId('expand').textContent='Show '+Math.max(0,Math.min(6,selected.length-limit))+' more ↓'
@@ -345,7 +353,7 @@ function pick(name){
  byId('studies').scrollIntoView()
 }
 if(slug){
- byId("allSites").onclick=()=>{byId("sites").classList.add("full");byId("sites").children[6]?.focus()}
+ byId("allSites").onclick=()=>{byId("sites").classList.add("full");byId("sites").children[6]?.querySelector('a,button')?.focus()}
  byId('sites').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.value===filter?'':b.value)}
  byId('clear').onclick=()=>pick('')
  byId('expand').onclick=()=>{const i=limit;limit+=6;showResults();byId('cards').children[i]?.querySelector('h3 a').focus()}

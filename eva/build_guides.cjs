@@ -3,7 +3,7 @@ const prod=process.argv.includes('--production'), root=prod?'public/guides':'gui
 const snapshot=JSON.parse(read('au.json')),reviews=JSON.parse(read('review.json'))
 const notes=Object.fromEntries(Object.entries(reviews).map(([id,v])=>[id,{title:v.title,who:v.takeaways?.who,ask:v.takeaways?.ask,date:v.date,previousDate:v.previousDate,rule:v.rule||'',treatment:v.breastCancerCategory==='New treatments'}]))
 const patient=read('patient.js')
-const shared=[read('registry.js'),patient.slice(patient.indexOf('const localSites='),patient.indexOf('// Wikimedia Commons')),read('real.js').match(/const limIds=.*/)[0],patient.slice(patient.indexOf('function verifiedSite'),patient.indexOf('function verifiedFirst')),read('demo.js').split('// A single illustration family')[1].split('\n').slice(1).join('\n'),read('guide-model.js')].join('\n')
+const shared=[read('registry.js'),patient.slice(patient.indexOf('const localSites='),patient.indexOf('// Wikimedia Commons')),read('real.js').match(/const limIds=.*/)[0],patient.slice(patient.indexOf('function verifiedSite'),patient.indexOf('function verifiedFirst')),read(fs.existsSync('illustrations.js')?'illustrations.js':'demo.js').split('// A single illustration family')[1].split('\n').slice(1).join('\n'),read('guide-model.js')].join('\n')
 const {safe,guideCard,guideStudies,studyIllustration}=new Function(shared+';return {safe,guideCard,guideStudies,studyIllustration}')()
 const logo=read('finder.template.html').match(/class="logo"[^>]+>(<svg.*?<\/svg>)/)[1]
 const path=t=>'/guides/'+t.slug+'/'
@@ -36,16 +36,17 @@ for(const t of topics){
  <footer><div class="wrap"><a href="../../">Eva trial finder</a><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a><a href="../../team.html">Study coordinator →</a></div></footer>
  <script type="application/json" id="guide-data">${json({topic:t.slug,notes,initial:rows})}</script></body></html>`
  fs.mkdirSync(root+'/'+t.slug,{recursive:true})
- fs.writeFileSync(root+'/'+t.slug+'/index.html',html)
+ fs.writeFileSync(root+'/'+t.slug+'/index.html',prod?html.replace(/<a href="[^"]*team.html">Study coordinator →<\/a>/g,''):html)
  console.log(t.slug,rows.length)
 }
 if(!prod)fs.writeFileSync('guide-links.html',`<section class="wrap" id="guides"><h2>Breast cancer trial guides</h2><div class="reading">${links(topics,'./guides/')}</div></section>`)
 
 // Build city routes from the same snapshot and registry logic as the patient guides.
 const cityRoot=prod?'public/cities':'cities'
-const code=[shared,patient.slice(patient.indexOf('const hospitalPhotos='),patient.indexOf('function siteText')),read('city-model.js')].join('\n')
+let code=[shared,patient.slice(patient.indexOf('const hospitalPhotos='),patient.indexOf('function siteText')),read('city-model.js')].join('\n')
 const {areas,cityData,siteButtons,cityCard,cityLinks,totalText}=new Function(code+';return {areas,cityData,siteButtons,cityCard,cityLinks,totalText}')()
 const groups=cityData(structuredClone(snapshot.studies),notes)
+code+='\nconst sitePages='+JSON.stringify([...new Set(Object.values(groups).flatMap(rows=>rows.flatMap(s=>s.sites.map(l=>l.name))))])
 const counts=Object.fromEntries(areas.map(a=>[a.slug,groups[a.slug].length]))
 fs.mkdirSync(cityRoot,{recursive:true})
 fs.writeFileSync(cityRoot+'/app.js',code+'\n'+read('city-live.js'))
@@ -76,7 +77,9 @@ for(const a of [null,...areas]){
  const html=`<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">${meta}<title>${title} | Eva</title><meta name="description" content="${intro}"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${title}"><meta property="og:url" content="${canonical}"><meta property="og:description" content="${intro}"><meta property="og:image" content="https://evahealth.com.au/eva-rooftop.webp"><script type="application/ld+json">${jsonCity(schema)}</script><link rel="stylesheet" href="${up}guides/style.css"><link rel="stylesheet" href="${assets}style.css"><script src="${assets}app.js" defer></script></head>
  <body>${header}<main>${hero}${body}</main><footer><div class="wrap"><a href="${up}">Eva trial finder</a><a href="${up}hospitals/">Photo credits</a><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a><a href="${up}team.html">Study coordinator →</a></div></footer>
  <script type="application/json" id="city-data">${jsonCity({slug,notes,counts,initial:rows})}</script></body></html>`
- fs.writeFileSync(dest+'/index.html',html)
+ fs.writeFileSync(dest+'/index.html',prod?html.replace(/<a href="[^"]*team.html">Study coordinator →<\/a>/g,''):html)
 }
 if(!prod)fs.appendFileSync('guide-links.html','<section class="wrap" id="cities"><h2>Trials by city</h2><div class="reading">'+areas.slice(0,8).map(a=>'<a href="./cities/'+a.slug+'/">'+a.name+' →</a>').join('')+'<a href="./cities/">All Australian cities →</a></div></section>')
 console.log(counts)
+
+require('./build-hospitals.cjs')({prod,code,groups,areas,logo,notes,stamp,jsonCity})

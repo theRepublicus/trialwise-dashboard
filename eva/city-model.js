@@ -97,8 +97,15 @@ function facilities(rows){
  return [...sites.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'en'))
 }
 const totalText=n=>n+(n===1?' study':' studies')
+function hospitalSlug(name){
+ return name.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+}
 function siteButtons(rows){
- return facilities(rows).map(l=>`<button class="facility" value="${safe(l.name)}" aria-pressed="false">${l.image}<span>${safe(l.name)}<small>${totalText(l.count)} →</small></span></button>`).join('')
+ return facilities(rows).map(l=>{
+  const name=safe(l.name)
+  const link=typeof sitePages==="undefined"||sitePages.includes(l.name)?`<a href="../../hospitals/${hospitalSlug(l.name)}/">${name} ↗</a>`:name
+  return `<div class="facility">${l.image}<span>${link}<button value="${name}" aria-pressed="false">Filter · ${totalText(l.count)} ↓</button></span></div>`
+ }).join('')
 }
 function cityCard(s,i,facility){
  const sites=facility?s.sites.filter(l=>l.name===facility):s.sites
