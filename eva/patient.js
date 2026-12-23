@@ -104,10 +104,35 @@ function selected(s){
  const visible=mode==='list'&&visibleSite(s)
  if(visible)return visible
  const sites=ordered(s)
- return sites.find(l=>l===chosen.get(s.id))||sites[0]
+ return sites.find(l=>l===chosen.get(s.id))||cardSites(s)[0]||sites[0]
 }
 // Match the complete registry identity. Preserve the sponsor's facility name for contact lookups.
 const localSites={
+ "NCT05417516|GenesisCare St Andrew's|Adelaide|5000": {
+  "label": "GenesisCare St Andrew’s · 337 South Terrace",
+  "photo": "gc13",
+  "url": "https://www.genesiscare.com/au/clinical-trials/listings/rapid-2"
+ },
+ "NCT07173751|GenesisCare St Andrew's Precinct|Adelaide|50000": {
+  "label": "GenesisCare St Andrew’s · 321 South Terrace",
+  "photo": "gc21",
+  "url": "https://www.genesiscare.com/au/clinical-trials/listings/bnt327-05-rosetta-breast-01"
+ },
+ "NCT06757634|GenesisCare - St Andrews|Adelaide|5000": {
+  "label": "GenesisCare St Andrew’s · 321 South Terrace",
+  "photo": "gc21",
+  "url": "https://www.genesiscare.com/au/clinical-trials/listings/viktoria-2"
+ },
+ "NCT06120283|Genesiscare St Andrews|Adelaide|SA 5000": {
+  "label": "GenesisCare St Andrew’s · 337 South Terrace",
+  "photo": "gc13",
+  "url": "https://www.genesiscare.com/au/clinical-trials/listings/bgb-43395-101"
+ },
+ "NCT06305962|GenesisCare Murdoch|Murdoch|6150": {
+  "label": "GenesisCare St John of God Hospital",
+  "photo": "gc44",
+  "url": "https://www.genesiscare.com/au/clinical-trials/listings/rad204"
+ },
  "NCT05417594|Research Site|Melbourne|3000": {
   "label": "Peter MacCallum Cancer Centre",
   "url": "https://www.petermac.org/patients-and-carers/clinical-trials-information-for-patients/looking-for-a-clinical-trial/clinical-trials-across-cancer-types/early-drug-development-phase-one-clinical-trials",
@@ -175,6 +200,15 @@ function siteLabel(l){
 // Wikimedia Commons photo IDs and credits are paired in hospitals/index.html.
 // Only use known facility names. A nearby suburb alone cannot identify a site.
 const hospitalPhotos=[
+ [/^genesiscare darlinghurst/,'gc40'],[/^genesiscare hurstville/,'gc31'],[/^genesiscare mater (hospital )?(north )?sydney/,'gc36'],
+ [/^genesiscare bundaberg/,'gc47'],[/^genesiscare southport/,'gc35'],[/^genesiscare tugun/,'gc34'],
+ [/^genesiscare hervey bay/,'gc23'],[/^genesiscare bedford park/,'gc8'],[/^genesiscare wembley/,'gc41'],
+ [/^genesiscare fiona stanley/,'gc7'],[/^genesiscare hollywood/,'gc45'],[/^genesiscare st john of god hospital murdoch/,'gc44'],
+ [/^genesiscare frenchs forest/,'gc39'],[/^genesiscare (north shore|st leonards)/,'gc38'],[/^genesiscare norwest/,'gc27'],
+ [/john flynn private hospital/,'johnflynnprivate'],[/lake macquarie (private )?hospital/,'lakemacquarieprivate'],
+ [/southern highlands private hospital/,'southernhighlandsprivate'],[/st george private hospital/,'stgeorgeprivate'],
+ [/sunshine coast university private hospital/,'sunshinecoastuniversityprivate'],
+ [/barwon health.*geelong/,16],[/alfred health melbourne/,11],[/macquarie university.*(clinical trials|mq health)/,22],
  [/kinghorn cancer/,66],[/peter maccallum/,0],[/westmead hospital|westmead breast cancer institute/,2],
  [/blacktown (hospital|cancer)/,3],[/princess alexandra hospital/,4],[/liverpool hospital/,5],
  [/flinders medical cent/,7],[/calvary mater/,8],[/john of god (hospital )?subiaco/,9],
@@ -199,12 +233,55 @@ function hospitalImage(l,deferPhoto=false){
  return `<span class="hospitalThumb" aria-hidden="true"><svg viewBox="0 0 64 52" fill="none"><path fill="#d1e1f6" d="M0 0h64v52H0z"/><circle cx="51" cy="11" r="6" fill="#fff3c9"/><path fill="#7589ac" d="M6 23h52v23H6z"/><path fill="#fff" d="M20 10h24v36H20z"/><path stroke="#be3563" stroke-width="3" d="M32 14v10m-5-5h10"/><path stroke="#badef5" stroke-width="4" stroke-dasharray="5 3" d="M9 30h48M9 37h48"/><path fill="#455478" d="M27 38h10v9H27z"/><path stroke="#8296ab" stroke-width="2" d="M0 47h64"/></svg>${photo?`<img loading="lazy" alt="" ${deferPhoto?'data-src':'src'}="./hospitals/${photo[1]}.jpg" onerror="this.remove()">`:''}</span>`
 }
 function siteText(l){return [siteLabel(l),...(unnamedSite(l)?[]:[l.city,l.state]),originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
-function chooseSite(id,n){
- const s=findStudy(id)
- chosen.set(id,s.sites[n])
- openTrial(id)
- $('#contact').focus({preventScroll:true})
+const motionPreference=matchMedia("(prefers-reduced-motion: reduce)")
+const fixedSites=new Map()
+let siteTimer
+function isFixed(s){
+ return chosen.has(s.id)&&fixedSites.get(s.id)===selected(s)
 }
+function rotateOptions(s){
+ const nearby=cardSites(s).filter(l=>!limOnly||book||verifiedSite(s,l))
+ return nearby.length?nearby:ordered(s)
+}
+function refreshSite(s){
+ const panel=$('#studySites')
+ if(!panel)return
+ panel.innerHTML=sitePanel(s)
+ $('#siteStatus').innerHTML=listingBadge(s.id)+'<span>'+s.id+'</span>'
+ updateContact(s)
+ scheduleSite(s)
+}
+function chooseSite(id,n){
+ const s=findStudy(id),site=s.sites[n]
+ if(!site)return
+ chosen.set(id,site)
+ fixedSites.set(id,site)
+ refreshSite(s)
+ $('#contact').focus({preventScroll:true})
+ if($('#studySites').getBoundingClientRect().top<0)$('#studySites').scrollIntoView({block:'center'})
+}
+function moveStudySite(direction){
+ const s=findStudy(focused),sites=rotateOptions(s)
+ const i=sites.indexOf(selected(s))
+ chosen.set(s.id,sites[i<0?0:(i+direction+sites.length)%sites.length])
+ fixedSites.delete(s.id)
+ refreshSite(s)
+}
+function scheduleSite(s){
+ clearTimeout(siteTimer)
+ if(motionPreference.matches||isFixed(s)||rotateOptions(s).length<2)return
+ siteTimer=setTimeout(()=>{
+  if(mode!=='detail'||focused!==s.id||findStudy(s.id)!==s)return
+  const card=$('#studySites')?.parentElement
+  if(!card)return
+  if(document.hidden||modal.open||$('#sites')?.open||card.matches(':focus-within')||
+     (matchMedia('(hover:hover)').matches&&card.matches(':hover')))return scheduleSite(s)
+  moveStudySite(1)
+ },5500)
+}
+motionPreference.addEventListener('change',()=>{
+ if(mode==='detail'&&findStudy(focused))scheduleSite(findStudy(focused))
+})
 function matchText(s,i){
  const value=answers[i]
  if(i===0){
@@ -276,7 +353,6 @@ function visibleSite(s){
  return row&&s.sites[Number(row.dataset.site)]
 }
 const pausedSites=new Set()
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 function locationStrip(s){
  const sites=cardSites(s).filter(l=>book||!limOnly||verifiedSite(s,l))
  const first=sites.find(l=>l===chosen.get(s.id))||sites.find(l=>verifiedSite(s,l))||sites[0]
@@ -330,12 +406,17 @@ function card(s){
 }
 
 function sitePanel(s){
- const l=selected(s)
+ const l=selected(s),sites=rotateOptions(s),index=sites.indexOf(l),locked=isFixed(s)
  return `<div class="siteIdentity">${hospitalImage(l)}<div><b>${esc(siteLabel(l))}</b><div>${unnamedSite(l)?'':esc([l.city,l.state].filter(Boolean).join(', '))} ${distanceBadge(l)}</div>${siteSource(l)}</div></div>
+ ${s.sites.length>1?`<div class="siteControls">
+ ${locked?`<strong>✓ Selected site</strong>${sites.length>1?'<button class="help" onclick="moveStudySite(1)">Browse sites</button>':''}`:sites.length>1?`
+ <div class="siteArrows"><button aria-label="Previous site" onclick="moveStudySite(-1)">‹</button><span>${index+1} / ${sites.length}</span><button aria-label="Next site" onclick="moveStudySite(1)">›</button></div>
+ <button class="keepSite" onclick="chooseSite('${s.id}',${s.sites.indexOf(l)})">Choose this site</button>`:''}
+ </div>`:''}
  ${s.disputed.map(x=>`<div class="siteConflict">${hospitalImage(x)}<div><b>${esc(siteLabel(x))}, ${esc(x.city)}</b><br>Cancer Council Victoria lists this site as closed. ClinicalTrials.gov lists it as recruiting. Check with the team before travelling. ${siteSource(x)}</div></div>`).join('')}
  ${s.sites.length>1?`<details id="sites"><summary>Australian sites (${s.sites.length})</summary>
  <p>Choose a location. This includes sites outside your filters. Distances are straight-line estimates.</p>
- ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${hospitalImage(x)}<span>${x===l?'✓ ':''}${esc(siteText(x))}</span></button>`).join('')}</details>`:''}`
+ ${ordered(s).map(x=>`<button class="siteSelect" aria-pressed="${locked&&x===l}" onclick="chooseSite('${s.id}',${s.sites.indexOf(x)})">${hospitalImage(x)}<span>${locked&&x===l?'✓ ':''}${esc(siteText(x))}</span></button>`).join('')}</details>`:''}`
 }
 function enquiry(id){
  const s=findStudy(id)
@@ -569,7 +650,7 @@ function openTrial(id){
  $('#toast').textContent=''
  const s=findStudy(id)
  if(!s)return back()
- if(mode==='list'){const shown=visibleSite(s);if(shown)chosen.set(id,shown);scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
+ if(mode==='list'){const shown=visibleSite(s);if(shown&&!isFixed(s))chosen.set(id,shown);scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
  mode='detail';focused=id
  main.innerHTML=`<section class="wide navigator">
@@ -578,7 +659,7 @@ function openTrial(id){
  <div class="intro">${studyHeading(s,`<h1>${medicalText(s.name)}</h1>`)}
  ${takeaways(s)}</div>
  <section class="sheet" id="check" tabindex="-1" aria-live="polite"></section>
- <aside class="station"><div class="sheet"><h2>Where can I take part?</h2>${sitePanel(s)}<div class="sources">${listingBadge(id)}<span>${id}</span></div>
+ <aside class="station"><div class="sheet"><h2>Where can I take part?</h2><div id="studySites">${sitePanel(s)}</div><div class="sources" id="siteStatus">${listingBadge(id)}<span>${id}</span></div>
  <div id="interestAction"></div>
  <div class="applyDock"><button class="primary" id="contact" onclick="enquiry('${id}')"></button>
  <small id="contactHint"></small></div></div>
@@ -594,7 +675,17 @@ function openTrial(id){
    overview.innerHTML=medicalText(s.summary);criteria.innerHTML=medicalText(s.criteria)
   }).catch(()=>{overview.textContent=criteria.textContent='Open the registry record for the full text.'})
  }
- updateCheck(s);scrollTo(0,0)
+ updateCheck(s);scheduleSite(s);scrollTo(0,0)
+}
+function updateContact(s){
+ const registered=registrationFor(s.id)
+ const direct=verifiedSite(s,selected(s))&&(registered||canRegister(s))
+ const failed=bad(s)
+ const contact=$('#contact')
+ contact.textContent=direct&&registered?'View demo registration →':direct?'Register interest · Demo →':'Contact study team →'
+ contact.onclick=()=>direct?openInterest(s.id):enquiry(s.id)
+ $('#contactHint').textContent=direct?'Kinghorn only · No details sent to the hospital.':failed?'Ask the team about the requirement above.':'Get contact details for this site.'
+ $('#interestAction').innerHTML=direct?`<button class="help realContact" onclick="enquiry('${s.id}')">Contact the real team at this site →</button>`:''
 }
 function updateCheck(s){
  const result=checkResults(s)
@@ -610,12 +701,7 @@ function updateCheck(s){
  return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study requires · ${medicalText(req)}</small></div></li>`
  }).join('')
  const registered=registrationFor(s.id)
- const direct=registered||canRegister(s)
- const contact=$('#contact')
- contact.textContent=registered?'View demo registration →':direct?'Register interest · Demo →':'Contact study team →'
- contact.onclick=()=>direct?openInterest(s.id):enquiry(s.id)
- $('#contactHint').textContent=direct?'Kinghorn only · No details sent to the hospital.':failed.length?'Ask the team about the requirement above.':'Get contact details for this site.'
- $('#interestAction').innerHTML=direct?`<button class="help realContact" onclick="enquiry('${s.id}')">Contact the real team at this site →</button>`:''
+ updateContact(s)
  $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
  ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Answer a few questions to see which requirements you meet. Choose “I’m not sure” if you don’t know.":"Ask the team which requirements apply to you."}</p>`}
  ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">${scored.length||unsure.length?'Continue eligibility check':'Check eligibility'} <span>${missing.length} ${missing.length===1?'question':'questions'} →</span></button>`:''}

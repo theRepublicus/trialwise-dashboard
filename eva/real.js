@@ -712,7 +712,10 @@ async function load(){
  if(live){
  for(const [id,l] of chosen){
  const current=findStudy(id)?.sites.find(x=>x.name===l.name&&x.city===l.city&&x.zip===l.zip)
- if(current)chosen.set(id,current);else chosen.delete(id)
+ if(current){
+  if(fixedSites.get(id)===l)fixedSites.set(id,current)
+  chosen.set(id,current)
+ }else{chosen.delete(id);fixedSites.delete(id)}
  }
  }
  statusText=live?'ClinicalTrials.gov · Last updated '+new Date().toLocaleDateString('en-AU'):ready?'Saved data from '+date(stamp):'Registry unavailable'
