@@ -238,7 +238,7 @@ function cardSites(s,maxKm=radius(),code=originCode()){
  const sites=s.sites.filter(l=>book||((!locationFilter||l.state===locationFilter)&&siteKm(l,code)<=maxKm))
  return code?sites.sort((a,b)=>siteKm(a,code)-siteKm(b,code)):sites
 }
-function locationPrompt(standalone=false){
+function locationPrompt(standalone=false,nearest=false){
  popup(`<div class="kicker">${standalone?'Search by location':'Find nearby trials · 1 of 2'}</div>
  <h2>What’s your postcode?</h2><p>See how far each trial site is from you.</p>
  <form id="postcodeForm"><label for="postcode">4-digit Australian postcode</label>
@@ -251,6 +251,7 @@ function locationPrompt(standalone=false){
  $('#postcode').oninput=()=>{$('#postalError').textContent='';refreshOptions()}
  refreshOptions()
  const finish=v=>{
+  if(nearest&&v!==-1)sortBy='near'
   chosen.clear();answers[4]=v;delete answers[5];persist();limit=9;draw()
 
   if(originCode())travelPrompt(!standalone);else modal.close()
@@ -265,11 +266,34 @@ function locationPrompt(standalone=false){
 }
 
 function matching(maxKm,a=answers,code=originCode(),only=limOnly){return pool(maxKm,a,code,only).filter(s=>book||s.type===choices[category])}
+let sortBy='verified'
+function changeSort(value){
+ if(value==='near'&&!originCode()){
+  $('#resultSort').value=sortBy
+  return locationPrompt(true,true)
+ }
+ sortBy=value
+ draw()
+}
 function filtered(){
  const rows=matching(radius())
- if(!originCode())return rows.sort(verifiedFirst)
- const closest=new Map(rows.map(s=>[s,siteKm(cardSites(s)[0])]))
- return rows.sort((a,b)=>verifiedFirst(a,b)||closest.get(a)-closest.get(b))
+ const distances=new Map(),scores=new Map()
+ for(const s of rows){
+  if(originCode()){
+   const site=cardSites(s).find(l=>!limOnly||verifiedSite(s,l))
+   distances.set(s,site?siteKm(site):Infinity)
+  }
+  if(sortBy==='match'){
+   const result=checkResults(s)
+   scores.set(s,result.rows.length>1&&result.matches.length?Math.round(100*result.matches.length/result.rows.length):-1)
+  }
+ }
+ return rows.sort((a,b)=>{
+  const distance=originCode()?distances.get(a)-distances.get(b):0
+  if(sortBy==='near'&&distance)return distance
+  if(sortBy==='match'&&scores.get(a)!==scores.get(b))return scores.get(b)-scores.get(a)
+  return verifiedFirst(a,b)||distance||0
+ })
 }
 function switchCat(i){editingAnswer=null;category=i;limit=9;draw()}
 function clearAll(){
@@ -310,7 +334,10 @@ function showList(initial=false){
  <div class="searchRow"><label>${icon('search',19)}<input id="query" type="search" aria-label="Search studies by treatment, hospital, suburb or ID" placeholder="Search studies" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <button class="primary" id="refine" onclick="filterPanel()">${icon('filter',18)} <span>Add filters</span></button></div>
  <div class="summaryRow"><span id="resultTotal" tabindex="-1" role="status"></span><button class="nearButton" id="near" onclick="editInline(originCode()?5:4)"></button>
- <button id="activeScope" onclick="filterPanel()"></button><button id="viewSwitch" onclick="toggleLayout()"></button></div>`}
+ <button id="activeScope" onclick="filterPanel()"></button><div class="viewTools"><label class="sortControl">Sort by
+ <select id="resultSort" onchange="changeSort(this.value)">
+ <option value="verified">Verified first</option><option value="match">Highest % match</option><option value="near">Closest hospital</option>
+ </select></label><button id="viewSwitch" onclick="toggleLayout()"></button></div></div>`}
  <div id="myInterests"></div><div id="hits"></div>
  <div class="registryStatus" ${book?'hidden':''}><span id="source" role="status"></span><button onclick="about()">How this works</button></div></section>`
  if(!initial){draw();scrollTo(0,0)}
@@ -457,6 +484,8 @@ function draw(){
  $('.categoryHeading h1').textContent=choices[category]
  const other=choices[1-category]
  $('#switchCategory').textContent='View '+other.toLowerCase()+(ready?' ('+p.filter(s=>s.type===other).length+')':'')
+ if(!originCode()&&sortBy==='near')sortBy='verified'
+ $('#resultSort').value=sortBy
  $('#viewSwitch').innerHTML=layoutButton()
  $('#resultTotal').textContent=ready?rows.length+(rows.length===1?' study':' studies'):'Loading…'
  $('#near').hidden=!!originCode()&&answers[5]>=0
@@ -705,7 +734,27 @@ function refine(id='',i=null,fromCard=false){
  if(i===0)modal.querySelector('form').onsubmit=e=>{e.preventDefault();window.pick(+e.target.querySelector('input').value)}
 }
 function review(id=''){
- popup('<h2>Your answers</h2><p>“I’m not sure” won’t rule out a study.</p>'+memoryBox()+(id?tests(findStudy(id)).map(t=>t[0]):[4,5,0,1,2,3,...Object.keys(answers).map(Number).filter(i=>i>5)]).map(i=>id&&!tests(all.find(s=>s.id===id)).some(([k])=>i===k)?"":`<button class="edit" onclick="${!id&&i>5&&i<11?'extra('+i+')':"refine('"+id+"',"+i+")"}" >${quiz[i][0]}<span>${i in answers?esc(answerName(i)):'Unanswered'} · Edit</span></button>`).join('')+'<button class="pill" id="forget">Clear all answers for every study</button>')
+ const ids=id?tests(findStudy(id)).map(t=>t[0]):[4,5,0,1,2,3,...Object.keys(answers).map(Number).filter(i=>i>5)]
+ const row=i=>{
+  const has=i in answers&&!(i===4&&!originCode())
+  const label=sharedFields[i]||quiz[i][0]
+  const action=!id&&i>5&&i<11?'extra('+i+')':"refine('"+id+"',"+i+")"
+  return `<button class="reviewRow" onclick="${action}" title="${esc(quiz[i][0])}">
+   <span>${esc(label)}</span><strong>${has?esc(answerName(i)):''}</strong><span class="reviewAction">${has?'Edit':'Add'}</span></button>`
+ }
+ const group=(title,keys)=>keys.length?`<section class="reviewGroup"><h3>${title}</h3>${keys.map(row).join('')}</section>`:''
+ const filled=ids.filter(i=>i in answers&&(i!==4||originCode())&&answers[i]!==-1)
+ const pending=ids.filter(i=>!(i in answers)||(i===4&&!originCode()))
+ const unsure=ids.filter(i=>i!==4&&answers[i]===-1)
+ popup(`<h2>Your answers</h2><div class="reviewBody">
+ ${group('Location',filled.filter(i=>i===4||i===5))}
+ ${group('About you',filled.filter(i=>i<4))}
+ ${group('Tests and treatment',filled.filter(i=>i>5))}
+ ${group('Unsure',unsure)}
+ ${unsure.length?'<p>These answers won’t rule out studies.</p>':''}
+ ${group('Still to answer',pending)}
+ ${memoryBox()}
+ <button class="pill" id="forget">Clear answers for all studies</button></div>`)
  $('#forget').onclick=()=>{if(!confirm('Clear all your answers? Saved trials and registrations will stay.'))return;lastInline=null;answers={};chosen.clear();persist();modal.close();if(id)openTrial(id);else showList()}
 }
 function back(){showList();scrollTo(0,scrollAt)}

@@ -26,7 +26,7 @@ function persist(){
 }
 function memoryBox(){
  return `<div class="memory"><label><input type="checkbox" ${remember?'checked':''} onchange="setMemory(this)"> Remember my answers on this device</label>
- <small>Includes health answers and postcode. Anyone using this browser could see them. Untick to delete the saved copy. Demo registrations are stored separately.</small></div>`
+ <small>Anyone using this browser can see your saved health answers and postcode. Untick to delete this copy. Demo registrations stay separate.</small></div>`
 }
 function setMemory(input){
  remember=input.checked
@@ -383,7 +383,7 @@ function visibleSite(s){
 const pausedSites=new Set()
 function locationStrip(s){
  const sites=cardSites(s).filter(l=>book||!limOnly||verifiedSite(s,l))
- const first=sites.find(l=>l===chosen.get(s.id))||sites.find(l=>verifiedSite(s,l))||sites[0]
+ const first=!book&&sortBy==='near'?sites[0]:sites.find(l=>l===chosen.get(s.id))||sites.find(l=>verifiedSite(s,l))||sites[0]
  const rest=sites.filter(l=>l!==first)
  for(let i=rest.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1))
@@ -394,7 +394,7 @@ function locationStrip(s){
  return `<div class="locationStrip" data-rotation="${s.id}"><div class="siteStack">${slides}</div>
  ${rest.length?`<div class="siteNav">
  <button type="button" aria-label="Show next trial location" onclick="advanceSite(this.closest('.locationStrip'))"><span>1</span> of ${sites.length} sites ${icon('next',13)}</button>
- ${motionPreference.matches?'':`<button class="pauseSites" type="button" onclick="pauseSites(this)" aria-label="${pausedSites.has(s.id)?'Resume':'Pause'} location rotation">${pausedSites.has(s.id)?'▶':'Ⅱ'}</button>`}</div>`:''}</div>`
+ ${motionPreference.matches||(!book&&sortBy==='near')?'':`<button class="pauseSites" type="button" onclick="pauseSites(this)" aria-label="${pausedSites.has(s.id)?'Resume':'Pause'} location rotation">${pausedSites.has(s.id)?'▶':'Ⅱ'}</button>`}</div>`:''}</div>`
 }
 function advanceSite(strip){
  const slides=strip.querySelectorAll('.siteSlide')
@@ -414,7 +414,7 @@ function pauseSites(btn){
  btn.setAttribute('aria-label',(pausedSites.has(id)?'Resume':'Pause')+' location rotation')
 }
 setInterval(()=>{
- if(document.hidden||modal.open||motionPreference.matches||mode!=='list')return
+ if(document.hidden||modal.open||motionPreference.matches||mode!=='list'||(!book&&sortBy==='near'))return
  document.querySelectorAll('.locationStrip:has(.siteNav)').forEach(strip=>{
   if(pausedSites.has(strip.dataset.rotation)||strip.closest('.trial').matches(':hover,:has(:focus-visible)')||strip.querySelector('.siteSlide:focus-within'))return
   const rect=strip.getBoundingClientRect()

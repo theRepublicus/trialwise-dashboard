@@ -690,3 +690,26 @@ body .studyList .trial .cardBottom{grid-area:actions;margin:0;flex-direction:col
  .moreOptions{padding:18px}
  .moreOptions button:not(.help){width:100%}
 }
+
+.viewTools,.sortControl{display:flex;align-items:center;gap:10px}
+.viewTools{margin-left:auto;flex-wrap:wrap}
+.sortControl{color:#514e5d;font-size:14px;gap:6px}
+body .sortControl select{font:inherit;font-weight:600;cursor:pointer;width:auto;min-height:42px;margin:0;padding:0 7px;color:#282633;border:1px solid var(--edge);border-radius:12px;background:white}
+.reviewGroup{margin:18px 0 0}
+.reviewGroup h3{font-size:15px;color:#8f1646;background:#fbf2f6;border-radius:9px;padding:7px 12px;letter-spacing:0;margin:0}
+body button.reviewRow{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--edge);padding:12px;min-height:51px;border-radius:0;color:#514e5d;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.reviewRow strong{color:#22212b;font-weight:650}
+.reviewAction{color:var(--accent);font-size:15px;font-weight:600}
+.reviewRow:hover,.reviewRow:focus-visible{background:#fbf8fb}
+.reviewBody .memory{padding:12px;margin:22px 0 12px}
+.reviewBody .memory label{font-weight:600;font-size:15px}
+@media(max-width:600px){
+ .viewTools{width:100%;gap:4px;justify-content:space-between}
+ .viewTools #viewSwitch{padding:0;gap:4px}
+ .sortControl{gap:4px}
+ body .sortControl select{padding:0 2px}
+ body button.reviewRow{grid-template-columns:1fr auto;gap:3px 10px;padding:10px 8px;font-size:14px}
+ .reviewRow strong{grid-column:1;font-size:17px}
+ .reviewRow strong:empty{display:none}
+ .reviewAction{grid-column:2;grid-row:1/3}
+}
