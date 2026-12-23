@@ -680,12 +680,13 @@ function openTrial(id){
  const s=findStudy(id)
  if(!s)return back()
  if(mode==='list'){const shown=visibleSite(s);if(shown&&!isFixed(s))chosen.set(id,shown);scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
- else if(id!==focused)history.replaceState({study:id},'',location.pathname+'#'+id)
- mode='detail';focused=id
+ else if(id!==focused)history.replaceState({study:id,fromHome:history.state?.fromHome},'',location.pathname+'#'+id)
+ mode='detail';focused=id;updateSaved()
  main.innerHTML=`<section class="wide navigator">
- <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':'Results'}</button>${saveAction(s)}</div>
+ <div class="navline"><button class="help" onclick="history.back()">← ${book?'My trials':history.state?.fromHome?'Home':'Results'}</button>${saveAction(s)}</div>
+ <div class="studyTitle vista"><h1>${medicalText(s.name)}</h1><span class="vistaArt" aria-hidden="true">${studyIllustration(s.art||0,s.type==='General research')}</span></div>
  <div class="layout">
- <div class="intro">${studyHeading(s,`<h1>${medicalText(s.name)}</h1>`)}
+ <div class="intro">
  ${takeaways(s)}</div>
  <section class="sheet" id="check" tabindex="-1" aria-live="polite"></section>
  <aside class="station"><div class="sheet"><h2>Where can I take part?</h2><div id="studySites">${sitePanel(s)}</div><div class="sources" id="siteStatus">${listingBadge(id)}<span>${id}</span></div>
@@ -875,7 +876,7 @@ function dashboard(){
  $('#hits').innerHTML=`<div class="dashTabs">${tabs.map(t=>`<button aria-pressed="${section===t.toLowerCase()}" onclick="shortlist('${t.toLowerCase()}')">${t==='Recommended'?'For you':t==='Enquiries'?'Registrations':t} ${t==='Saved'?saved.size:t==='Enquiries'?regs.length:t==='Messages'&&unread?unread+' new':''}</button>`).join('')}</div>
  ${recommend||section==='saved'?savedTools():''}
  ${recommend||section==='saved'?`
- ${rows.length?`<div class="cards${recommend?'':' savedCards'}">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
+ ${rows.length?`<div class="${recommend?'cards':'savedRows'}">${rows.slice(0,limit).map(card).join('')}</div>${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies</button>':''}`:'<div class="sheet">'+(recommend?'No additional studies in this range. Try a wider distance.':'Use the heart on a study to save it here.')+' <button class="help" onclick="browse()">Find trials →</button></div>'}
  ${recommend?'':[...saved].filter(id=>!findStudy(id)).map(id=>`<section class="sheet pastTrial"><strong>${esc(reviews[id]?.title||id)}</strong><p>${official(id,id)} · Outside current results. Check availability with the team.</p><div class="stepTrack" aria-hidden="true">${[true,trialProgress[id]&1,trialProgress[id]&2].map(v=>`<i class="${v?'isDone':''}"></i>`).join('')}</div><p>${['Saved',trialProgress[id]&1?'Shared':'Sharing not marked',trialProgress[id]&2?'Referral discussed':'Referral not marked'].join(' · ')}</p><button class="help" onclick="toggle('${id}')">Remove</button></section>`).join('')}`:
  `<p>Demo only · Stored in this browser. No information goes to hospitals.</p>${regs.map(r=>`<button class="thread" onclick="openInterest('${r.nct}')"><strong>${esc(registrationTitle(r))}</strong><span>${demoStatuses[r.stage]} ${r.changed?' · Updated':''} ${r.patientUnread?' · New reply':''}</span><small>${isMessage?(r.chat.at(-1)?.out?'Team · ':'You · ')+esc(r.chat.at(-1)?.body||'Open conversation'):'Kinghorn Cancer Centre · Darlinghurst'}</small></button>`).join('')||'No demo '+(isMessage?'messages':'registrations')+' yet.'}`}`
 }

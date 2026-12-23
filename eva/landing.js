@@ -98,7 +98,7 @@ function refreshHome(){
   link.onclick=e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
    e.preventDefault();category=homeType
-   history.pushState({study:s.id},'',link.href)
+   history.pushState({study:s.id,fromHome:true},'',link.href)
    openTrial(s.id)
   }
   cards.append(box)

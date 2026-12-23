@@ -25,7 +25,10 @@ const quiz=[
 ]
 let all=[],reviews={},locationFilter='',term='',category=0,limit=innerWidth<700?3:9,answers={},book=false,mode='list',stamp='',ready=false,statusText='',live=false,scrollAt=0,seen=0,token=0,focused='',timer
 const date=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Not stated'
-function updateSaved(){ $('#saved').innerHTML=icon('heart',17,saved.size?'#fda6ba':'none')+' My trials'+(demoRows().some(r=>r.patientUnread||r.changed)?' •':saved.size?' ('+saved.size+')':'')}
+function updateSaved(){
+ $('#saved').setAttribute('aria-current',book&&mode==='list'?'page':'false')
+ $('.insideNav').setAttribute('aria-current',!book&&mode==='list'?'page':'false')
+ $('#saved').innerHTML=icon('heart',17,saved.size?'#fda6ba':'none')+' My trials'+(demoRows().some(r=>r.patientUnread||r.changed)?' •':saved.size?' ('+saved.size+')':'')}
 function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3500)}
 function popup(html){modal.innerHTML='<button aria-label="Close" class="close" onclick="modal.close()">'+icon('close')+'</button>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0;const heading=modal.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
 function about(){popup(`<h2>About this finder</h2><p>Eva checks <a href="${apiURL}" target="_blank" rel="noreferrer">ClinicalTrials.gov</a> when you open this page. The same Australia-wide search runs for everyone. The registry is maintained by the US National Library of Medicine. Study sponsors provide the records.</p><p>We include studies that list a breast-related condition, overall recruiting status and a recruiting Australian location. Studies covering several cancers may have different openings at each hospital. Confirm the breast cancer group directly with the team.</p>
@@ -333,8 +336,8 @@ function showList(initial=false){
  editingAnswer=null
  mode='list';token++;focused='';updateSaved()
  main.innerHTML=`<section class="wide results">
- ${book?'<div class="myTrialsHeading"><h1>My trials</h1><button class="help" onclick="browse()">← Find trials</button></div>':`
- <div class="categoryHeading"><h1></h1><button id="switchCategory" onclick="switchCat(1-category)"></button></div>
+ ${book?'<div class="myTrialsHeading vista"><h1>My trials</h1><span class="vistaArt" aria-hidden="true">'+studyIllustration(1)+'</span></div>':`
+ <div class="categoryHeading vista"><h1></h1><span class="vistaArt" aria-hidden="true"></span><button id="switchCategory" onclick="switchCat(1-category)"></button></div>
  <div class="searchRow"><label>${icon('search',19)}<input id="query" type="search" aria-label="Search studies by treatment, hospital, suburb or ID" placeholder="Search studies" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <button class="primary" id="refine" onclick="filterPanel()">${icon('filter',18)} <span>Add filters</span></button></div>
  <div class="summaryRow"><span id="resultTotal" tabindex="-1" role="status"></span><button class="nearButton" id="near" onclick="editInline(originCode()?5:4)"></button>
@@ -486,7 +489,11 @@ function draw(){
  $('#myInterests').innerHTML=demoRows().some(r=>r.patientUnread||r.changed)?'<button class="myInterest" onclick="shortlist(&quot;messages&quot;)">My trials · New update →</button>':''
 
  const p=pool(),rows=filtered()
- $('.categoryHeading h1').textContent=choices[category]
+ const title=$('.categoryHeading h1')
+ if(title.textContent!==choices[category]){
+  title.textContent=choices[category]
+  $('.categoryHeading .vistaArt').innerHTML=studyIllustration(category?2:0,category===1)
+ }
  const other=choices[1-category]
  $('#switchCategory').textContent='View '+other.toLowerCase()+(ready?' ('+p.filter(s=>s.type===other).length+')':'')
  if(!originCode()&&sortBy==='near')sortBy='verified'
