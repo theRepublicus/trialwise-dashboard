@@ -426,7 +426,7 @@ function card(s){
  ${studyHeading(s,`<h3 class="trialTitle"><button class="openTitle" aria-label="View study · ${esc(s.name)}" onclick="openTrial('${s.id}')"></button>${medicalText(s.name)}</h3>`)}
  ${locationStrip(s)}
  ${book&&section==='saved'?savedTracker(s):''}
- ${cardBrief(s)}
+ ${!book&&listLayout?`<details class="listBrief"><summary>Eva Summary</summary>${cardBrief(s)}</details>`:cardBrief(s)}
  ${relevance(s)}
  <div class="cardBottom"><button class="primary" onclick="openTrial('${s.id}')">View study →</button>${saveAction(s)}</div>
  <div class="sources">${listingBadge(s.id,true)}<span>${live?'Recruiting':'Snapshot'} · ${s.id}</span></div>
@@ -736,28 +736,65 @@ function updateCheck(s){
  ${changedCheck(s,registered)?`<button class="help" onclick="reviewUpdate('${s.id}')">Share updated answers with the demo co-ordinator →</button>`:''}
  <div class="checkFoot">${failed.length?'Removed from your filtered results. ':''}${!missing.length||failed.length?'Only the study team can confirm eligibility. ':''}${summary?`<button class="help" onclick="review('${s.id}')">Review answers</button>`:''}</div>`
 }
-function emptyState(){
- const other=pool().filter(s=>s.type===choices[1-category]).length
- const alternate=other?`<button class="help" onclick="switchCat(1-category)">View ${choices[1-category].toLowerCase()} (${other}) →</button>`:''
- let title='No trials match these answers',hint='You can change an answer above or review your answers.',action='<button class="primary" onclick="review()">Review answers</button>'
- if(term.trim()){
-  title='No results for “'+term.trim()+'”'
-  hint='Try a different search or clear the words you entered. Your filters will stay.'
-  action='<button class="primary" onclick="resetWords()">Clear search</button>'
- }else if(isFinite(radius())&&matching(Infinity).length){
-  title='No sites within '+radius()+' km of '+originCode()
-  hint='You can include farther sites and sites with unknown distances. Your other filters will stay.'
-  action=`<button class="primary" onclick="answerInlineDistance()">All distances · ${trialTotal(matching(Infinity).length)}</button>`
- }else if(locationFilter||limOnly){
-  title='No trials match these sites'
-  hint='Try other sites without changing your distance or health answers.'
-  action='<button class="primary" onclick="resetSites()">Include other sites</button>'
- }
- return `<div class="sheet noTrials"><h2>${esc(title)}</h2><p>${hint}</p>${action}${alternate}</div>`
+function revealResults(previous=[]){
+ const cards=Array.from(document.querySelectorAll('#hits [data-study]'))
+ const first=cards.find(el=>!previous.includes(el.dataset.study))||cards[0]
+ const target=first||$('.moreOptions')
+ if(!target)return
+ target.scrollIntoView({block:'start'})
+ ;(target.querySelector('.openTitle')||target).focus({preventScroll:true})
 }
-function resetWords(){term='';$('#query').value='';draw();$('#query').focus()}
-function answerInlineDistance(){answers[5]=4;chosen.clear();lastInline=null;persist();draw()}
-function resetSites(){locationFilter='';limOnly=false;chosen.clear();browse()}
+function showMore(){
+ const shown=filtered().slice(0,limit).map(s=>s.id)
+ limit+=9
+ draw()
+ revealResults(shown)
+}
+function broaden(kind,value){
+ const previous=filtered().map(s=>s.id)
+ if(kind==='otherAll'){category=1-category;kind='all'}
+ editingAnswer=null;lastInline=null
+ if(kind==='distance'||kind==='all'){
+  if(originCode())answers[5]=kind==='all'?4:value
+  chosen.clear();persist()
+ }
+ if(kind==='words'){term='';$('#query').value=''}
+ if(kind==='all'){
+  locationFilter='';limOnly=false;term='';$('#query').value=''
+  if(location.hash==='#verified')history.replaceState(null,'',location.pathname)
+ }
+ if(kind==='category')category=1-category
+ limit=kind==='category'?9:Math.max(9,previous.length+9)
+ draw()
+ revealResults(previous)
+}
+function moreOptions(rows,scope){
+ const other=scope.filter(s=>s.type===choices[1-category]).length
+ const anywhere=all.filter(s=>s.type===choices[category]&&!bad(s)&&s.sites.length).length
+ const options=[]
+ let reached=rows.length
+ if(Number.isFinite(radius())){
+  for(const [index,distance] of distances.entries()){
+   if(distance<=radius())continue
+   const count=matching(distance).length
+   if(count<=reached)continue
+   reached=count
+   options.push(`<button onclick="broaden('distance',${index})">${isFinite(distance)?'Within '+distance+' km':'All distances'} <b>+${count-rows.length}</b></button>`)
+   if(count===anywhere)break
+  }
+ }
+ if(term.trim()){
+  const cleared=pool(radius(),answers,originCode(),limOnly,'').filter(s=>s.type===choices[category]).length
+  if(cleared>rows.length)options.push(`<button onclick="broaden('words')">Clear search <b>+${cleared-rows.length}</b></button>`)
+  reached=Math.max(reached,cleared)
+ }
+ if(anywhere>reached)options.push(`<button onclick="broaden('all')">All Australia · Clear site filters${term.trim()?' and search':''} <b>+${anywhere-rows.length}</b></button>`)
+ if(other)options.push(`<button onclick="broaden('category')">View ${choices[1-category].toLowerCase()} (${other}) →</button>`)
+ if(!options.length&&all.some(s=>s.type===choices[1-category]&&!bad(s)))options.push(`<button onclick="broaden('otherAll')">View ${choices[1-category].toLowerCase()} across Australia →</button>`)
+ return `<section class="moreOptions" tabindex="-1"><h2>${rows.length?'End of results · '+rows.length+(rows.length===1?' study':' studies'):'No studies match this search'}</h2>
+ <p>${options.length?'Explore more studies with the same health answers.':'You can review your answers or check back for new studies.'}</p>
+ <div>${options.join('')}<button class="help" onclick="filterPanel()">Review filters</button></div></section>`
+}
 
 const accountKey='eva.trialAccount.v1'
 let account=null

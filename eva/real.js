@@ -167,7 +167,7 @@ function tests(s){
  return s.tests=out.concat(s.checks||[])
 }
 function bad(s,a=answers){return tests(s).some(([i,,,ok])=>i in a&&a[i]!==-1&&!ok(a[i]))}
-function pool(maxKm=radius(),a=answers,code=originCode(),only=limOnly){return all.filter(s=>book?saved.has(s.id):(!only||cardSites(s,maxKm,code).some(l=>verifiedSite(s,l)))&&!bad(s,a)&&cardSites(s,maxKm,code).length>0&&s.search.includes(term.trim().toLowerCase()))}
+function pool(maxKm=radius(),a=answers,code=originCode(),only=limOnly,query=term){return all.filter(s=>book?saved.has(s.id):(!only||cardSites(s,maxKm,code).some(l=>verifiedSite(s,l)))&&!bad(s,a)&&cardSites(s,maxKm,code).length>0&&s.search.includes(query.trim().toLowerCase()))}
 const originCode=()=>typeof answers[4]==='string'?answers[4]:''
 function siteKm(l,code=originCode()){
  if(!code)return Infinity
@@ -310,7 +310,7 @@ function showList(initial=false){
  <div class="searchRow"><label>${icon('search',19)}<input id="query" type="search" aria-label="Search studies by treatment, hospital, suburb or ID" placeholder="Search studies" value="${esc(term)}" oninput="term=this.value;limit=9;draw()"></label>
  <button class="primary" id="refine" onclick="filterPanel()">${icon('filter',18)} <span>Add filters</span></button></div>
  <div class="summaryRow"><span id="resultTotal" tabindex="-1" role="status"></span><button class="nearButton" id="near" onclick="editInline(originCode()?5:4)"></button>
- <button id="activeScope" onclick="filterPanel()"></button></div>`}
+ <button id="activeScope" onclick="filterPanel()"></button><button id="viewSwitch" onclick="toggleLayout()"></button></div>`}
  <div id="myInterests"></div><div id="hits"></div>
  <div class="registryStatus" ${book?'hidden':''}><span id="source" role="status"></span><button onclick="about()">How this works</button></div></section>`
  if(!initial){draw();scrollTo(0,0)}
@@ -320,16 +320,38 @@ function pillIndices(){
  return [4,5,...Object.keys(answers).map(Number).filter(i=>i!==4&&i!==5)]
   .filter(i=>i in answers&&quiz[i]&&(i!==4||originCode())&&(i!==5||originCode()&&answers[i]>=0))
 }
+let listLayout=false,answersExpanded=false
+try{listLayout=localStorage.getItem('eva.resultLayout')==='list'}catch{}
+function toggleLayout(){
+ listLayout=!listLayout
+ try{localStorage.setItem('eva.resultLayout',listLayout?'list':'cards')}catch{}
+ draw()
+ $('#viewSwitch').focus({preventScroll:true})
+}
+function layoutButton(){
+ const shape=listLayout?'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>':'<path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/>'
+ return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${shape}</svg>${listLayout?'Card':'List'} view`
+}
 function answerPills(){
  const ids=pillIndices()
  if(!ids.length)return ''
- return `<div class="answerPills" role="group" aria-label="Your answers. Select an answer to change it.">${ids.map(i=>{
-  const value=answerName(i)
-  const field=sharedFields[i]
+ const active=ids.filter(i=>answers[i]!==-1),unsure=ids.filter(i=>answers[i]===-1)
+ const pill=i=>{
+  const field=['Age','Stage','HER2','Hormone receptors','Postcode','Travel'][i]||sharedFields[i]
+  const value=answers[i]===-1?'Unsure':i===2?answerName(i).replace('HER2-','').replace(/^./,c=>c.toUpperCase()):answerName(i)
   const label=esc(field+' · '+value)
-  const short=answers[i]===-1?field+' · Unsure':i===4?'Postcode '+value:i===5?value:i===0?'Age '+answers[i]:i===1||i===2?value:i===3?'Hormone receptors · '+(answers[i]===0?'Positive':'Negative'):field+' · '+value
-  return `<span class="answerPill"><button type="button" class="changeAnswer" data-edit="${i}" aria-label="Change ${label}" aria-pressed="${editingAnswer===i}" onclick="editInline(${i})">${esc(short)}</button><button type="button" class="removeAnswer" data-remove="${i}" aria-label="Remove ${label}" onclick="removeInline(${i})">×</button></span>`
- }).join('')}</div>`
+  return `<span class="answerPill"><button type="button" class="changeAnswer" data-edit="${i}" aria-label="Change ${label}" aria-pressed="${editingAnswer===i}" onclick="editInline(${i})"><span>${esc(field)}</span><b>${esc(value)}</b></button><button type="button" class="removeAnswer" data-remove="${i}" aria-label="Remove ${label}" onclick="removeInline(${i})">×</button></span>`
+ }
+ const extra=active.slice(4),more=extra.length+unsure.length
+ if(!active.length)answersExpanded=true
+ return `<section class="answerReview" aria-label="Your answers">
+ <div class="answerHead"><strong>Your answers (${ids.length})</strong>
+ ${more?`<button class="help" aria-controls="extraAnswers" aria-expanded="${answersExpanded}" onclick="answersExpanded=!answersExpanded;this.setAttribute('aria-expanded',answersExpanded);$('#extraAnswers').hidden=!answersExpanded;this.textContent=answersExpanded?'Show less':'Show ${more} more'">${answersExpanded?'Show less':'Show '+more+' more'}</button>`:''}</div>
+ ${active.length?`<div class="answerPills">${active.slice(0,4).map(pill).join('')}</div>`:''}
+ ${more?`<div id="extraAnswers" ${answersExpanded?'':'hidden'}>
+ ${extra.length?`<div class="answerPills">${extra.map(pill).join('')}</div>`:''}
+ ${unsure.length?`<div class="unsureGroup"><strong>Unsure (${unsure.length})</strong> · These answers keep studies open.<div class="answerPills">${unsure.map(pill).join('')}</div></div>`:''}
+ </div>`:''}</section>`
 }
 function editInline(i){
  editingAnswer=editingAnswer===i?null:i
@@ -435,6 +457,7 @@ function draw(){
  $('.categoryHeading h1').textContent=choices[category]
  const other=choices[1-category]
  $('#switchCategory').textContent='View '+other.toLowerCase()+(ready?' ('+p.filter(s=>s.type===other).length+')':'')
+ $('#viewSwitch').innerHTML=layoutButton()
  $('#resultTotal').textContent=ready?rows.length+(rows.length===1?' study':' studies'):'Loading…'
  $('#near').hidden=!!originCode()&&answers[5]>=0
  $('#near').innerHTML=icon('pin',16)+(originCode()?'Set travel distance':'Add postcode')
@@ -450,8 +473,8 @@ function draw(){
  ${!checking&&!live&&ready?`<div class="cacheNote">Data from ${date(stamp)} · Check openings. <button class="help" onclick="load()">Refresh</button></div>`:''}
  ${answerPills()}
  ${nextFilter(rows)}
- ${rows.length?`<div class="cards">${rows.slice(0,limit).map(card).join('')}</div>`:ready?emptyState():checking?'Loading studies…':'Unable to load studies.'}
-  ${rows.length>limit?'<button class="pill more" onclick="limit+=9;draw()">Show more studies ↓</button>':''}
+ ${rows.length?`<div class="${listLayout?'studyList':'cards'}">${rows.slice(0,limit).map(card).join('')}</div>`:ready?'':checking?'Loading studies…':'Unable to load studies.'}
+ ${rows.length>limit?`<button class="pill more" onclick="showMore()">Show ${Math.min(9,rows.length-limit)} more · ${rows.length-limit} left ↓</button>`:ready?moreOptions(rows,p):''}
 `
 }
 function heart(id){return icon('heart',20,saved.has(id)?'#f48ca4':'none')}

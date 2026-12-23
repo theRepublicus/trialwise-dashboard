@@ -631,3 +631,62 @@ body .results .myTrialsHeading h1{margin:0}
  #studySites .siteIdentity{animation:siteReveal .32s ease-out}
  @keyframes siteReveal{from{opacity:.5;transform:translateY(2px)}}
 }
+
+/* Results controls and grouped answers */
+#viewSwitch{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:#393743;font-weight:600;padding:0 5px}
+#viewSwitch:hover{color:var(--accent)}
+.answerReview{margin:6px 0 14px}
+.answerHead{display:flex;align-items:center;gap:16px;font-size:15px}
+.answerHead .help{min-height:40px;align-items:center;font-size:14px;margin-left:auto;gap:8px}
+.answerHead .help:after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin:0 4px 4px 0}
+.answerHead .help[aria-expanded=true]:after{transform:rotate(225deg);margin-bottom:0}
+.answerReview .answerPills{margin:6px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.answerReview .answerPill{border-radius:14px;justify-content:space-between;min-width:0}
+.answerReview .changeAnswer{display:flex;flex-direction:column;justify-content:center;flex:1;gap:2px;border-radius:13px 0 0 13px;padding:8px 0 8px 13px}
+.answerReview .changeAnswer span{color:#595663;font-size:13px;font-weight:500}
+.answerReview .changeAnswer b{color:#23222b;font-size:16px;font-weight:650}
+.answerReview .removeAnswer{width:40px;border-radius:0 13px 13px 0}
+.unsureGroup{margin-top:14px;font-size:14px;color:#514e5c}
+.unsureGroup .answerPill{background:#f9f8fc}
+.moreOptions{margin:24px 0 8px;padding:24px;border-radius:20px;border:1px solid var(--edge);background:white;scroll-margin-top:24px}
+.moreOptions h2{font-size:21px;margin:0;letter-spacing:-.03em}
+.moreOptions p{color:var(--muted);font-size:15px;margin:8px 0 14px}
+.moreOptions>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.moreOptions button{align-items:center;min-height:44px;padding:9px 14px;font-size:15px;font-weight:600;color:var(--accent);border-radius:14px}
+.moreOptions button:not(.help){background:#fff2f6}
+.moreOptions button:hover{background:#fbe3ed}
+.moreOptions b{display:inline-block;padding:3px 8px;background:white;margin-left:4px;border-radius:14px}
+.results [data-study]{scroll-margin-top:16px}
+.studyList{display:grid;gap:12px;margin:16px 0}
+.studyList .trial{border-radius:18px}
+body .studyList .trial .copy{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr) 174px;grid-template-areas:"name match actions" "site match actions" "brief match actions" "source match actions";gap:8px 22px;padding:18px 22px;align-items:center;height:auto}
+.studyList .studyHeading{grid-area:name;margin:0}
+.studyList .studyHeading .land,.studyList .briefHeading{display:none}
+body .studyList .trial .studyHeading h3{font-size:20px}
+.studyList .locationStrip{grid-area:site}
+.studyList .hospitalThumb{width:46px}
+.studyList .listBrief{grid-area:brief;font-size:14px;color:var(--accent)}
+.studyList .listBrief summary{cursor:pointer;font-weight:600;padding:6px 0}
+.studyList .cardBrief{margin:6px 0}
+body .studyList .trial .fit{grid-area:match;margin:0}
+body .studyList .trial .sources{grid-area:source;margin:0;justify-content:flex-start;flex-wrap:wrap}
+body .studyList .trial .cardBottom{grid-area:actions;margin:0;flex-direction:column;align-items:stretch}
+.studyList .saveAction{justify-content:center}
+@media(max-width:950px){
+ .answerReview .answerPills{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .studyList .trial .copy{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"name match" "site match" "brief match" "source actions";padding:16px;gap:6px 14px}
+ body .studyList .trial .cardBottom{flex-direction:row}
+}
+@media(max-width:675px){
+ body .studyList .trial .copy{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "site" "brief" "match" "actions" "source";gap:8px;padding:14px}
+ .studyList .listBrief summary{min-height:36px}
+ .studyList .fit>svg{display:none}
+ .studyList .fit .segments{display:none}
+ .studyList .scorePanel{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+ .studyList .scorePanel>div:last-child{font-size:13px}
+ .answerReview .changeAnswer{padding-left:10px}
+ .answerReview .changeAnswer b{font-size:15px}
+ .answerReview .removeAnswer{width:34px}
+ .moreOptions{padding:18px}
+ .moreOptions button:not(.help){width:100%}
+}
