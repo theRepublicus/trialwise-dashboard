@@ -48,7 +48,9 @@
   "start": {
    "date": "2025-10-01",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Anxiety after diagnosis is the treatment target."
  },
  "NCT07661641": {
   "date": "2026-09-04",
@@ -98,7 +100,8 @@
   "start": {
    "date": "2026-07-01",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05735080": {
   "date": "2026-04-01",
@@ -141,7 +144,8 @@
   "start": {
    "date": "2023-03-28",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05867251": {
   "date": "2026-09-28",
@@ -184,7 +188,8 @@
   "start": {
    "date": "2023-08-30",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07545122": {
   "date": "2026-11-16",
@@ -235,7 +240,8 @@
   "start": {
    "date": "2026-09-03",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05417516": {
   "date": "2026-12-02",
@@ -286,7 +292,9 @@
   "start": {
    "date": "2023-11-20",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Compares partial and whole breast radiation over the same week."
  },
  "NCT06445738": {
   "date": "2026-01-15",
@@ -386,7 +394,8 @@
   "start": {
    "date": "2022-11-01",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07339176": {
   "date": "2026-10-21",
@@ -429,7 +438,8 @@
   "start": {
    "date": "2026-05-25",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06827236": {
   "date": "2026-11-10",
@@ -473,7 +483,8 @@
   "start": {
    "date": "2025-04-23",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07222267": {
   "date": "2026-11-12",
@@ -516,7 +527,8 @@
   "start": {
    "date": "2025-12-11",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07085767": {
   "date": "2026-12-08",
@@ -567,7 +579,8 @@
   "start": {
    "date": "2025-11-03",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07358377": {
   "date": "2026-08-11",
@@ -610,7 +623,8 @@
   "start": {
    "date": "2026-05-15",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05872295": {
   "date": "2026-09-28",
@@ -653,7 +667,8 @@
   "start": {
    "date": "2023-09-14",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06435429": {
   "date": "2026-02-10",
@@ -704,7 +719,8 @@
   "start": {
    "date": "2024-08-13",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07527819": {
   "date": "2026-12-08",
@@ -758,7 +774,7 @@
  },
  "NCT06926920": {
   "date": "2026-01-30",
-  "title": "New dosing schedule for advanced triple-negative breast cancer",
+  "title": "Comparing doses and timing for advanced triple-negative breast cancer",
   "desc": "For advanced triple-negative breast cancer, this study tests a different schedule and dose of a drug called sacituzumab govitecan.",
   "rule": "LM-n",
   "breastOnly": true,
@@ -797,7 +813,9 @@
   "start": {
    "date": "2025-04-30",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Changes the dose and timing of sacituzumab govitecan."
  },
  "NCT06465069": {
   "date": "2026-12-04",
@@ -833,7 +851,8 @@
   "start": {
    "date": "2024-07-01",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06926075": {
   "date": "2026-03-17",
@@ -869,7 +888,8 @@
   "start": {
    "date": "2025-11-07",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05184790": {
   "date": "2026-05-19",
@@ -949,7 +969,8 @@
   "start": {
    "date": "2024-06-24",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT04606446": {
   "date": "2026-10-21",
@@ -999,10 +1020,11 @@
   "start": {
    "date": "2020-11-16",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06841354": {
-  "date": "2026-12-03",
+  "date": "2026-12-22",
   "title": "Targeted medicine for advanced triple-negative breast cancer",
   "desc": "This study compares chemotherapy with a targeted drug given with or without immunotherapy. Researchers measure how long people live and how long the cancer stays under control.",
   "rule": "LM-n",
@@ -1043,7 +1065,9 @@
   "start": {
    "date": "2025-03-16",
    "type": "ACTUAL"
-  }
+  },
+  "previousDate": "2026-12-03",
+  "breastCancerCategory": "New treatments"
  },
  "NCT06966700": {
   "date": "2026-12-14",
@@ -1080,7 +1104,8 @@
   "start": {
    "date": "2025-06-30",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06172478": {
   "date": "2026-11-24",
@@ -1130,7 +1155,8 @@
   "start": {
    "date": "2024-02-26",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05123482": {
   "date": "2026-12-03",
@@ -1173,7 +1199,8 @@
   "start": {
    "date": "2021-10-18",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06401304": {
   "date": "2024-05-06",
@@ -1260,7 +1287,8 @@
   "start": {
    "date": "2026-05-21",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT04889924": {
   "date": "2026-12-04",
@@ -1297,7 +1325,9 @@
   "start": {
    "date": "2021-06-11",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Compares underarm surgery with radiation after chemotherapy."
  },
  "NCT07369505": {
   "date": "2026-01-27",
@@ -1340,11 +1370,11 @@
   "start": {
    "date": "2025-12-15",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05706129": {
   "date": "2026-08-11",
-  "imagingOnlyForBreastCancer": true,
   "title": "Imaging study for advanced triple-negative breast cancer",
   "desc": "Researchers inject a small amount of a radioactive substance and use a scan to see how much reaches a tumour. They also monitor side effects.",
   "rule": "",
@@ -1377,7 +1407,9 @@
   "start": {
    "date": "2023-03-14",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Part E uses an imaging tracer for triple-negative breast cancer."
  },
  "NCT04585750": {
   "date": "2026-12-10",
@@ -1420,7 +1452,8 @@
   "start": {
    "date": "2020-10-29",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07492641": {
   "date": "2026-12-08",
@@ -1457,7 +1490,8 @@
   "start": {
    "date": "2026-05-22",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06790693": {
   "date": "2026-12-02",
@@ -1515,7 +1549,8 @@
   "start": {
    "date": "2025-04-09",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07173751": {
   "date": "2026-10-30",
@@ -1566,7 +1601,8 @@
   "start": {
    "date": "2025-10-30",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06910657": {
   "date": "2026-08-05",
@@ -1577,7 +1613,7 @@
   "card": "Testing a virus designed to attack cancer cells when previous treatment has not worked.",
   "takeaways": {
    "goal": "Can a specially designed virus attack cancer cells?",
-   "who": "Adults whose advanced solid tumours have grown despite standard treatment or have no standard option",
+   "who": "Adults with advanced solid tumours, including breast cancer, after standard treatment stops working or when none is available",
    "detail": "The study uses a virus designed to attack cancer cells. The team first needs to check earlier treatments.",
    "ask": "Are there precautions for close contact with others after treatment?",
    "participation": "You would receive the study virus through a vein on the first day of a 28-day treatment cycle. The team would monitor how your body responds.",
@@ -1616,7 +1652,8 @@
   "start": {
    "date": "2025-08-25",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07060807": {
   "date": "2026-11-03",
@@ -1667,7 +1704,8 @@
   "start": {
    "date": "2025-07-21",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06784193": {
   "date": "2026-11-20",
@@ -1704,7 +1742,8 @@
   "start": {
    "date": "2024-12-16",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07623369": {
   "date": "2026-08-21",
@@ -1715,7 +1754,7 @@
   "card": "First human study of HH160 for advanced cancer, alone or with other treatments.",
   "takeaways": {
    "goal": "What happens when people receive HH160 for the first time?",
-   "who": "Adults aged 18–75 with certain advanced solid tumours",
+   "who": "Adults aged 18–75 with certain advanced cancers, including triple-negative breast cancer",
    "detail": "The team expects treatment and follow-up to each last about six to twelve months.",
    "ask": "Which other medicines would I take with HH160?",
    "participation": "The first groups receive different doses of HH160. The next steps depend on which study part you join and whether other medicines are included.",
@@ -1747,7 +1786,8 @@
   "start": {
    "date": "2026-06-11",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07341737": {
   "date": "2026-09-15",
@@ -1790,7 +1830,8 @@
   "start": {
    "date": "2026-08-14",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06757634": {
   "date": "2026-10-09",
@@ -1834,7 +1875,8 @@
   "start": {
    "date": "2025-07-24",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05696626": {
   "date": "2026-11-13",
@@ -1885,7 +1927,8 @@
   "start": {
    "date": "2023-10-31",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06726148": {
   "date": "2026-12-21",
@@ -1929,7 +1972,8 @@
   "start": {
    "date": "2025-04-03",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07524855": {
   "date": "2026-12-18",
@@ -1972,7 +2016,8 @@
   "start": {
    "date": "2026-04-09",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07174336": {
   "date": "2026-12-04",
@@ -2016,7 +2061,8 @@
   "start": {
    "date": "2025-12-22",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07115043": {
   "date": "2026-12-07",
@@ -2073,7 +2119,8 @@
   "start": {
    "date": "2025-07-29",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT04895709": {
   "date": "2026-12-10",
@@ -2084,7 +2131,7 @@
   "card": "Testing doses of BMS-986340 alone or with another treatment.",
   "takeaways": {
    "goal": "How much BMS-986340 can people tolerate?",
-   "who": "People with advanced solid tumours, including some breast cancers",
+   "who": "People with advanced solid tumours, including triple-negative breast cancer",
    "detail": "Some groups receive BMS-986340 alone. Other groups add nivolumab, docetaxel or pumitamig.",
    "ask": "Is the breast cancer group testing the drug alone or with another medicine?",
    "participation": "Different groups receive different medicines. The team checks side effects to help decide which doses are suitable for more research.",
@@ -2124,7 +2171,8 @@
   "start": {
    "date": "2021-05-27",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05072314": {
   "date": "2026-11-12",
@@ -2218,23 +2266,24 @@
   "start": {
    "date": "2024-10-14",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07368998": {
   "date": "2026-12-02",
-  "title": "Tablets and injections for advanced breast cancer with a PIK3CA change",
-  "desc": "Researchers are studying inavolisib with a hormone treatment for advanced hormone-sensitive, HER2-negative breast cancer with a PIK3CA gene change.",
+  "title": "Comparing doses of inavolisib for advanced breast cancer",
+  "desc": "Researchers compare two doses of inavolisib. Both groups also receive fulvestrant.",
   "rule": "LM-h",
   "breastOnly": true,
-  "card": "Inavolisib plus hormone therapy for advanced HER2-negative cancer with a PIK3CA change.",
+  "card": "Researchers compare two doses of inavolisib. Both groups also receive fulvestrant.",
   "takeaways": {
-   "goal": "How well does inavolisib work with the hormone medicine fulvestrant?",
+   "goal": "Which dose of inavolisib works best with fulvestrant?",
    "who": "Advanced ER-positive, HER2-negative breast cancer with a PIK3CA change",
    "detail": "The cancer must have grown during or after hormone therapy combined with a CDK4/6 inhibitor.",
    "ask": "Do my scans show the change needed to enter this study?",
    "participation": "Both groups take inavolisib tablets and receive fulvestrant injections into a muscle. Your team would review your previous treatment and tumour test results.",
    "random": true,
-   "what": "A trial studying inavolisib tablets with fulvestrant injections."
+   "what": "Researchers compare two doses of inavolisib. Both groups also receive fulvestrant."
   },
   "checks": [
    [
@@ -2276,7 +2325,9 @@
   "start": {
    "date": "2026-02-18",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Compares two doses of inavolisib with fulvestrant in both groups."
  },
  "NCT06380751": {
   "date": "2026-12-21",
@@ -2320,7 +2371,8 @@
   "start": {
    "date": "2024-08-01",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07671092": {
   "date": "2026-10-13",
@@ -2399,7 +2451,9 @@
   "start": {
    "date": "2023-06-27",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "General research",
+  "categoryReason": "Tests a shorter course of repeat radiation to part of the breast."
  },
  "NCT07660055": {
   "date": "2026-12-21",
@@ -2436,7 +2490,8 @@
   "start": {
    "date": "2026-06-16",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT03424005": {
   "date": "2026-12-07",
@@ -2480,7 +2535,8 @@
   "start": {
    "date": "2018-03-30",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07608848": {
   "date": "2026-06-10",
@@ -2566,7 +2622,8 @@
   "start": {
    "date": "2023-12-01",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06982521": {
   "date": "2026-11-05",
@@ -2617,7 +2674,8 @@
   "start": {
    "date": "2025-08-26",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05563220": {
   "date": "2026-12-11",
@@ -2667,7 +2725,8 @@
   "start": {
    "date": "2023-01-24",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07100106": {
   "date": "2026-12-17",
@@ -2718,7 +2777,8 @@
   "start": {
    "date": "2025-10-07",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07801508": {
   "date": "2026-10-13",
@@ -2811,7 +2871,8 @@
   "start": {
    "date": "2024-06-03",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05866458": {
   "date": "2026-11-25",
@@ -2898,7 +2959,8 @@
   "start": {
    "date": "2021-06-22",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06084481": {
   "date": "2026-10-14",
@@ -2934,7 +2996,8 @@
   "start": {
    "date": "2023-11-09",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06618287": {
   "date": "2026-12-17",
@@ -2978,7 +3041,8 @@
   "start": {
    "date": "2025-02-04",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06242470": {
   "date": "2026-10-28",
@@ -3014,7 +3078,8 @@
   "start": {
    "date": "2024-03-06",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06400472": {
   "date": "2026-11-04",
@@ -3051,7 +3116,8 @@
   "start": {
    "date": "2024-05-20",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05633654": {
   "date": "2026-12-15",
@@ -3088,7 +3154,8 @@
   "start": {
    "date": "2022-12-12",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT05216432": {
   "date": "2025-09-22",
@@ -3131,7 +3198,8 @@
   "start": {
    "date": "2021-12-08",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06103864": {
   "date": "2026-11-20",
@@ -3182,7 +3250,8 @@
   "start": {
    "date": "2023-11-23",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07062965": {
   "date": "2026-11-20",
@@ -3226,7 +3295,8 @@
   "start": {
    "date": "2025-08-05",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT06756932": {
   "date": "2026-09-14",
@@ -3269,7 +3339,8 @@
   "start": {
    "date": "2025-02-04",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  },
  "NCT07861932": {
   "date": "2026-11-17",
@@ -3280,7 +3351,7 @@
   "card": "Checking side effects of K-1728 alone or with other medicines for advanced cancer.",
   "takeaways": {
    "goal": "What side effects does K-1728 cause in people?",
-   "who": "People with advanced or metastatic solid tumours",
+   "who": "People with advanced cancers, including breast cancer, with a specific PIK3CA gene change",
    "detail": "This first study in people tests K-1728 alone and in combination. The team measures how the body processes it.",
    "ask": "Is my hospital testing K-1728 alone or in combination?",
    "participation": "One group takes K-1728 by mouth on its own. Other groups test combinations with additional medicines.",
@@ -3312,6 +3383,7 @@
   "start": {
    "date": "2026-10-14",
    "type": "ACTUAL"
-  }
+  },
+  "breastCancerCategory": "New treatments"
  }
 }

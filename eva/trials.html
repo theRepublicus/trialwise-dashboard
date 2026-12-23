@@ -53,7 +53,7 @@ const rules=[['Before starting treatment','Currently in treatment','Treatment co
 Object.assign(paths,{people:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7m1 4q5 0 5 6',person:'M12 21H2v-2a6 5 0 0 1 11-3M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M18 12v8m-4-4h8',mail:'M3 4h18v13H9l-6 4zM8 9h8m-8 4h5',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',sheet:'M9 4H5v17h14V4h-4M9 2h6v5H9zM9 11h6m-6 5h4',pill:'M4 12l8-8a5.65 5.65 0 0 1 8 8l-8 8a5.65 5.65 0 0 1-8-8ZM8 8l8 8',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',send:'M2 3l20 9-20 9 4-9zM6 12h16',down:'M12 3v18m-6-6 6 6 6-6'})
 const $=s=>document.querySelector(s),dlg=$('dialog'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 for(const t of Object.values(EvaDemo.directory))trials[t.id]=t
-const groups=['All trials','New treatments','General research'],studies=Object.values(EvaDemo.directory).map(t=>t.id).concat(trials.filter(t=>t.status==="Recruiting").map(t=>t.id)),cat=id=>id<0||[4,6].includes(id)?1:2
+const groups=['All trials','New treatments','General research'],studies=Object.values(EvaDemo.directory).map(t=>t.id).concat(trials.filter(t=>t.status==="Recruiting").map(t=>t.id)),cat=id=>trials[id]?.nct==='NCT06926920'?2:id<0||[4,6].includes(id)?1:2
 const statuses=['New','Under review','Contacted','Screening','Enrolled','Not eligible','Withdrawn'],colour=[0,1,2,4,3,0,1],fields=['Treatment','Stage','HER2 status','Hormone receptors','Prior chemotherapy','Breast surgery','Aged 18 or over']
 const samples=[
 ['Amelia Chen',4,0,0,[1,2,-1,0,0,1,0],'Hi, I’m interested in this study. I’m not sure about my HER2 result. Where can I find it?'],
