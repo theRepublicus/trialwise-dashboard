@@ -631,11 +631,17 @@ body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margi
 .fit .cardCheck:hover,.fit .cardCheck:focus-visible{background:#f6fffa;border-color:#107954}
 .fit .cardCheck span:last-child{font-size:18px}
 .fit .fitBody:has(.cardCheck){display:flex;flex-direction:column;align-self:stretch}
-.fit .fitBody:has(.cardCheck) :is(.matchReasons,ul):has(+.cardCheck){margin-bottom:12px}
+.fit .fitBody>ul:has(+.cardCheck){margin-bottom:12px}
+.fit .matchReasons:has(+.cardCheck){margin-bottom:4px}
 .fit.startCheck{padding:0;background:transparent;align-items:flex-end}
 body #toast button{pointer-events:auto;color:white;text-decoration:underline;text-underline-offset:3px;padding:6px;font-weight:650}
-.fit .matchReasons{margin-top:6px}
-.fit .matchReasons summary{min-height:28px;font-size:14px;padding:4px 0}
+.fitBody:has(.matchReasons) .scorePanel{margin-bottom:0}
+.fit .matchReasons summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;cursor:pointer;font-size:14px;font-weight:650;list-style:none;color:inherit}
+.fit .matchReasons summary::-webkit-details-marker{display:none}
+.fit .matchReasons summary::after{content:'';width:7px;height:7px;margin:0 6px 3px 0;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+.fit .matchReasons[open] summary::after{transform:rotate(225deg);margin-top:6px}
+.fit .matchReasons .fitChecks{margin:0 0 8px}
+.fit .matchReasons summary:focus-visible{outline:2px solid currentColor;outline-offset:1px;border-radius:6px}
 .cardBrief{margin:14px 0;display:grid;gap:7px;font-size:15px;line-height:1.42;color:#51515f;overflow-wrap:anywhere}
 .cardBrief b,.briefHeading{font-weight:650;color:#242430}
 .briefHeading{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--edge);padding-bottom:6px}
@@ -829,7 +835,7 @@ body .navigator .applyDock #contactHint{line-height:1.35;display:block}
 #check{scroll-margin-top:16px}
 .noTrials{overflow-wrap:anywhere;margin-top:16px}
 .noTrials .help{display:block;min-height:44px;margin-top:8px}
-.matchReasons summary{cursor:pointer;color:var(--mint);font-weight:600;min-height:36px}
+
 .savedTools{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px}
 .savedTools button.help{min-height:40px;font-size:14px}
 body .deviceNote{font-size:13px;line-height:1.4;color:var(--muted);margin:0 0 16px}
@@ -1977,6 +1983,29 @@ function saveAction(s,detail=false){
  const on=saved.has(s.id)
  return `<button ${detail?'id="heart"':''} class="pill saveAction" aria-pressed="${on}" onclick="toggle('${s.id}')">${heart(s.id)}${on?' Saved':' Save'}</button>`
 }
+// Keep native details keyboard and touch behaviour. A brief hover previews the same list.
+function previewReasons(box,event){
+ if(event.pointerType!=='mouse'||box.open)return
+ box.previewTimer=setTimeout(()=>{
+  if(box.open||!box.matches(':hover'))return
+  box.dataset.preview='true'
+  box.open=true
+ },300)
+}
+function endPreview(box){
+ clearTimeout(box.previewTimer)
+ if(box.dataset.preview){
+  box.open=false
+  delete box.dataset.preview
+ }
+}
+function pinReasons(box,event){
+ clearTimeout(box.previewTimer)
+ if(box.dataset.preview){
+  event.preventDefault()
+  delete box.dataset.preview
+ }
+}
 function relevance(s){
  const result=checkResults(s)
  if(result.failed.length)return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
@@ -1990,9 +2019,10 @@ function relevance(s){
   return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div class="fitBody"><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${action}</div></div>`
  }
  const reasons=matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`)
- const list=`<ul class="fitChecks" role="list">${reasons.slice(0,2).join('')}</ul>`
- const more=matches.length>2?`<details class="matchReasons"><summary>Show ${matches.length-2} more</summary><ul class="fitChecks" role="list">${reasons.slice(2).join('')}</ul></details>`:''
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}${action}</div></div>`
+ const list=`<details class="matchReasons" onpointerenter="previewReasons(this,event)" onpointerleave="endPreview(this)">
+ <summary onclick="pinReasons(this.parentElement,event)">Why this might fit</summary>
+ <ul class="fitChecks" role="list">${reasons.join('')}</ul></details>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}${list}${action}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`

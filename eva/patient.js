@@ -324,6 +324,29 @@ function saveAction(s,detail=false){
  const on=saved.has(s.id)
  return `<button ${detail?'id="heart"':''} class="pill saveAction" aria-pressed="${on}" onclick="toggle('${s.id}')">${heart(s.id)}${on?' Saved':' Save'}</button>`
 }
+// Keep native details keyboard and touch behaviour. A brief hover previews the same list.
+function previewReasons(box,event){
+ if(event.pointerType!=='mouse'||box.open)return
+ box.previewTimer=setTimeout(()=>{
+  if(box.open||!box.matches(':hover'))return
+  box.dataset.preview='true'
+  box.open=true
+ },300)
+}
+function endPreview(box){
+ clearTimeout(box.previewTimer)
+ if(box.dataset.preview){
+  box.open=false
+  delete box.dataset.preview
+ }
+}
+function pinReasons(box,event){
+ clearTimeout(box.previewTimer)
+ if(box.dataset.preview){
+  event.preventDefault()
+  delete box.dataset.preview
+ }
+}
 function relevance(s){
  const result=checkResults(s)
  if(result.failed.length)return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
@@ -337,9 +360,10 @@ function relevance(s){
   return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div class="fitBody"><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${action}</div></div>`
  }
  const reasons=matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`)
- const list=`<ul class="fitChecks" role="list">${reasons.slice(0,2).join('')}</ul>`
- const more=matches.length>2?`<details class="matchReasons"><summary>Show ${matches.length-2} more</summary><ul class="fitChecks" role="list">${reasons.slice(2).join('')}</ul></details>`:''
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}${action}</div></div>`
+ const list=`<details class="matchReasons" onpointerenter="previewReasons(this,event)" onpointerleave="endPreview(this)">
+ <summary onclick="pinReasons(this.parentElement,event)">Why this might fit</summary>
+ <ul class="fitChecks" role="list">${reasons.join('')}</ul></details>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}${list}${action}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`
