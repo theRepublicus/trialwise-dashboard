@@ -137,6 +137,8 @@ function prepare(rows){
  applySiteSources(s)
  const entry=reviews[s.id]
  const review=entry&&s.updated&&(entry.date===s.updated||entry.previousDate===s.updated)?entry:null
+ // The registry purpose covers all arms. Classify the breast cancer group separately.
+ if(entry?.imagingOnlyForBreastCancer)s.type=choices[1]
  const topic=/triple.negative/i.test(s.title)?'triple-negative breast cancer':/HER2.positive/i.test(s.title)?'HER2-positive breast cancer':/metastatic|advanced/i.test(s.title)?'advanced cancer':'breast cancer'
  const kind=s.phase==='Observational'?'Observational study of ':s.type==='New treatments'?'Treatment study for ':'Research on '
  s.name=review?.title||kind+topic

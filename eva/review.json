@@ -1344,18 +1344,19 @@
  },
  "NCT05706129": {
   "date": "2026-08-11",
-  "title": "New scan for triple-negative breast cancer",
+  "imagingOnlyForBreastCancer": true,
+  "title": "Imaging study for advanced triple-negative breast cancer",
   "desc": "Researchers inject a small amount of a radioactive substance and use a scan to see how much reaches a tumour. They also monitor side effects.",
   "rule": "",
   "breastOnly": false,
   "card": "An injection and scan to measure how much of a substance reaches a tumour.",
   "takeaways": {
    "goal": "How much of an injected radioactive substance reaches a tumour?",
-   "who": "Several tumour types including triple-negative breast cancer",
+   "who": "People with triple-negative breast cancer that is getting worse and has spread or cannot be removed by surgery",
    "detail": "The team gives a small radioactive injection before scanning to see how much reaches the tumour.",
    "ask": "Will I need a test for a protein called CA IX before the scan?",
    "participation": "One group receives a single dose of the scanning substance on day one. Researchers measure how much reaches the tumour and check for side effects.",
-   "what": "An imaging study measuring how much of an injected radioactive substance reaches a tumour."
+   "what": "Part E uses a scan to see how much of an injected tracer reaches a tumour. This part does not test a cancer treatment."
   },
   "checks": [
    [
