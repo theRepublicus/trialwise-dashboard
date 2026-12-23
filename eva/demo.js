@@ -116,12 +116,12 @@ const EvaDemo=(()=>{
  r.chat.push({body,out:false,time});r.unread=true;rows[id]=r
  return write(rows)
  }
- function register(nct,name,email,fields,body){
+ function register(nct,name,email,fields,body,checks){
   const t=directory[nct]
   if(!t)return false
   const rows=get(),id=31-t.id,time=Date.now()
   if(rows[id])return rows[id].nct===nct
-  rows[id]={id,trial:t.id,nct,name,email,fields,time,history:[{stage:0,time}],chat:[{body,time,out:false}],stage:0,unread:true,patientUnread:false}
+  rows[id]={id,trial:t.id,nct,name,email,fields,checks,time,history:[{stage:0,time}],chat:[{body,time,out:false}],stage:0,unread:true,patientUnread:false}
   try{localStorage.setItem(key,JSON.stringify(rows));fallback=rows;return true}catch{return false}
  }
  function removeRegistration(id){const rows=get();if(rows[id]?.nct){rows[id]=null;return write(rows)}}

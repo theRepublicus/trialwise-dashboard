@@ -184,3 +184,24 @@ main .metrics,main .eyebrow{display:none}
  #manage #totals{display:grid;grid-template-columns:1fr 1fr}
  #manage .heading .eyebrow{max-width:210px}
 }
+#priority{font:inherit;font-weight:600;color:#433b49;background:#f5f4f8;border:0;padding:8px;border-radius:10px;max-width:100%}
+.registrations .listHead{flex-wrap:wrap;gap:6px}
+.matchBadge{display:inline-flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;color:#585661;font-weight:500}
+.matchBadge b{padding:4px 7px;border-radius:8px;background:#f3f3f6;font-size:13px}
+.matchBadge.positive b{background:#def5eb;color:#086343}
+.matchBadge.issue b{background:#fff0dc;color:#90410b}
+.matchInfo{background:#f9f9fc;border-radius:14px;padding:12px;margin-bottom:17px;font-size:14px}
+.matchInfo summary{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;flex-wrap:wrap;color:#9d1947}
+.matchInfo small{display:block;margin-top:4px}
+.matchInfo .shareLine{display:flex;gap:10px;justify-content:space-between;border-top:1px solid #dddde6;padding:9px 0}
+.registrationTable .mobileMatch{display:none}
+.registrationTable th:last-child{width:162px}
+.registrationTable .viewPatient{gap:2px}
+@media(max-width:1050px){
+ .registrationTable :is(th,td):last-child{display:none}
+ .registrationTable .mobileMatch{display:block;margin-top:6px}
+ .registrationTable .patientLink{align-items:flex-start}
+}
+.registrations.detail .registrationTable :is(th,td):last-child{display:none}
+.registrations.detail .registrationTable .mobileMatch{display:block;margin-top:6px}
+@media(max-width:480px){#priority{order:3;width:100%}}

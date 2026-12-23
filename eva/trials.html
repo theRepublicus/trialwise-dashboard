@@ -72,12 +72,14 @@ const drafts={}
 let local=true,mode=0,group=0,current=null,tab=0,reverse=false,filter=-1,timer
 let records=EvaDemo.getAll()
 function teamSync(){
+ const keepBreakdown=$('.matchInfo')?.open
  const text=$('#message'),focus=document.activeElement===text,at=text?.selectionStart,y=scrollY
  records=EvaDemo.getAll()
  if(mode===2){header();if(!working)libraryRows();return}
  if(!records[current]&&dlg.open)dlg.close()
  if(!records[current])document.body.classList.remove('detail')
  refresh()
+ if(keepBreakdown&&$('.matchInfo'))$('.matchInfo').open=true
  if(focus&&$('#message')){$('#message').focus();$('#message').setSelectionRange(at,at)}
  scrollTo(0,y)
 }
@@ -90,7 +92,7 @@ $('#stage').innerHTML='<option value="">All statuses</option>'+options()
 function setGroup(g){group=g;$('#study').innerHTML='<option value="">All studies</option>'+studies.filter(i=>!g||cat(i)===g).map(i=>'<option value="'+i+'">'+esc(trials[i].short||trials[i].name)+'</option>').join('');clearFilters()}
 function clearFilters(){filter=-1;$('#query').value='';$('#stage').value='';$('#study').value='';filterQueue()}
 function resetView(m=0){document.body.classList.remove('detail');mode=m;tab=m;current=null;reverse=false;setGroup(0)}
-function sortList(){reverse=!reverse;refresh()}
+function sortList(){priority='date';reverse=!reverse;refresh()}
 function filterQueue(){
  current=null;tab=mode
  document.body.classList.remove('detail')
@@ -156,25 +158,62 @@ function editTargets(){
 addEventListener('storage',e=>{if(!mode&&e.key===targetKey)renderStudies()})
 
 
+// Frozen finder checks for the fictional Kinghorn examples. New registrations carry their own check snapshot.
+const sampleChecks={"NCT07173751": [["Age", "18 years or older", [18, null], null], ["Breast cancer stage", "Locally advanced or Metastatic (stage 4)", ["Locally advanced", "Metastatic (stage 4)"], ["DCIS (stage 0)", "Early invasive", "Locally advanced", "Metastatic (stage 4)"]], ["HER2 status", "Negative", ["HER2-negative"], ["HER2-positive", "HER2-negative"]], ["PD-L1 and treatment", "PD-L1 result rules out the standard immunotherapy and chemotherapy combination", ["Yes"], ["Yes", "No"]], ["Treatment for advanced cancer", "No previous drug treatment for inoperable locally advanced or metastatic breast cancer", ["No"], ["Yes", "No"]], ["Measurable cancer", "A tumour measurable on scans under RECIST", ["Yes"], ["Yes", "No"]], ["Activity score", "ECOG 0 or 1", ["0", "1"], ["0", "1", "2", "3 or 4"]]], "NCT04947189": [["Age", "18 years or older", [18, null], null], ["Docetaxel suitability", "Docetaxel is a suitable treatment", ["Yes"], ["Yes", "No"]], ["Measurable cancer", "A tumour measurable on scans under RECIST", ["Yes"], ["Yes", "No"]], ["Pregnancy or breastfeeding", "Not currently pregnant or breastfeeding", ["No"], ["Yes", "No"]], ["Activity score", "ECOG 0 or 1", ["0", "1"], ["0", "1", "2", "3 or 4"]]], "NCT06926920": [["Age", "18 years or older", [18, null], null], ["Breast cancer stage", "Locally advanced or Metastatic (stage 4)", ["Locally advanced", "Metastatic (stage 4)"], ["DCIS (stage 0)", "Early invasive", "Locally advanced", "Metastatic (stage 4)"]], ["HER2 status", "Negative", ["HER2-negative"], ["HER2-positive", "HER2-negative"]], ["Hormone receptors", "Negative", ["Negative (ER− and PR−)"], ["Positive (ER+ or PR+)", "Negative (ER− and PR−)"]], ["TROP-2 treatment", "No prior TROP-2 antibody-drug conjugate", ["No"], ["Yes", "No"]], ["Measurable cancer", "A tumour measurable on scans under RECIST", ["Yes"], ["Yes", "No"]], ["Activity score", "ECOG 0 or 1", ["0", "1"], ["0", "1", "2", "3 or 4"]]], "NCT06784193": [["Age", "18 years or older", [18, null], null], ["Breast cancer stage", "Locally advanced or Metastatic (stage 4)", ["Locally advanced", "Metastatic (stage 4)"], ["DCIS (stage 0)", "Early invasive", "Locally advanced", "Metastatic (stage 4)"]], ["HER2 status", "Negative", ["HER2-negative"], ["HER2-positive", "HER2-negative"]], ["Hormone receptors", "Positive", ["Positive (ER+ or PR+)"], ["Positive (ER+ or PR+)", "Negative (ER− and PR−)"]], ["Oestrogen receptor", "ER-positive breast cancer", ["Yes"], ["Yes", "No"]], ["Previous KAT6 treatment", "No earlier KAT6A/B inhibitor", ["No"], ["Yes", "No"]]], "NCT06435429": [["Age", "18 years or older", [18, null], null], ["Breast cancer stage", "Locally advanced or Metastatic (stage 4)", ["Locally advanced", "Metastatic (stage 4)"], ["DCIS (stage 0)", "Early invasive", "Locally advanced", "Metastatic (stage 4)"]], ["HER2 status", "Positive", ["HER2-positive"], ["HER2-positive", "HER2-negative"]], ["Previous Enhertu", "Progression on or intolerance to Enhertu", ["Yes"], ["Yes", "No"]], ["Measurable cancer", "A tumour measurable on scans under RECIST", ["Yes"], ["Yes", "No"]], ["Pregnancy or breastfeeding", "Not currently pregnant or breastfeeding", ["No"], ["Yes", "No"]], ["Activity score", "ECOG 0 or 1", ["0", "1"], ["0", "1", "2", "3 or 4"]]], "NCT06533332": [["Age", "18 years or older", [18, null], null], ["Standard treatment options", "No effective standard treatment available", ["Yes"], ["Yes", "No"]], ["Measurable cancer", "A tumour measurable on scans under RECIST", ["Yes"], ["Yes", "No"]], ["LIPA deficiency", "No known LIPA deficiency", ["No"], ["Yes", "No"]], ["Activity score", "ECOG 0 or 1", ["0", "1"], ["0", "1", "2", "3 or 4"]]]}
+let priority='date'
+function reviewScore(r){
+ const t=trials[r.trial]
+ let checks=r.checks
+ if(!t.nct)checks=Object.entries(t.r).map(([i,allowed])=>{
+  const v=r.a?.[i]
+  return [fields[i],allowed.map(n=>rules[i][n]).join(' or '),v==null?'missing':v===-1?'unsure':allowed.includes(v)?'match':'conflict']
+ })
+ else if(!checks&&r.example){
+  const values=Object.fromEntries(r.fields)
+  checks=sampleChecks[t.nct].map(([label,req,allowed,opts])=>{
+   const v=values[label],age=parseInt(v,10)
+   const valid=opts?opts.includes(v):Number.isFinite(age)
+   const met=opts?allowed.includes(v):(allowed[0]==null||age>=allowed[0])&&(allowed[1]==null||age<=allowed[1])
+   return [label,req,!v?'missing':!valid?'unsure':met?'match':'conflict']
+  })
+ }
+ const count=key=>checks?.filter(c=>c[2]===key).length||0
+ const total=checks?.length||0,matches=count('match'),conflict=count('conflict'),open=count('missing')+count('unsure')
+ const fraction=total?matches/total:0
+ const label=!total?'Unscored':conflict?'Conflict':!matches?'Pending':total===1?'1 of 1':Math.round(fraction*100)+'%'
+ return {checks,total,matches,open,conflict,label,rank:conflict?-2:!total?-1:fraction}
+}
+function scoreBadge(r){
+ const {label,matches,total,conflict}=reviewScore(r)
+ return `<span class="matchBadge ${conflict?'issue':matches?'positive':''}"><b>${label}</b>${total>1?`<span>${matches}/${total} met</span>`:''}</span>`
+}
+function scoreDetail(r){
+ const {checks,total,matches,open,conflict}=reviewScore(r)
+ if(!total)return '<p class="dim">No check breakdown was shared.</p>'
+ return `<details class="matchInfo"><summary>${scoreBadge(r)} <span>${open} open${conflict?' · '+conflict+' conflicting':''} · Breakdown</span></summary>
+ <p>Matches divided by all Eva checks for this study. This score does not predict eligibility. Missing or unsure answers stay open. A conflict needs review. Only the study team can confirm eligibility.</p>
+ ${checks.map(([label,req,key])=>`<div class="shareLine"><span>${esc(label)}<small>${esc(req)}</small></span><b>${({match:'Met',conflict:'Conflict',missing:'Missing',unsure:'Unsure'})[key]}</b></div>`).join('')}</details>`
+}
 function registrationTable(rows){
  renderStudies()
  const unread=rows.filter(r=>r.unread).length
- $('.listHead').innerHTML=`<span>${rows.length} registration${rows.length===1?'':'s'}</span><button class="unreadOnly" aria-pressed="${filter===3}" onclick="filter=filter===3?-1:3;filterQueue()">${icon('mail',16)} Unread (${unread})</button>`
+ $('.listHead').innerHTML=`<span>${rows.length} registration${rows.length===1?'':'s'}</span><select id="priority" aria-label="Sort registrations" onchange="priority=this.value;reverse=false;refresh();$('#priority').focus({preventScroll:true})">
+ <option value="date">${reverse?'Oldest':'Newest'} first</option><option value="high" ${priority==='high'?'selected':''}>Highest match</option><option value="open" ${priority==='open'?'selected':''}>Most open checks</option><option value="issues" ${priority==='issues'?'selected':''}>Conflicts first</option></select><button class="unreadOnly" aria-pressed="${filter===3}" onclick="filter=filter===3?-1:3;filterQueue()">${icon('mail',16)} Unread (${unread})</button>`
  $('.scroll').innerHTML=rows.length?`<table aria-label="Patient registrations" class="registrationTable">
  <thead><tr><th scope="col">Patient</th><th scope="col" class="trialColumn">Study</th>
- <th scope="col" class="dateColumn" aria-sort="${reverse?'ascending':'descending'}"><button onclick="sortList()">Registered ${reverse?'↑':'↓'}</button></th>
- <th scope="col">Status</th><th scope="col" aria-label="Patient information"></th></tr></thead>
+ <th scope="col" class="dateColumn" aria-sort="${priority!=='date'?'none':reverse?'ascending':'descending'}"><button onclick="sortList()">Registered ${priority!=='date'?'':reverse?'↑':'↓'}</button></th>
+ <th scope="col">Status</th><th scope="col">Checks met</th></tr></thead>
  <tbody>${rows.map(r=>{
   const t=trials[r.trial], name=esc(r.name),title=esc(t.short||t.name)
   return `<tr class="${current===r.id?'selectedPatient':''}" onclick="if(!event.target.closest('select,button,label')) selectPerson(${r.id})">
    <td><button id="person-${r.id}" class="patientLink" onclick="selectPerson(${r.id})" aria-label="Open patient information for ${name}">
-    ${avatar(r)}<span>${name} ${r.unread?'<span class="dot" aria-label="Unread message"></span>':''}<small>${title} · ${date(r.time)}</small></span>
+    ${avatar(r)}<span>${name} ${r.unread?'<span class="dot" aria-label="Unread message"></span>':''}<small>${title} · ${date(r.time)}</small><span class="mobileMatch">${scoreBadge(r)}</span></span>
    </button></td>
    <td class="trialColumn">${title}${t.nct?'<small>'+t.nct+'</small>':''}</td>
    <td class="dateColumn"><time title="${date(r.time,true)}">${date(r.time)}</time></td>
    <td><select class="rowStatus a${colour[r.stage]}" id="stage-${r.id}" aria-label="Status for ${name}" onchange="setRegistrationStatus(${r.id},this)">
    ${statuses.map((text,i)=>`<option value="${i}" ${i===r.stage?'selected':''}>${text}</option>`).join('')}</select></td>
-   <td><button class="viewPatient" onclick="selectPerson(${r.id})" aria-label="View details for ${name}"><span>Details</span>${icon('next',16)}</button></td>
+   <td><button class="viewPatient" onclick="selectPerson(${r.id})" aria-label="View details for ${name}">${scoreBadge(r)}${icon('next',16)}</button></td>
   </tr>`
  }).join('')}</tbody></table>`:'<div class="empty">No registrations match your filters.</div>'
 }
@@ -191,7 +230,11 @@ function setRegistrationStatus(id,control){
 
 function listRows(){
  const rows=records.filter(r=>r&&(mode||r.stage>=0)&&matched(r)&&($('#stage').value===''||+$('#stage').value===r.stage)&&(filter!==3||r.unread)),time=r=>mode?(r.chat.at(-1)?.time||r.time):r.time
- rows.sort((a,b)=>(time(b)-time(a))*(reverse?-1:1))
+ const weight=r=>{
+  const score=reviewScore(r)
+  return priority==='high'?score.rank:priority==='open'?score.open:score.conflict
+ }
+ rows.sort((a,b)=>(!mode&&priority!=='date'?weight(b)-weight(a)||(priority==='high'?reviewScore(b).matches-reviewScore(a).matches:0):0)||(time(b)-time(a))*(reverse?-1:1))
  if(mode===0){registrationTable(rows);return rows}
  $('.listHead').innerHTML='<span>'+rows.length+(rows.length===1?' patient':' patients')+'</span><button class="unreadOnly" aria-pressed="'+(filter===3)+'" onclick="filter=filter===3?-1:3;filterQueue()">Unread ('+rows.filter(r=>r.unread).length+')</button><button onclick="sortList()">'+(reverse?'Oldest':'Newest')+' first '+(reverse?'↑':'↓')+'</button>'
  $('.scroll').innerHTML=rows.map(r=>`<button class="entry ${current===r.id?'on':''}" onclick="selectPerson(${r.id})"><span>${avatar(r)}</span><span class="who"><b>${esc(r.name)}</b>${r.unread?'<span class="dot" aria-label="Unread message"></span>':''}<small>${trials[r.trial].name}</small>${mode?'<small>'+esc((r.chat.at(-1)?.out?'You · ':'')+(r.chat.at(-1)?.body||'No messages yet'))+'</small>':''}</span><span class="stamp">${status(r.stage)}<time>${date(time(r))}</time></span>${icon('next',16)}</button>`).join('')||'<div class="empty">No conversations match your filters.</div>'
@@ -237,14 +280,14 @@ function detail(){
  <div class="titleCard"><div class="row"><div class="person">${avatar(r)}<div><h2>${esc(r.name)}</h2><small>${r.stage<0?"Enquiry":"Registered"} ${date(r.time,true)}</small></div></div>${r.stage<0?status(r.stage):'<button class="editStage" aria-label="Update status for '+esc(r.name)+'" onclick="updateStatus()">'+status(r.stage)+icon('drop',16)+'</button>'}</div>
  ${r.email?'<small style="overflow-wrap:anywhere">'+esc(r.email)+'</small>':''}<div class="studyName">${t.name}</div><div class="mini">${icon(cat(t.id)===1?'pill':'sheet',16)}${t.nct?(t.verified?'Verified · ':'')+t.nct+' · ':''}${groups[cat(t.id)]} · ${t.city}</div></div>
  <div class="tabs">${['Eligibility','Messages','Activity'].map((s,i)=>`<button class="${tab===i?'on':''}" onclick="switchTab(${i})">${s} ${i===1&&r.unread?badge(1):''}</button>`).join('')}</div>
- <div class="pad">${tab===0?eligibility(r,t):tab===1?messages(r):activity(r)}
+ <div class="pad">${tab===0&&r.stage>=0?scoreDetail(r)+eligibility(r,t):tab===0?eligibility(r,t):tab===1?messages(r):activity(r)}
 
  </div></div>`
  if(tab===1){$('.log').scrollTop=$('.log').scrollHeight;$('#message').value=drafts[current]||''}
 }
 function eligibility(r,t){
  if(t.nct)return `<div class="row"><h3>Eligibility answers</h3><span class="label">Patient reported</span></div>
- <p class="dim">Shared at registration · Demo only</p>
+ <p class="dim">${r.answersUpdated?'Updated '+date(r.answersUpdated,true):'Shared at registration'} · Demo only</p>
  ${!r.fields?.length?'No answers shared.':r.fields.map(([label,value])=>`<div class="shareLine"><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}
  <p class="muted">Confirm unknown or unanswered items with the patient. Review all criteria before enrolment.</p>
  <a href="./finder.html#${t.nct}">View study and full criteria →</a>`

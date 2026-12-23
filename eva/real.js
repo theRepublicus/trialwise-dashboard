@@ -485,13 +485,34 @@ function refreshInterest(){
  updateCheck(findStudy(focused))
  }
 }
+function sharedCheck(s){
+ const fields=[4,5,...tests(s).map(t=>t[0])].filter(i=>i in answers&&!(i===4&&answers[i]===-1)).map(i=>[sharedFields[i],answerName(i)])
+ const checks=tests(s).map(([i,,requirement,ok])=>[sharedFields[i],requirement,!(i in answers)?'missing':answers[i]===-1?'unsure':ok(answers[i])?'match':'conflict'])
+ return {fields,checks}
+}
+function changedCheck(s,r){
+ return s&&r&&!r.example&&(!r.checks||JSON.stringify(sharedCheck(s).fields)!==JSON.stringify(r.fields))
+}
+function reviewUpdate(id){
+ const s=findStudy(id),r=registrationFor(id)
+ if(!s||!r)return
+ const {fields,checks}=sharedCheck(s)
+ popup(`<h2>Share updated answers?</h2><strong>${esc(s.name)}</strong>
+ <p>This replaces the answers on your demo registration. Only the demo co-ordinator in this browser can see them.</p>
+ ${fields.map(([k,v])=>`<div class="shareLine"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')||'<p>No answers selected. Your previous answers will be cleared.</p>'}
+ <button class="primary" id="shareUpdate">Share updated answers</button> <button class="help" onclick="modal.close()">Cancel</button>`)
+ $('#shareUpdate').onclick=()=>{
+  if(!registrationFor(id)||!EvaDemo.change(r.id,row=>Object.assign(row,{fields,checks,answersUpdated:Date.now()})))return popup('<p>Could not update this registration. Check browser storage.</p>')
+  refreshInterest();showInterest(registrationFor(id))
+ }
+}
 function openInterest(id){
  if(!limIds.has(id))return
  const existing=registrationFor(id)
  if(existing)return showInterest(existing)
  const s=all.find(t=>t.id===id)
  if(!canRegister(s))return popup('<h2>Review this study</h2><p>This study is no longer in the list or conflicts with your answers.</p>'+official(id))
- const fields=[4,5,...tests(s).map(t=>t[0])].filter(i=>i in answers&&!(i===4&&answers[i]===-1)).map(i=>[sharedFields[i],answerName(i)])
+ const {fields,checks}=sharedCheck(s)
  const previous=demoRows()[0]
  popup(`<div class="kicker">Kinghorn · Darlinghurst</div><h2>Register interest · Demo</h2>
  <strong>${esc(s.name)}</strong>
@@ -512,7 +533,7 @@ function openInterest(id){
   if(registrationFor(id))return showInterest(registrationFor(id))
   if(!canRegister(all.find(t=>t.id===id))){$('#submitError').textContent='Study availability has changed. Check the official listing.';return}
   const message=data.get('note').trim()||'I would like to register my interest in this study.'
-  if(!EvaDemo.register(id,person,email,fields,message)){$('#submitError').textContent='Unable to save the registration. Check browser storage.';return}
+  if(!EvaDemo.register(id,person,email,fields,message,checks)){$('#submitError').textContent='Unable to save the registration. Check browser storage.';return}
   refreshInterest();showInterest(registrationFor(id),true)
  }
 }
@@ -523,6 +544,7 @@ function showInterest(r,created=false){
  <strong>${esc(registrationTitle(r))}</strong><p class="feedback">Status · ${demoStatuses[r.stage]}</p>
  <p class="demoInfo">Saved in this browser only. To ask about joining, ${official(r.nct,'contact the study team','#contacts-and-locations')}.</p>
  <button class="teamJump" onclick="modal.close();shortlist('enquiries')">My registrations →</button>
+ ${changedCheck(findStudy(r.nct),r)?`<button class="help" onclick="reviewUpdate('${r.nct}')">Review and share updated answers →</button>`:''}
  <details class="short"><summary>Shared answers (${r.fields.length})</summary>${r.fields.map(([k,v])=>`<div class="shareLine"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</details>
  <h3>Demo messages</h3><div id="interestChat">${r.chat.map(m=>`<div class="demoInfo"><b>${m.out?'Demo co-ordinator':'You'}</b><br>${esc(m.body)}</div>`).join('')}</div>
  <form id="sendReply" data-row="${r.id}"><textarea aria-label="Demo reply" maxlength="1000" rows="2" required placeholder="Write a demo reply"></textarea>
