@@ -587,7 +587,55 @@ function updateHint(){
  if(!hinted&&!modal.open&&!complete&&ready){hinted=true;btn.classList.add('prompt')}
 }
 modal.addEventListener('close',updateHint)
-function refine(id='',i=null){
+function applyCardCheck(id,i,value){
+ const study=findStudy(id)
+ modal.close()
+ if(mode!=='list'||!study||!tests(study).some(row=>row[0]===i))return toast('Study updated. Please check the latest requirements.')
+ const cards=()=>Array.from(document.querySelectorAll('#hits [data-study]'))
+ const original=cards().find(el=>el.dataset.study===id)
+ const anchor=el=>el?.querySelector('.scorePanel,.cardCheck,.fit,.cardBottom')
+ const y=anchor(original)?.getBoundingClientRect().top
+ const index=cards().indexOf(original)
+ const change={i,value,category,previous:answers[i]}
+ lastInline=change
+ editingAnswer=null
+ answers[i]=value
+ persist()
+ draw()
+ const list=cards(),same=list.find(el=>el.dataset.study===id)
+ const target=same||list[Math.min(index,list.length-1)]
+ const panel=anchor(target)
+ if(panel&&y!=null){
+  // Keep the refreshed score and next action above the Undo notice.
+  const height=panel.closest('.fit')?.offsetHeight||panel.offsetHeight
+  const desired=Math.max(20,Math.min(y,innerHeight-height-120))
+  window.scrollBy({top:panel.getBoundingClientRect().top-desired,behavior:'instant'})
+ }else if(!panel)$('#hits').scrollIntoView({block:'start'})
+ const focus=target?.querySelector('.cardCheck,.cardBottom .primary')||$('#resultTotal')
+ focus?.focus({preventScroll:true})
+ const {matches,rows,failed}=checkResults(study)
+ const message=failed.length?(same?'Saved study conflicts with this answer.':'This study no longer matches your answers.'):
+  value===-1?'Marked as unsure. No studies ruled out.':
+  `${matches.length} of ${rows.length} checks met. Matches updated across studies.`
+ clearTimeout(timer)
+ const note=$('#toast'),undo=document.createElement('button')
+ undo.textContent='Undo'
+ note.replaceChildren(message,' ',undo)
+ undo.onclick=()=>{
+  if(lastInline!==change||answers[i]!==value)return toast('Review your current answers to make changes.')
+  if(change.previous===undefined)delete answers[i]
+  else answers[i]=change.previous
+  lastInline=null;persist()
+  if(mode==='list')draw()
+  else if(findStudy(focused))updateCheck(findStudy(focused))
+  const restored=cards().find(el=>el.dataset.study===id)?.querySelector('.cardCheck')
+  restored?.focus({preventScroll:true})
+  restored?.scrollIntoView({block:'center'})
+  toast('Answer restored.')
+ }
+ timer=setTimeout(()=>note.replaceChildren(),8000)
+}
+function refine(id='',i=null,fromCard=false){
  const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):originCode()||!(4 in answers)?[4,5,0,1,2,3]:[4,0,1,2,3]
  if(book&&!id)browse()
  if(!t&&i!==null&&i<4&&!(4 in answers)){answers[4]=-1;steps.splice(1,1)}
@@ -607,16 +655,17 @@ function refine(id='',i=null){
  popup(`${header}<h2 ${t?'aria-describedby="answeredLabel"':''}>${medicalText(q)}</h2>
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
  ${item?studyGuide(i,item):questionGuide(i)}
- ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue ${t?'':'<span class="answerTotal" id="ageCount" aria-live="polite"></span>'} →</button></form>`:opts.map(choice).join('')}
+ ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">${fromCard?'Update matches':'Continue'} ${t?'':'<span class="answerTotal" id="ageCount" aria-live="polite"></span>'} →</button></form>`:opts.map(choice).join('')}
  ${choice('I’m not sure',-1)}
- <p class="feedback">${t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
- <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>
+ <p class="feedback">${fromCard?'Your answer updates all studies that use this check.':t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <div class="row"><button class="help" onclick="modal.close()">${fromCard?'Back to results':t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button>${fromCard?'':`<button class="help" onclick="review('${id}')">Review answers</button>`}</div>
  ${t?`<div class="studyCriteria">${official(id,'Read the study criteria','#eligibility')}</div>`:''}`)
  if(!t){
   if(i===0)$('#ageAnswer').oninput=refreshOptions
   refreshOptions()
  }
  window.pick=v=>{
+ if(fromCard)return applyCardCheck(id,i,v)
  answers[i]=v;lastInline=null;persist();limit=9
  const current=id&&findStudy(id)
  if(current)updateCheck(current);else draw()

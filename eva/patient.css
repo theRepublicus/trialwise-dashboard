@@ -364,8 +364,13 @@ body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margi
  body .trial .copy .studyHeading h3{font-size:20px}
  body .navigator .intro .studyHeading h1{font-size:25px}
 }
-.fitChecks .pendingCheck{color:#495b57}
-.fitChecks .pendingCheck span{background:transparent;color:#495b57;border:1px solid currentColor}
+.fit .cardCheck{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;width:100%;min-height:44px;font-size:14px;line-height:1.35;font-weight:600;text-align:left;padding:9px 12px;color:#095c42;background:#fff;border:1px solid #b8dfce;border-radius:12px;margin-top:auto}
+.fit .cardCheck:hover,.fit .cardCheck:focus-visible{background:#f6fffa;border-color:#107954}
+.fit .cardCheck span:last-child{font-size:18px}
+.fit .fitBody:has(.cardCheck){display:flex;flex-direction:column;align-self:stretch}
+.fit .fitBody:has(.cardCheck) :is(.matchReasons,ul):has(+.cardCheck){margin-bottom:12px}
+.fit.startCheck{padding:0;background:transparent;align-items:flex-end}
+body #toast button{pointer-events:auto;color:white;text-decoration:underline;text-underline-offset:3px;padding:6px;font-weight:650}
 .fit .matchReasons{margin-top:6px}
 .fit .matchReasons summary{min-height:28px;font-size:14px;padding:4px 0}
 .cardBrief{margin:14px 0;display:grid;gap:7px;font-size:15px;line-height:1.42;color:#51515f;overflow-wrap:anywhere}

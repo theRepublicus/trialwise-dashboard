@@ -327,22 +327,19 @@ function saveAction(s,detail=false){
 function relevance(s){
  const result=checkResults(s)
  if(result.failed.length)return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
- const {matches}=result
+ const {matches,rows}=result
+ const next=rows.find(([i])=>!(i in answers))||rows.find(([i])=>answers[i]===-1)
+ const action=next?`<button class="cardCheck" type="button" onclick="refine('${s.id}',${next[0]},true)"><span>${answers[next[0]]===-1?'Review check':'Next check'} · ${esc(sharedFields[next[0]]||next[1])}</span><span aria-hidden="true">→</span></button>`:''
  if(!matches.length){
   const relatedTopics=flags(s)
-  if(!relatedTopics.length)return ''
+  if(!relatedTopics.length)return action?`<div class="fit startCheck">${action}</div>`:''
   const context=relatedTopics.map(t=>'Related to your answers · '+t)
-  return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`
+  return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div class="fitBody"><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${action}</div></div>`
  }
  const reasons=matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`)
- const next=result.rows.find(([i])=>!(i in answers))||result.rows.find(([i])=>answers[i]===-1)
- if(matches.length===1&&next){
-  const label=sharedFields[next[0]]||next[1]
-  reasons.push(`<li class="pendingCheck"><span aria-hidden="true">?</span>${answers[next[0]]===-1?'To confirm':'Next check'} · ${esc(label)}</li>`)
- }
  const list=`<ul class="fitChecks" role="list">${reasons.slice(0,2).join('')}</ul>`
  const more=matches.length>2?`<details class="matchReasons"><summary>Show ${matches.length-2} more</summary><ul class="fitChecks" role="list">${reasons.slice(2).join('')}</ul></details>`:''
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}</div></div>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}${action}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`
@@ -399,7 +396,7 @@ setInterval(()=>{
  })
 },5500)
 function card(s){
- return `<article class="trial"><div class="copy">
+ return `<article class="trial" data-study="${s.id}"><div class="copy">
  ${studyHeading(s,`<h3 class="trialTitle"><button class="openTitle" aria-label="View study · ${esc(s.name)}" onclick="openTrial('${s.id}')"></button>${medicalText(s.name)}</h3>`)}
  ${locationStrip(s)}
  ${book&&section==='saved'?savedTracker(s):''}

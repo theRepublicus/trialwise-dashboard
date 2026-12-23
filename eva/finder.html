@@ -627,8 +627,13 @@ body .trial .copy .studyHeading h3,body .navigator .intro .studyHeading h1{margi
  body .trial .copy .studyHeading h3{font-size:20px}
  body .navigator .intro .studyHeading h1{font-size:25px}
 }
-.fitChecks .pendingCheck{color:#495b57}
-.fitChecks .pendingCheck span{background:transparent;color:#495b57;border:1px solid currentColor}
+.fit .cardCheck{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;width:100%;min-height:44px;font-size:14px;line-height:1.35;font-weight:600;text-align:left;padding:9px 12px;color:#095c42;background:#fff;border:1px solid #b8dfce;border-radius:12px;margin-top:auto}
+.fit .cardCheck:hover,.fit .cardCheck:focus-visible{background:#f6fffa;border-color:#107954}
+.fit .cardCheck span:last-child{font-size:18px}
+.fit .fitBody:has(.cardCheck){display:flex;flex-direction:column;align-self:stretch}
+.fit .fitBody:has(.cardCheck) :is(.matchReasons,ul):has(+.cardCheck){margin-bottom:12px}
+.fit.startCheck{padding:0;background:transparent;align-items:flex-end}
+body #toast button{pointer-events:auto;color:white;text-decoration:underline;text-underline-offset:3px;padding:6px;font-weight:650}
 .fit .matchReasons{margin-top:6px}
 .fit .matchReasons summary{min-height:28px;font-size:14px;padding:4px 0}
 .cardBrief{margin:14px 0;display:grid;gap:7px;font-size:15px;line-height:1.42;color:#51515f;overflow-wrap:anywhere}
@@ -1975,22 +1980,19 @@ function saveAction(s,detail=false){
 function relevance(s){
  const result=checkResults(s)
  if(result.failed.length)return '<div class="fit changed">Saved earlier · Outside your current answers</div>'
- const {matches}=result
+ const {matches,rows}=result
+ const next=rows.find(([i])=>!(i in answers))||rows.find(([i])=>answers[i]===-1)
+ const action=next?`<button class="cardCheck" type="button" onclick="refine('${s.id}',${next[0]},true)"><span>${answers[next[0]]===-1?'Review check':'Next check'} · ${esc(sharedFields[next[0]]||next[1])}</span><span aria-hidden="true">→</span></button>`:''
  if(!matches.length){
   const relatedTopics=flags(s)
-  if(!relatedTopics.length)return ''
+  if(!relatedTopics.length)return action?`<div class="fit startCheck">${action}</div>`:''
   const context=relatedTopics.map(t=>'Related to your answers · '+t)
-  return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`
+  return `<div class="fit context"><span aria-hidden="true">ⓘ</span><div class="fitBody"><strong>Why you’re seeing this</strong><ul>${context.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${action}</div></div>`
  }
  const reasons=matches.map(([i])=>`<li><span aria-hidden="true">✓</span>${esc(matchText(s,i))}</li>`)
- const next=result.rows.find(([i])=>!(i in answers))||result.rows.find(([i])=>answers[i]===-1)
- if(matches.length===1&&next){
-  const label=sharedFields[next[0]]||next[1]
-  reasons.push(`<li class="pendingCheck"><span aria-hidden="true">?</span>${answers[next[0]]===-1?'To confirm':'Next check'} · ${esc(label)}</li>`)
- }
  const list=`<ul class="fitChecks" role="list">${reasons.slice(0,2).join('')}</ul>`
  const more=matches.length>2?`<details class="matchReasons"><summary>Show ${matches.length-2} more</summary><ul class="fitChecks" role="list">${reasons.slice(2).join('')}</ul></details>`:''
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}</div></div>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}<strong>Why this might fit</strong>${list}${more}${action}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`
@@ -2047,7 +2049,7 @@ setInterval(()=>{
  })
 },5500)
 function card(s){
- return `<article class="trial"><div class="copy">
+ return `<article class="trial" data-study="${s.id}"><div class="copy">
  ${studyHeading(s,`<h3 class="trialTitle"><button class="openTitle" aria-label="View study · ${esc(s.name)}" onclick="openTrial('${s.id}')"></button>${medicalText(s.name)}</h3>`)}
  ${locationStrip(s)}
  ${book&&section==='saved'?savedTracker(s):''}
@@ -3076,7 +3078,55 @@ function updateHint(){
  if(!hinted&&!modal.open&&!complete&&ready){hinted=true;btn.classList.add('prompt')}
 }
 modal.addEventListener('close',updateHint)
-function refine(id='',i=null){
+function applyCardCheck(id,i,value){
+ const study=findStudy(id)
+ modal.close()
+ if(mode!=='list'||!study||!tests(study).some(row=>row[0]===i))return toast('Study updated. Please check the latest requirements.')
+ const cards=()=>Array.from(document.querySelectorAll('#hits [data-study]'))
+ const original=cards().find(el=>el.dataset.study===id)
+ const anchor=el=>el?.querySelector('.scorePanel,.cardCheck,.fit,.cardBottom')
+ const y=anchor(original)?.getBoundingClientRect().top
+ const index=cards().indexOf(original)
+ const change={i,value,category,previous:answers[i]}
+ lastInline=change
+ editingAnswer=null
+ answers[i]=value
+ persist()
+ draw()
+ const list=cards(),same=list.find(el=>el.dataset.study===id)
+ const target=same||list[Math.min(index,list.length-1)]
+ const panel=anchor(target)
+ if(panel&&y!=null){
+  // Keep the refreshed score and next action above the Undo notice.
+  const height=panel.closest('.fit')?.offsetHeight||panel.offsetHeight
+  const desired=Math.max(20,Math.min(y,innerHeight-height-120))
+  window.scrollBy({top:panel.getBoundingClientRect().top-desired,behavior:'instant'})
+ }else if(!panel)$('#hits').scrollIntoView({block:'start'})
+ const focus=target?.querySelector('.cardCheck,.cardBottom .primary')||$('#resultTotal')
+ focus?.focus({preventScroll:true})
+ const {matches,rows,failed}=checkResults(study)
+ const message=failed.length?(same?'Saved study conflicts with this answer.':'This study no longer matches your answers.'):
+  value===-1?'Marked as unsure. No studies ruled out.':
+  `${matches.length} of ${rows.length} checks met. Matches updated across studies.`
+ clearTimeout(timer)
+ const note=$('#toast'),undo=document.createElement('button')
+ undo.textContent='Undo'
+ note.replaceChildren(message,' ',undo)
+ undo.onclick=()=>{
+  if(lastInline!==change||answers[i]!==value)return toast('Review your current answers to make changes.')
+  if(change.previous===undefined)delete answers[i]
+  else answers[i]=change.previous
+  lastInline=null;persist()
+  if(mode==='list')draw()
+  else if(findStudy(focused))updateCheck(findStudy(focused))
+  const restored=cards().find(el=>el.dataset.study===id)?.querySelector('.cardCheck')
+  restored?.focus({preventScroll:true})
+  restored?.scrollIntoView({block:'center'})
+  toast('Answer restored.')
+ }
+ timer=setTimeout(()=>note.replaceChildren(),8000)
+}
+function refine(id='',i=null,fromCard=false){
  const t=all.find(s=>s.id===id),steps=t?tests(t).map(x=>x[0]):originCode()||!(4 in answers)?[4,5,0,1,2,3]:[4,0,1,2,3]
  if(book&&!id)browse()
  if(!t&&i!==null&&i<4&&!(4 in answers)){answers[4]=-1;steps.splice(1,1)}
@@ -3096,16 +3146,17 @@ function refine(id='',i=null){
  popup(`${header}<h2 ${t?'aria-describedby="answeredLabel"':''}>${medicalText(q)}</h2>
  ${!t&&i===0?'<p class="introNote">Optional health questions help narrow your trial list. You can see results at any time.</p>':''}
  ${item?studyGuide(i,item):questionGuide(i)}
- ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">Continue ${t?'':'<span class="answerTotal" id="ageCount" aria-live="polite"></span>'} →</button></form>`:opts.map(choice).join('')}
+ ${i===0?`<form class="short row ageForm"><input id="ageAnswer" type="number" step="1" min="0" max="120" inputmode="numeric" required placeholder="Age in years" aria-label="Age in years" value="${answers[0]>=0?answers[0]:''}"><button class="primary">${fromCard?'Update matches':'Continue'} ${t?'':'<span class="answerTotal" id="ageCount" aria-live="polite"></span>'} →</button></form>`:opts.map(choice).join('')}
  ${choice('I’m not sure',-1)}
- <p class="feedback">${t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
- <div class="row"><button class="help" onclick="modal.close()">${t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button><button class="help" onclick="review('${id}')">Review answers</button></div>
+ <p class="feedback">${fromCard?'Your answer updates all studies that use this check.':t?'Only the study team can confirm eligibility.':'<span id="studyCount">'+countText()+'</span>'}</p>
+ <div class="row"><button class="help" onclick="modal.close()">${fromCard?'Back to results':t?'Back to study':Object.keys(answers).length?'Show results':'Skip to trials'}</button>${fromCard?'':`<button class="help" onclick="review('${id}')">Review answers</button>`}</div>
  ${t?`<div class="studyCriteria">${official(id,'Read the study criteria','#eligibility')}</div>`:''}`)
  if(!t){
   if(i===0)$('#ageAnswer').oninput=refreshOptions
   refreshOptions()
  }
  window.pick=v=>{
+ if(fromCard)return applyCardCheck(id,i,v)
  answers[i]=v;lastInline=null;persist();limit=9
  const current=id&&findStudy(id)
  if(current)updateCheck(current);else draw()
