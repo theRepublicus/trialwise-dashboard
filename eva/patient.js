@@ -307,18 +307,20 @@ function checkResults(s){
  const failed=scored.filter(([i,,,ok])=>!ok(answers[i]))
  return {rows,scored,matches,failed}
 }
-function scorePanel({rows,matches,failed}){
+function scorePanel({rows,matches,failed},id){
  if(!matches.length||failed.length)return ''
  const n=matches.length,total=rows.length,pending=total-n,percent=Math.round(n/total*100)
  const unsure=rows.filter(([i])=>answers[i]===-1).length
  const remaining=[pending>unsure?(pending-unsure)+' unanswered':'',unsure?unsure+' to confirm with your team':''].filter(Boolean).join(' · ')
- return `<div class="scorePanel"><div class="scoreTitle">${total===1?'<b>1 check met</b>':`<b>${percent}%</b> of Eva’s checks matched`}</div>
+ const explanation=total===1?'Eva can check one requirement for this study. Your answer meets it.':`Your answers meet ${n} of ${total} checks (${percent}%). Each check counts equally. Unanswered and unsure responses stay open. Location doesn’t affect your score.`
+ return `<div class="scorePanel"><div class="scoreTitle"><span class="scoreValue"><b>${total===1?'1 check met':percent+'%'}</b><span class="listing scoreInfo">
+ <button type="button" class="statusTick scoreHelp" aria-label="How your match is calculated" aria-describedby="score-tip-${id}" aria-expanded="false" onclick="toggleTip(this)">
+ <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5" stroke-linecap="round"/><circle cx="10" cy="6" r="1" fill="currentColor" stroke="none"/></svg></button>
+ <span class="tickTip" id="score-tip-${id}" role="tooltip" popover="manual"><strong>How your match is calculated</strong>${explanation} Only the study team can confirm eligibility.</span>
+ </span></span>${total===1?'':' of Eva’s checks matched'}</div>
  <div class="segments" aria-hidden="true">${rows.map((_,j)=>`<i class="${j<n?'met':''}"></i>`).join('')}</div>
  <div>${total===1?'Only one check available':n+' of '+total+' met'} · ${remaining||'Team review needed'}</div>
- <button type="button" class="scoreHelp" onclick="explainScore()">How this works</button></div>`
-}
-function explainScore(){
- popup(`<h2>How your match is calculated</h2><p>Eva counts how many of this study’s checks your answers meet. Each check counts equally.</p><p>If you meet the age requirement and three other checks are still open, you’ll see 1 of 4 met (25%). If Eva can check only one requirement, you’ll see the count alone.</p><p>Unanswered questions and “I’m not sure” stay open. Your location doesn’t affect the score.</p><p><strong>Only the study team can confirm eligibility.</strong> Even 100% means you meet just the requirements Eva checked. Other criteria may apply.</p><button class="primary" onclick="modal.close()">Got it</button>`)
+ </div>`
 }
 function saveAction(s,detail=false){
  const on=saved.has(s.id)
@@ -363,7 +365,7 @@ function relevance(s){
  const list=`<details class="matchReasons" onpointerenter="previewReasons(this,event)" onpointerleave="endPreview(this)">
  <summary onclick="pinReasons(this.parentElement,event)">Why this might fit</summary>
  <ul class="fitChecks" role="list">${reasons.join('')}</ul></details>`
- return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result)}${list}${action}</div></div>`
+ return `<div class="fit"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 10h4v11H2zM6 11c3-2 5-5 5-9 4 0 4 4 3 7h6a2 2 0 0 1 2 2.4l-1.8 8a2 2 0 0 1-2 1.6H6"/></svg><div class="fitBody">${scorePanel(result,s.id)}${list}${action}</div></div>`
 }
 function studyHeading(s,heading){
  return `<div class="studyHeading">${studyIllustration(s.art||0,s.type==='General research')}${heading}</div>`
@@ -728,7 +730,7 @@ function updateCheck(s){
  }).join('')
  const registered=registrationFor(s.id)
  updateContact(s)
- $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
+ $('#check').innerHTML=`${matches.length&&!failed.length?'<h2>How do my answers fit?</h2>'+scorePanel(result,s.id):`<h2 class="${colour}">${failed.length||clear?`<span class="mark" aria-hidden="true">${clear?'✓':'✕'}</span>`:''}${title}</h2>`}
  ${summary?`<ul class="matches">${summary}</ul>`:`<p>${rows.length?"Answer a few questions to see which requirements you meet. Choose “I’m not sure” if you don’t know.":"Ask the team which requirements apply to you."}</p>`}
  ${missing.length&&!failed.length?`<button class="checkNext" onclick="refine('${s.id}')">${scored.length||unsure.length?'Continue eligibility check':'Check eligibility'} <span>${missing.length} ${missing.length===1?'question':'questions'} →</span></button>`:''}
  ${changedCheck(s,registered)?`<button class="help" onclick="reviewUpdate('${s.id}')">Share updated answers with the demo co-ordinator →</button>`:''}
