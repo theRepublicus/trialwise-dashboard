@@ -7,7 +7,7 @@ import json,re
 root=Path(__file__).resolve().parent
 def read(name):
     return (root/name).read_text()
-html=read('finder.template.html')
+html=read('finder.template.html').replace('<body>','<body><template id="homeTemplate">'+read('landing.html')+'</template>')
 html=re.sub('<link rel="preload"[^>]+>', '',html)
 html=re.sub(r'<link rel="stylesheet" href="./([^"]+)">',lambda m:'<style>'+read(m[1])+'</style>',html)
 def embed(m):
@@ -28,3 +28,5 @@ data=json.dumps(dict(snapshot=snapshot,reviews=reviews),ensure_ascii=False,separ
 payload='<script type="application/json" id="initialTrials">'+data+'</script>'
 html=html.replace('<body>','<body>'+payload)
 (root/'finder.html').write_text(html)
+
+(root/'index.html').write_text(html)

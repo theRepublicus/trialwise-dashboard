@@ -17,7 +17,7 @@ addEventListener('storage',e=>{
  if(e.key===profileKey||e.key===null){
  remember=false
  if(e.newValue){answers={};restoreProfile()}
- if(mode==='list')draw()
+ if(mode==='list'||mode==='home')draw()
  }
 })
 function persist(){
@@ -675,6 +675,7 @@ async function fullRecord(s){
  return s
 }
 function openTrial(id){
+ document.body.classList.remove('home');homeRoot=null
  $('#toast').textContent=''
  const s=findStudy(id)
  if(!s)return back()
@@ -860,7 +861,7 @@ addEventListener('storage',e=>{
  const ids=JSON.parse(localStorage.getItem(savedKey)||'[]')
  saved.clear();for(const id of ids)if(/^NCT\d{8}$/.test(id))saved.add(id)
  }catch{}
- if(mode==='list')draw()
+ if(mode==='list'||mode==='home')draw()
  else {updateSaved();refreshSteps()}
 })
 

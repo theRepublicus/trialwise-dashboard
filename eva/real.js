@@ -301,11 +301,12 @@ function switchCat(i){editingAnswer=null;category=i;limit=9;draw()}
 function clearAll(){
  if(pillIndices().length&&!confirm('Clear your location and health answers across all trials? Saved trials and registrations will stay.'))return
  modal.close();lastInline=null;chosen.clear();limOnly=false;term='';locationFilter='';answers={};persist();limit=9;browse()}
-function browse(){history.replaceState(null,'',location.pathname);book=false;showList()}
+function browse(){history.replaceState(null,'',location.pathname+'#results');book=false;showList()}
 const dashboardTabs=['saved','recommended','enquiries','messages']
 function shortlist(tab='saved'){
  section=tab;limit=9
- history.replaceState(null,'','#'+tab)
+ if(mode==='home')history.pushState(null,'','#'+tab)
+ else history.replaceState(null,'','#'+tab)
  book=true;showList()
 }
 function filterPanel(){
@@ -327,6 +328,7 @@ function filterPanel(){
  </div>`)
 }
 function showList(initial=false){
+ document.body.classList.remove('home');homeRoot=null
  $('#toast').textContent=''
  editingAnswer=null
  mode='list';token++;focused='';updateSaved()
@@ -475,6 +477,7 @@ function focusInline(){
 }
 function draw(){
  updateSaved()
+ if(mode==='home')return refreshHome()
  refreshOptions()
  updateDistances()
  if(mode!=='list')return
@@ -843,8 +846,8 @@ async function load(){
  }
  statusText=live?'ClinicalTrials.gov · Last updated '+new Date().toLocaleDateString('en-AU'):ready?'Saved data from '+date(stamp):'Registry unavailable'
  if(mode==='detail'&&!all.some(s=>s.id===focused)){back();popup('<h2>Study no longer in this search</h2>')}
- else if(mode==='list')draw();else if(focused){const y=scrollY;openTrial(focused);scrollTo(0,y)}
- if(!ready)$('#hits').innerHTML='<p>Couldn’t load studies. <button class="help" onclick="load()">Retry</button> or <a href="https://clinicaltrials.gov/search?cond=Breast%20Cancer&country=AU">search the registry</a>.</p>'
+ else if(mode==='list'||mode==='home')draw();else if(focused){const y=scrollY;openTrial(focused);scrollTo(0,y)}
+ if(!ready&&$('#hits'))$('#hits').innerHTML='<p>Couldn’t load studies. <button class="help" onclick="load()">Retry</button> or <a href="https://clinicaltrials.gov/search?cond=Breast%20Cancer&country=AU">search the registry</a>.</p>'
 }
 function unavailableStudy(id){
  history.replaceState(null,'',location.pathname)
@@ -853,6 +856,7 @@ function unavailableStudy(id){
 }
 window.onpopstate=()=>{
  if(modal.open)modal.close()
+ if(onHomeRoute())return homePage(false)
  const hash=location.hash.slice(1)
  const id=history.state?.study||hash
  if(/^NCT\d{8}$/.test(id)){
@@ -867,7 +871,7 @@ window.onpopstate=()=>{
 quiz.push(...followUps);sharedFields.push('Breast surgery','Current hormone treatment','PIK3CA change','Recurrence','Prior chemotherapy')
 registerQuestions()
 restoreProfile()
-book=dashboardTabs.includes(location.hash.slice(1));if(book)section=location.hash.slice(1);showList(true);
+book=dashboardTabs.includes(location.hash.slice(1));if(book)section=location.hash.slice(1);if(onHomeRoute())homePage(false);else showList(true);
 if(/^#example-\d+$/.test(location.hash)){
  const sample=EvaDemo.getAll()[Number(location.hash.slice(9))]
  if(sample?.example)showInterest(sample)
@@ -880,7 +884,7 @@ load().then(()=>{
  else unavailableStudy(id)
 })
 
-if(!location.hash){
+if(mode==='list'&&!location.hash){
  const key='eva.registry.intro.3'
  let first=true
  try{first=!localStorage.getItem(key);if(first)localStorage.setItem(key,'seen')}catch{}
