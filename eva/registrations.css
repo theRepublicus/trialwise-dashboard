@@ -147,3 +147,40 @@
 .capacityArt{float:left;display:block;margin:0 12px 0 0}
 .capacityArt .land{width:58px;height:43px;border-radius:10px;display:block}
 @media(max-width:840px){.capacityArt .land{width:45px;height:36px}.capacityArt{margin-right:8px}}
+
+/* Coordinator workspace */
+.demoNav{padding:6px 3%;font-size:12px;gap:12px}
+.demoNav strong{width:auto}
+main .metrics,main .eyebrow{display:none}
+.registrations #activeStudies{margin:18px 0}
+.overview{background:white;border:1px solid #e7e5ec;border-radius:18px;overflow:hidden}
+.overview summary{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;font-size:14px}
+.overview summary::-webkit-details-marker{display:none}
+.overview summary strong{font-size:17px;letter-spacing:-.03em}
+.overview summary span{color:#666571}
+.overview summary b{margin-left:auto;color:#126749}
+.overview[open] summary svg{transform:rotate(180deg)}
+.overview .capacityHead,.overview .studyFoot{padding:0 18px 12px;margin:0}
+.overview .panel{border:none;border-radius:0;box-shadow:none}
+.overview .studyFoot{padding-top:10px}
+#resetFilters{margin:0 20px 10px;font-size:14px}
+.unreadOnly[aria-pressed=true]{color:#a21c4c;text-decoration:underline}
+.editStage{display:flex;align-items:center;gap:4px;background:white;border:1px solid #e6dfe4;padding:5px;border-radius:16px;min-height:40px}
+.titleCard .row{flex-wrap:wrap}
+#manage #totals{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#totals .metric{width:auto;min-height:40px;padding:8px 14px;border-radius:14px}
+#totals .metric .avatar{display:none}
+#totals .metric span:last-child{display:flex;gap:6px;align-items:center}
+#totals .metric :is(small,b){font-size:14px;margin:0}
+#manage .heading .eyebrow{letter-spacing:0;text-transform:none;font-size:13px;color:#5f5861}
+.fieldError{color:#ae1549;font-weight:600;font-size:14px;margin:6px 0}
+@media(max-width:650px){
+ .overview summary{padding:13px;gap:6px;font-size:12px}
+ .overview summary strong{font-size:15px}
+ .overview summary span{display:none}
+ .registrations .roster .filters{padding:12px}
+ #totals .metric{padding:6px 9px}
+ #totals .metric :is(small,b){font-size:13px}
+ #manage #totals{display:grid;grid-template-columns:1fr 1fr}
+ #manage .heading .eyebrow{max-width:210px}
+}
