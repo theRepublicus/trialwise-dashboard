@@ -713,3 +713,15 @@ body button.reviewRow{display:grid;grid-template-columns:1fr 1fr auto;align-item
  .reviewRow strong:empty{display:none}
  .reviewAction{grid-column:2;grid-row:1/3}
 }
+
+#eligibilitySummary{margin:20px 0;color:var(--ink)}
+#eligibilitySummary h3{display:flex;align-items:center;gap:9px;font-size:19px}
+#eligibilitySummary svg,.registry summary svg{vertical-align:middle;color:#a51f50;margin-right:4px}
+#eligibilitySummary ul{list-style:none;padding:0;margin:14px 0;border-radius:16px;background:#faf6f4}
+#eligibilitySummary li{padding:14px 16px;display:grid;gap:4px;line-height:1.45;font-size:15px;overflow-wrap:anywhere}
+#eligibilitySummary li+li{border-top:1px solid #eadeda}
+#eligibilitySummary li div{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#eligibilitySummary .criteriaState{font-size:13px;font-weight:650;padding:3px 9px;border-radius:16px;background:#ede7ef;color:#533656}
+#eligibilitySummary .ok{background:#dcf1ea;color:#175842}
+#eligibilitySummary .warn{background:#ffead2;color:#813b08}
+#eligibilitySummary p{font-size:14px;color:#62545d;line-height:1.5;margin:8px 0}

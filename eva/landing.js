@@ -77,21 +77,26 @@ function refreshHome(){
   homeEl(id).textContent=choices[i]+(ready?' ('+rows[i].length+')':'')
   homeEl(id).setAttribute('aria-pressed',homeType===i)
  })
- homeEl('stamp').textContent=live?'Checked '+date(stamp):ready?'Saved data from '+date(stamp):'Checking registry'
+
  const active=rows[homeType]
- homeEl('scope').textContent=(homeType?'Scans, support and other breast cancer research.':'Studies testing new breast cancer treatments or combinations.')+(pillIndices().length?' Using your current answers.':'')
+ homeEl('scope').textContent=ready&&!live?'Saved studies from '+date(stamp):homeType?'Scans, support and other research.':'New treatments and combinations for breast cancer.'
  const cards=homeEl('cards')
  const focus=homeRoot.activeElement?.dataset.trial
  cards.replaceChildren()
- for(const s of active.slice().sort(verifiedFirst).slice(0,3)){
+ for(const [position,s] of active.slice().sort(verifiedFirst).slice(0,3).entries()){
   const l=s.sites.filter(l=>siteKm(l)<=radius()).sort((a,b)=>siteKm(a)-siteKm(b))[0]
   const box=document.createElement('article')
-  box.innerHTML=studyIllustration(s.art,!!homeType)
+  box.innerHTML=studyIllustration([1,0,3][position],!!homeType)
   function add(tag,text){const n=document.createElement(tag);n.textContent=text;box.append(n);return n}
+  function fact(tag,key,text){
+   const el=add(tag,text)
+   el.className='fact'
+   el.insertAdjacentHTML('afterbegin',studyIcon(key))
+  }
   add('h3',s.name)
-  add('small',[siteLabel(l),[l.city,l.state].filter(Boolean).join(', '),originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · '))
-  add('p',s.takeaways?.what||s.shortPlan)
-  add('p','Who it’s for · '+audience(s).replace(/[.]+$/,'')+'.')
+  fact('small','pin',[siteLabel(l),[l.city,l.state].filter(Boolean).join(', '),originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · '))
+  fact('p','flask',s.takeaways?.what||s.shortPlan)
+  fact('p','people','Who it’s for · '+audience(s).replace(/[.]+$/,'')+'.')
   const link=add('a','View study →')
   link.href='#'+s.id;link.dataset.trial=s.id
   link.setAttribute('aria-label','View study · '+s.name)

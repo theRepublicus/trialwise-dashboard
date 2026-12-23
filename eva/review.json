@@ -1415,7 +1415,8 @@
   "date": "2026-12-10",
   "title": "New medicine for advanced cancer with a TP53 change",
   "desc": "For people whose advanced cancer has the Y220C change in the TP53 gene, researchers are studying whether rezatapopt helps control the cancer.",
-  "rule": "",
+  "rule": "LM",
+  "conditionalAge": true,
   "breastOnly": false,
   "card": "Testing treatment for advanced cancer with a specific TP53 gene change called Y220C.",
   "takeaways": {

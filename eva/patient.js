@@ -302,15 +302,17 @@ function matchText(s,i){
 }
 function checkResults(s){
  const rows=tests(s)
- const scored=rows.filter(([i])=>answers[i]>=0)
+ // The registry minimum includes a conditional adolescent cohort.
+ const conditional=rows.filter(([i])=>i===0&&s.conditionalAge&&answers[i]>=12&&answers[i]<18)
+ const scored=rows.filter(row=>answers[row[0]]>=0&&!conditional.includes(row))
  const matches=scored.filter(([i,,,ok])=>ok(answers[i]))
  const failed=scored.filter(([i,,,ok])=>!ok(answers[i]))
- return {rows,scored,matches,failed}
+ return {rows,scored,matches,failed,conditional}
 }
-function scorePanel({rows,matches,failed},id){
+function scorePanel({rows,matches,failed,conditional},id){
  if(!matches.length||failed.length)return ''
  const n=matches.length,total=rows.length,pending=total-n,percent=Math.round(n/total*100)
- const unsure=rows.filter(([i])=>answers[i]===-1).length
+ const unsure=conditional.length+rows.filter(([i])=>answers[i]===-1).length
  const remaining=[pending>unsure?(pending-unsure)+' unanswered':'',unsure?unsure+' to confirm with your team':''].filter(Boolean).join(' · ')
  const explanation=total===1?'Eva can check one requirement for this study. Your answer meets it.':`Your answers meet ${n} of ${total} checks (${percent}%). Each check counts equally. Unanswered and unsure responses stay open. Location doesn’t affect your score.`
  return `<div class="scorePanel"><div class="scoreTitle"><span class="scoreValue"><b>${total===1?'1 check met':percent+'%'}</b><span class="listing scoreInfo">
@@ -696,8 +698,9 @@ function openTrial(id){
  <section class="sheet trialSteps">${stepGraphic(id)}</section></aside>
  <section class="sheet registry"><h2>Study details</h2>
  <div class="sources">${official(id,id)} · ${live?'Recruiting':'Snapshot only'} · ${esc(s.phase)} · Updated ${date(s.updated)}</div>
- <details><summary>Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${medicalText(s.summary??"Loading overview…")}</div></details>
- <details><summary>Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${medicalText(s.criteria??"Loading criteria…")}</div>${official(id)}</details></section>
+ <section id="eligibilitySummary"></section>
+ <details><summary>${studyIcon("file")} Original study overview</summary><h3>${esc(s.title)}</h3><p>Lead sponsor · ${esc(s.sponsor)}</p><div class="bodyCopy">${medicalText(s.summary??"Loading overview…")}</div></details>
+ <details><summary>${studyIcon("layers")} Full registry eligibility criteria</summary><p>Sex listed · ${esc(s.sex)}</p><div class="bodyCopy">${medicalText(s.criteria??"Loading criteria…")}</div>${official(id)}</details></section>
  </div></section>`
  if(s.criteria===undefined){
   const [overview,criteria]=main.querySelectorAll('.registry details .bodyCopy')
@@ -717,18 +720,36 @@ function updateContact(s){
  $('#contactHint').textContent=direct?'Kinghorn only · No details sent to the hospital.':failed?'Ask the team about the requirement above.':'Get contact details for this site.'
  $('#interestAction').innerHTML=direct?`<button class="help realContact" onclick="enquiry('${s.id}')">Contact the real team at this site →</button>`:''
 }
+function showCriteria(s,{rows,matches,failed,conditional}){
+ const panel=$('#eligibilitySummary')
+ if(!panel)return
+ const items=rows.map(row=>{
+  const [i,label,requirement]=row
+  const conflict=failed.includes(row), met=matches.includes(row)
+  const state=conflict?'Possible conflict':met?'Matches':conditional.includes(row)||answers[i]===-1?'Ask the team':'Unanswered'
+  const value=i in answers?esc(answerName(i)):'No answer yet'
+  return `<li><div><strong>${esc(label)}</strong><span class="criteriaState ${conflict?'warn':met?'ok':''}">${state}</span></div>
+   <span>Study · ${esc(requirement)}</span><span>You · ${value}</span></li>`
+ }).join('')
+ panel.innerHTML=`<h3>${studyIcon('list')} Eligibility criteria</h3>
+ ${rows.length?`<ul>${items}</ul><button type="button" class="help" onclick="review('${s.id}')">Review or add answers →</button>`:'<p>No criteria are available for automatic comparison.</p>'}
+ ${s.conditionalAge?'<p>Your team will also check previous treatment, disease progression, organ function and the requirements for each study group.</p>':''}
+ <p>Only the study team can confirm eligibility after reviewing all criteria.</p>`
+}
 function updateCheck(s){
  const result=checkResults(s)
- const {rows,scored,failed,matches}=result
+ showCriteria(s,result)
+ const {rows,scored,failed,matches,conditional}=result
  const missing=rows.filter(([i])=>!(i in answers))
- const unsure=rows.filter(([i])=>answers[i]===-1)
+ const unsure=rows.filter(([i])=>answers[i]===-1).concat(conditional)
  const labels=sharedFields
  const clear=rows.length>0&&scored.length===rows.length&&!failed.length
  const title=failed.length?`${labels[failed[0][0]]} requirement not met`:clear?`You meet ${rows.length===1?'the checked requirement':rows.length===2?'both checked requirements':'all '+rows.length+' checked requirements'}`:scored.length?`${scored.length} of ${rows.length} listed requirements met so far`:unsure.length?'The team needs to check':'Could this study suit you?'
  const colour=failed.length?'outside':clear?'fits':'pending'
  const summary=[...failed,...matches,...unsure].map(([i,,req,ok])=>{
- const known=answers[i]!==-1,good=known&&ok(answers[i])
- return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study requires · ${medicalText(req)}</small></div></li>`
+ const needsApproval=conditional.some(row=>row[0]===i)
+ const known=answers[i]!==-1&&!needsApproval,good=known&&ok(answers[i])
+ return `<li class="${!known?'pending':good?'fits':'outside'}"><span class="mark" aria-hidden="true">${!known?'?':good?'✓':'✕'}</span><div><strong>${labels[i]} · ${!known?'Ask the team':good?'Meets requirement':'Doesn’t meet requirement'}</strong><small>${needsApproval?'Ages 12–17 require Safety Review Committee approval.':known?'You · '+esc(answerName(i)):'You chose “I’m not sure”'}<br>Study requires · ${medicalText(req)}</small></div></li>`
  }).join('')
  const registered=registrationFor(s.id)
  updateContact(s)

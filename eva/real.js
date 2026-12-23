@@ -1,4 +1,12 @@
 const paths={heart:'M12 21 3 12C-3 5 6 -1 12 6C18 -1 27 5 21 12Z',next:'m9 6 6 6-6 6',arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',why:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',close:'m5 5 14 14M19 5 5 19',layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',sprout:'M12 21v-5C12 8 3 9 2 9c0 6 4 8 10 7ZM12 15C11 6 15 3 22 3q0 10-10 10',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',bloom:'M12 8C6 -1 0 8 7 12C-1 17 7 23 12 16C17 23 25 16 17 12C24 7 17 0 12 8ZM14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',check:'m4 12 5 5L20 6'};
+Object.assign(paths,{
+ pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ flask:'M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+ people:'M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21v-1a6 5 0 0 1 12 0v1M16 5a4 4 0 0 1 0 7m1 4q5 0 5 5',
+ list:'M3 6l2 2 4-5M3 16l2 2 4-5M12 6h9m-9 10h9',
+ file:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6'
+})
+function studyIcon(key){return icon(key).replace('<svg ','<svg aria-hidden="true" ')}
 function icon(k,n=20,f='none'){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="'+f+'"><path d="'+paths[k]+'"/></svg>'}
 function land(id){
  const k=id===4?0:id===7?1:id===8?2:(id+1)%3,[sky,far,near,dark,bloom,sun]=[['#ffdbce','#fba78e','#d95f70','#812e52','#fff1c6','#ffad39'],['#e6dcf5','#b59adc','#866597','#4a305e','#ffb9b9','#fff3c7'],['#ffe5ad','#fac67d','#ef8764','#942f56','#ffdee2','#fff9e3']][k]
@@ -152,6 +160,7 @@ function prepare(rows){
  s.takeaways=review?.takeaways
  s.start??=review?.start
  s.rule=review?.rule||''
+ s.conditionalAge=!!review?.conditionalAge
  s.focused=review?.breastOnly??s.conditions.every(c=>/breast|tnbc|dcis/i.test(c))
  s.rank=ranked.includes(s.id)?1000-ranked.indexOf(s.id):(s.focused?100:0)+s.sites.length
  s.search=[s.id,s.name,s.title,s.blurb,s.shortPlan,s.sponsor,...s.conditions,...s.sites.flatMap(l=>[l.city,l.name,siteLabel(l),l.zip,l.state])].join(' ').toLowerCase()
@@ -166,6 +175,7 @@ function tests(s){
  if(s.tests)return s.tests
  const [min,max]=s.age,r=s.rule,stages='DELM'.split('').map((l,i)=>r.includes(l)?i:-1).filter(i=>i!==-1),out=[]
  if(min!==null||max!==null)out.push([0,'Age',min!==null&&max!==null?min+'–'+max+' years':min!==null?min+' years or older':'Up to '+max+' years',v=>(min===null||v>=min)&&(max===null||v<=max)])
+ if(s.conditionalAge&&out.length)out[0][2]='18 or older, or 12–17 with Safety Review Committee approval'
  if(stages.length)out.push([1,'Disease extent',stages.map(i=>quiz[1][1][i]).join(' or '),v=>stages.includes(v)])
  if(/[+-]/.test(r))out.push([2,'HER2',r.includes('+')?'Positive':'Negative',v=>v===(r.includes('+')?0:1)])
  if(/[hn]/.test(r))out.push([3,'Hormone receptors',r.includes('h')?'Positive':'Negative',v=>v===(r.includes('h')?0:1)])
@@ -551,7 +561,8 @@ function refreshInterest(){
 }
 function sharedCheck(s){
  const fields=[4,5,...tests(s).map(t=>t[0])].filter(i=>i in answers&&!(i===4&&answers[i]===-1)).map(i=>[sharedFields[i],answerName(i)])
- const checks=tests(s).map(([i,,requirement,ok])=>[sharedFields[i],requirement,!(i in answers)?'missing':answers[i]===-1?'unsure':ok(answers[i])?'match':'conflict'])
+ const {conditional}=checkResults(s)
+ const checks=tests(s).map(([i,,requirement,ok])=>[sharedFields[i],requirement,!(i in answers)?'missing':answers[i]===-1||conditional.some(row=>row[0]===i)?'unsure':ok(answers[i])?'match':'conflict'])
  return {fields,checks}
 }
 function changedCheck(s,r){

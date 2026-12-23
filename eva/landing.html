@@ -11,6 +11,13 @@ section.wrap{padding:58px 0}.toggle{border:1px solid #eadeda;border-radius:40px;
 [hidden]{display:none!important}button{font-family:inherit}.cta{font-weight:650}.hero:after{pointer-events:none}.radii{gap:10px}.radii button{min-height:62px}.radii button:hover,.radii button:focus-visible{border-color:#a51f50}.radii small{font-size:14px}.intro input:focus{outline-offset:0}.art{pointer-events:none}article svg{width:84px;height:60px}.more{min-height:48px}.link{font-size:16px}#error{color:#951438;margin-top:10px;font-weight:600}#error:empty{display:none}#heading:focus,#ask:focus{outline:none}
 @media(max-width:750px){.art{height:clamp(202px,62vw,355px)}.hero{padding-bottom:clamp(202px,62vw,355px)}.hero:after{background:linear-gradient(0deg,transparent clamp(193px,57vw,330px),#fff1e8 clamp(203px,62vw,356px))}.toggle{box-sizing:border-box}}@media(max-width:355px){form svg{display:none}form{padding-left:10px}.cta{font-size:15px;gap:4px;padding:12px 9px}}
 @media(min-width:751px) and (max-width:980px){.art{width:55%;right:-4%}.intro{width:57%}.intro h1{font-size:5.35vw}.intro p{max-width:340px}form{width:96%;padding-left:12px}.cta{font-size:16px;padding:14px}}
+#cards article{padding:0 0 22px;overflow:hidden;gap:14px;align-items:stretch}
+#cards article>.land{width:100%;height:auto;aspect-ratio:5/2;border-radius:0}
+#cards article>:not(.land){margin-inline:clamp(16px,1.6vw,24px)}
+#cards h3{margin-top:5px}
+#cards .fact{display:flex;gap:10px;align-items:flex-start}
+#cards .fact svg{width:19px;height:19px;flex:none;border-radius:0;color:#a51f50;margin-top:2px}
+#cards a{align-self:flex-start;padding-block:4px}
 </style>
 <div class=hero><svg class="art" viewBox="0 0 760 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs>
@@ -44,7 +51,7 @@ section.wrap{padding:58px 0}.toggle{border:1px solid #eadeda;border-radius:40px;
 <div id=start><form id=search novalidate><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="10" r="3"/><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/></svg><input id=postcode aria-describedby="error" required inputmode=numeric maxlength=4 autocomplete=postal-code aria-label="Australian postcode" placeholder="Your postcode"><button class=cta>Find trials <span aria-hidden=true>→</span></button></form><div id=error role=alert></div><button class=browse id=any>Browse across Australia</button><span class=note>No account needed. Your postcode stays on this device.</span></div>
 <div id=travel hidden><h3 tabindex="-1" id=ask>How far can you travel?</h3><div class=radii id=ranges></div><button class=link id=change>Change postcode</button></div>
 </div></div></div>
-<section class=wrap id=results><div class=flex><h2 tabindex="-1" id=heading>Explore studies</h2><div class=toggle><button id=tx aria-pressed=true>New treatments</button><button id=rs aria-pressed=false>General research</button></div></div><p class=sub id=scope aria-live="polite"></p><div class=grid id=cards></div><button class="pill more" id=more></button><p class="note source">Study listings from <a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a> · <span id=stamp></span> · Check openings with the study team.</p></section>
+<section class=wrap id=results><div class=flex><h2 tabindex="-1" id=heading>Explore studies</h2><div class=toggle><button id=tx aria-pressed=true>New treatments</button><button id=rs aria-pressed=false>General research</button></div></div><p class=sub id=scope aria-live="polite"></p><div class=grid id=cards></div><button class="pill more" id=more></button></section>
 <div class=how id=how tabindex="-1"><div class=wrap><h2>From a search to a conversation</h2><div class=grid>
 <div><b>01</b><h3>See what’s nearby</h3>Choose how far you can travel, or explore studies across Australia.</div>
 <div><b>02</b><h3>Check the study requirements</h3>Open a study and answer what you know. Choosing “I’m not sure” keeps your options open.</div>
