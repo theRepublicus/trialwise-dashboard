@@ -40,3 +40,43 @@ for(const t of topics){
  console.log(t.slug,rows.length)
 }
 if(!prod)fs.writeFileSync('guide-links.html',`<section class="wrap" id="guides"><h2>Breast cancer trial guides</h2><div class="reading">${links(topics,'./guides/')}</div></section>`)
+
+// Build city routes from the same snapshot and registry logic as the patient guides.
+const cityRoot=prod?'public/cities':'cities'
+const code=[shared,patient.slice(patient.indexOf('const hospitalPhotos='),patient.indexOf('function siteText')),read('city-model.js')].join('\n')
+const {areas,cityData,siteButtons,cityCard,cityLinks,totalText}=new Function(code+';return {areas,cityData,siteButtons,cityCard,cityLinks,totalText}')()
+const groups=cityData(structuredClone(snapshot.studies),notes)
+const counts=Object.fromEntries(areas.map(a=>[a.slug,groups[a.slug].length]))
+fs.mkdirSync(cityRoot,{recursive:true})
+fs.writeFileSync(cityRoot+'/app.js',code+'\n'+read('city-live.js'))
+fs.copyFileSync('cities.css',cityRoot+'/style.css')
+const jsonCity=x=>JSON.stringify(x).replaceAll('<','\\u003c')
+for(const a of [null,...areas]){
+ const slug=a?.slug||'',rows=groups[slug]||[],city=a?.name,up=slug?'../../':'../',assets=slug?'../':'./'
+ const dest=cityRoot+(slug?'/'+slug:'')
+ const canonical='https://evahealth.com.au/cities/'+(slug?slug+'/':'')
+ const title='Breast cancer clinical trials '+(city?'in '+city:'by Australian city')
+ const intro=city?'Explore breast cancer studies at hospitals and research centres in the '+city+' area. Choose a hospital to see its studies.':'Choose a city to see local hospitals, research centres and breast cancer trials across Australia.'
+ const header=`<header class="wrap"><a class="logo" href="${up}" aria-label="Eva home">${logo}eva</a><nav><a href="${up}guides/travel/">Travel guide</a><a class="pill" href="${up}#saved">♡ My trials</a></nav></header>`
+ const hero=`<div class="hero"><div class="wrap">${city?'<div class="citynav"><a href="../">All cities</a> &nbsp; / &nbsp; '+a.state+'</div>':''}<h1>Breast cancer clinical trials <em>${city?'in '+city:'by city'}</em></h1><p>${intro}</p><div class="actions"><a id="jump" class="pill" href="${city?rows.length?'#studies':'#empty':'#browse'}">${city?rows.length?'See local studies':'Other options':'Choose a city'} ↓</a><a href="${up}">Search by postcode</a></div></div>${studyIllustration(a?.art??1)}</div>`
+ const note=`<p class="note">ClinicalTrials.gov · <span id="updated">Saved data from ${stamp}</span></p>`
+ const body=city?`<div id="local" ${rows.length?'':'hidden'}><section class="wrap"><h2>Hospitals and research centres</h2>${note}<div id="sites">${siteButtons(rows)}</div><button id="allSites">Show all sites ↓</button></section>
+ <div class="band"><section class="wrap" id="studies"><div class="bar"><h2>Recruiting studies in ${city}</h2><button hidden id="clear">All local sites</button></div>
+ <div id="count" tabindex="-1" aria-live="polite">${totalText(rows.length)}</div><p>Some studies have more than one site. Confirm availability and eligibility with the study team before travelling.</p>
+ <div class="grid" id="cards">${rows.slice(0,6).map((s,i)=>cityCard(s,i,'')).join('')}</div><button id="expand" ${rows.length<=6?'hidden':''}>Show ${Math.max(0,Math.min(6,rows.length-6))} more ↓</button>
+ <noscript>${rows.map(s=>`<p><a href="https://clinicaltrials.gov/study/${s.id}">${safe(s.name)} · ${s.id}</a></p>`).join('')}</noscript>
+ </section></div></div>
+ <section class="wrap" id="empty" ${rows.length?'hidden':''}><h2>No local studies listed right now</h2><small id="emptyDate">Saved data from ${stamp}</small><p>Eva has no named recruiting site in the ${city} area in this search. Other studies may be available through your care team or the <a href="https://www.anzctr.org.au/">Australian New Zealand Clinical Trials Registry</a>.</p><nav><a class="pill" href="../">Check another city →</a><a href="../../#results">Browse all Australian trials</a></nav></section>
+ <section class="wrap"><h2>Planning your visits</h2><p>Ask which visits need to happen at the trial hospital and whether you can have blood tests or scans closer to home. Check travel costs before booking.</p><div class="links"><a href="../../guides/travel/">Travel and accommodation →</a><a href="../../guides/referrals/">Asking for a referral →</a><a href="../">Other Australian cities →</a></div></section>`:
+ `<section class="wrap" id="browse"><h2>Find your nearest centre</h2><p>Counts include named sites in each city and its surrounding suburbs. One study may appear in several cities.</p>${note}<div id="directory">${cityLinks(groups,'./')}</div></section>`
+ const links=city?rows.map(s=>({name:s.name,url:'https://clinicaltrials.gov/study/'+s.id})):areas.map(t=>({name:t.name,url:canonical+t.slug+'/'}))
+ const schema={'@context':'https://schema.org','@type':'CollectionPage',url:canonical,name:title,description:intro,inLanguage:'en-AU',mainEntity:{'@type':'ItemList',itemListElement:links.map((v,i)=>({'@type':'ListItem',position:i+1,...v}))}}
+ fs.mkdirSync(dest,{recursive:true})
+ const meta=prod&&(!city||rows.length)?'':'<meta name="robots" content="noindex,follow">'
+ const html=`<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">${meta}<title>${title} | Eva</title><meta name="description" content="${intro}"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${title}"><meta property="og:url" content="${canonical}"><meta property="og:description" content="${intro}"><meta property="og:image" content="https://evahealth.com.au/eva-rooftop.webp"><script type="application/ld+json">${jsonCity(schema)}</script><link rel="stylesheet" href="${up}guides/style.css"><link rel="stylesheet" href="${assets}style.css"><script src="${assets}app.js" defer></script></head>
+ <body>${header}<main>${hero}${body}</main><footer><div class="wrap"><a href="${up}">Eva trial finder</a><a href="${up}hospitals/">Photo credits</a><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a><a href="${up}team.html">Study coordinator →</a></div></footer>
+ <script type="application/json" id="city-data">${jsonCity({slug,notes,counts,initial:rows})}</script></body></html>`
+ fs.writeFileSync(dest+'/index.html',html)
+}
+if(!prod)fs.appendFileSync('guide-links.html','<section class="wrap" id="cities"><h2>Trials by city</h2><div class="reading">'+areas.slice(0,8).map(a=>'<a href="./cities/'+a.slug+'/">'+a.name+' →</a>').join('')+'<a href="./cities/">All Australian cities →</a></div></section>')
+console.log(counts)

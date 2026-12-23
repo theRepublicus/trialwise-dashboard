@@ -1356,7 +1356,7 @@ form:focus-within{box-shadow:0 0 0 4px #a51f5022,0 12px 28px #6e214619}
   </div>
  </div>
 </section>
-<section class="wrap" id="guides"><h2>Breast cancer trial guides</h2><div class="reading"><a href="./guides/triple-negative/">Triple-negative breast cancer →</a><a href="./guides/her2/">HER2-positive and HER2-negative →</a><a href="./guides/metastatic/">Metastatic breast cancer →</a><a href="./guides/after-surgery/">After breast cancer surgery →</a><a href="./guides/travel/">Finding trials near home →</a><a href="./guides/referrals/">Getting an oncologist referral →</a></div></section><section class=wrap id=questions tabindex="-1"><h2>Common questions</h2>
+<section class="wrap" id="guides"><h2>Breast cancer trial guides</h2><div class="reading"><a href="./guides/triple-negative/">Triple-negative breast cancer →</a><a href="./guides/her2/">HER2-positive and HER2-negative →</a><a href="./guides/metastatic/">Metastatic breast cancer →</a><a href="./guides/after-surgery/">After breast cancer surgery →</a><a href="./guides/travel/">Finding trials near home →</a><a href="./guides/referrals/">Getting an oncologist referral →</a></div></section><section class="wrap" id="cities"><h2>Trials by city</h2><div class="reading"><a href="./cities/sydney/">Sydney →</a><a href="./cities/melbourne/">Melbourne →</a><a href="./cities/brisbane/">Brisbane →</a><a href="./cities/perth/">Perth →</a><a href="./cities/adelaide/">Adelaide →</a><a href="./cities/hobart/">Hobart →</a><a href="./cities/canberra/">Canberra →</a><a href="./cities/darwin/">Darwin →</a><a href="./cities/">All Australian cities →</a></div></section><section class=wrap id=questions tabindex="-1"><h2>Common questions</h2>
 <details><summary>Do I need my pathology report?</summary><p>You can start without it. Your report may help later with questions about your cancer type or test results. You can skip questions or ask your care team.</p></details>
 <details><summary>What’s the difference between the two categories?</summary><p>New treatments includes studies testing a new cancer treatment or combination. General research includes scans, support, changes to doses or schedules and comparisons of existing treatments.</p></details>
 <details><summary>Does a match mean I can join?</summary><p>A match shows how many of Eva’s checks your answers meet. Only the study team can confirm whether you can join and whether a place is available. You decide whether to take part.</p></details>
@@ -2367,6 +2367,16 @@ function hospitalImage(l,deferPhoto=false){
 function siteText(l){return [siteLabel(l),...(unnamedSite(l)?[]:[l.city,l.state]),originCode()?kmLabel(siteKm(l)):''].filter(Boolean).join(' · ')}
 const motionPreference=matchMedia("(prefers-reduced-motion: reduce)")
 const fixedSites=new Map()
+// A city link carries a public registry site identity, never a patient location.
+let cityEntry=null
+const cityLink=location.hash.match(/^#(NCT\d{8})~(.+)$/)
+if(cityLink){
+ try{
+  const site=JSON.parse(decodeURIComponent(cityLink[2]))
+  if(Array.isArray(site)&&site.length===3&&site.every(x=>typeof x==='string'))cityEntry={id:cityLink[1],site}
+ }catch{}
+ history.replaceState(null,'',location.pathname+'#'+cityLink[1])
+}
 let siteTimer
 function isFixed(s){
  return chosen.has(s.id)&&fixedSites.get(s.id)===selected(s)
@@ -2813,6 +2823,12 @@ function openTrial(id){
  $('#toast').textContent=''
  const s=findStudy(id)
  if(!s)return back()
+ if(cityEntry?.id===id){
+  const [name,city,zip]=cityEntry.site
+  const site=s.sites.find(l=>l.name===name&&l.city===city&&l.zip===zip)
+  if(site){chosen.set(id,site);fixedSites.set(id,site);cityEntry=null}
+  else if(!checking){cityEntry=null;toast('This site is no longer listed. Check the other sites.')}
+ }
  if(mode==='list'){const shown=visibleSite(s);if(shown&&!isFixed(s))chosen.set(id,shown);scrollAt=scrollY;history.pushState({study:id},'',location.pathname+'#'+id)}
  else if(id!==focused)history.replaceState({study:id,fromHome:history.state?.fromHome},'',location.pathname+'#'+id)
  mode='detail';focused=id;updateSaved()
