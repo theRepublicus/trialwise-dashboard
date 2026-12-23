@@ -15,3 +15,6 @@ body footer .teamAccess{margin-left:auto;font-weight:600}
  body footer .teamAccess{margin:0}
 }
 @media(max-width:355px){body.home header nav button.homeNav{display:none}}
+body.home{--mast:82px}
+body.home header{height:var(--mast)}
+@media(max-width:750px){body.home{--mast:68px}}

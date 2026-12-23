@@ -7,7 +7,7 @@ function onHomeRoute(){
 function jumpHome(id){
  const target=homeEl(id)
  target.focus({preventScroll:true})
- target.scrollIntoView()
+ target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 function homePage(push=true){
  if(mode==='home'&&push){scrollTo(0,0);return}
@@ -17,6 +17,7 @@ function homePage(push=true){
  main.innerHTML='<div id="patientHome"></div>'
  homeRoot=$('#patientHome').attachShadow({mode:'open'})
  homeRoot.append($('#homeTemplate').content.cloneNode(true))
+ homeEl('explore').onclick=()=>jumpHome('heading')
  homeEl('postcode').value=originCode()
  homeEl('search').onsubmit=e=>{
   e.preventDefault()
