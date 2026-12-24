@@ -33,7 +33,7 @@ for(const t of topics){
  <button id="more" ${rows.length<=6?'hidden':''}>Show ${Math.max(0,Math.min(6,rows.length-6))} more ↓</button>
  <noscript><p>Check current status in the registry.</p>${rows.map(s=>`<p><a href="https://clinicaltrials.gov/study/${s.id}">${safe(s.name)} · ${s.id}</a></p>`).join('')}</noscript></section></div>
  <section id="guides" class="wrap"><h2>More patient guides</h2><div class="links">${links(topics.filter(i=>i!==t),'../')}<a href="../../#results">Browse all studies →</a></div><p class="note">Further reading · <a href="${source}">${t.label||'Breast cancer biomarker testing'}</a></p></section></main>
- <footer><div class="wrap"><a href="../../">Eva trial finder</a><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a><a href="../../team.html">Study coordinator →</a></div></footer>
+ <footer><div class="wrap"><a href="../../">Eva trial finder</a><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a></div></footer>
  <script type="application/json" id="guide-data">${json({topic:t.slug,notes,initial:rows})}</script></body></html>`
  fs.mkdirSync(root+'/'+t.slug,{recursive:true})
  fs.writeFileSync(root+'/'+t.slug+'/index.html',prod?html.replace(/<a href="[^"]*team.html">Study coordinator →<\/a>/g,''):html)
